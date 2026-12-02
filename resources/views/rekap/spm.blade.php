@@ -49,7 +49,8 @@
                             @php
                                 $indikator = $satu['indikator'];
                                 $rasio = $indikator->tipe_input === 'rasio_bulanan';
-                                $pembanding = $rasio ? $satu['total'] : $satu['persen_riil'];
+                                // Sasaran riil sering kosong; Excel SPM memakai "Capaian (%) DKK".
+                                $pembanding = $rasio ? $satu['total'] : ($satu['persen_riil'] ?? $satu['persen_dkk']);
                                 $tercapai = Rekap::tercapai($indikator, $pembanding);
                             @endphp
                             <tr>

@@ -44,6 +44,11 @@ class Rekap
         $jumlahPembilang = (float) $capaian->sum(fn (Capaian $c) => (float) $c->pembilang);
         $jumlahPenyebut = (float) $capaian->sum(fn (Capaian $c) => (float) $c->penyebut);
 
+        // Data yang diimpor dari Excel mutu hanya berisi persen per bulan,
+        // tanpa pembilang dan penyebut. Untuk indikator rasio seperti itu,
+        // totalnya dihitung seperti Excel: rata-rata persen bulan yang terisi.
+        $rataRata = self::pakaiRataRata($indikator, $bulanan);
+
         // Triwulan: untuk indikator rasio dijumlahkan dulu pembilang dan
         // penyebutnya, baru dibagi. Menjumlahkan persen antar bulan salah.
         $triwulan = [];
@@ -51,6 +56,7 @@ class Rekap
             $pb = 0.0;
             $py = 0.0;
             $jml = 0.0;
+            $isi = 0;
             $adaIsi = false;
 
             foreach ($bulanTw as $bulan) {
@@ -58,6 +64,7 @@ class Rekap
                     continue;
                 }
                 $adaIsi = true;
+                $isi++;
                 $pb += (float) $bulanan[$bulan]['pembilang'];
                 $py += (float) $bulanan[$bulan]['penyebut'];
                 $jml += (float) $bulanan[$bulan]['nilai'];
@@ -68,9 +75,12 @@ class Rekap
                 'pembilang' => $pb,
                 'penyebut' => $py,
                 'jumlah' => $jml,
-                'persen' => $indikator->tipe_input === 'rasio_bulanan'
-                    ? ($py > 0 ? round($pb / $py * 100, 2) : null)
-                    : null,
+                'bulan_isi' => $isi,
+                'persen' => match (true) {
+                    $rataRata => $isi > 0 ? round($jml / $isi, 2) : null,
+                    $indikator->tipe_input === 'rasio_bulanan' => $py > 0 ? round($pb / $py * 100, 2) : null,
+                    default => null,
+                },
             ];
         }
 
@@ -91,11 +101,14 @@ class Rekap
             'kumulatif' => $kumulatif,
             'jumlah_pembilang' => $jumlahPembilang,
             'jumlah_penyebut' => $jumlahPenyebut,
-            'total' => self::total($indikator, $jumlahPembilang, $jumlahPenyebut),
+            'total' => $rataRata
+                ? self::rataRataNilai($bulanan, range(1, 12))
+                : self::total($indikator, $jumlahPembilang, $jumlahPenyebut),
+            'rata_rata_persen' => $rataRata,
             'persen_riil' => self::persenSasaran($indikator->sasaran_riil, $jumlahPembilang),
             'persen_dkk' => self::persenSasaran($indikator->sasaran_dkk, $jumlahPembilang),
             'bulan_terisi' => collect($bulanan)->where('ada', true)->count(),
-            'semester' => self::semester($indikator, $triwulan),
+            'semester' => self::semester($indikator, $triwulan, $rataRata ? $bulanan : null),
             'analisa_terakhir' => self::analisaTerakhir($bulanan),
         ];
     }
@@ -144,11 +157,24 @@ class Rekap
      * Total per semester: semester 1 dari triwulan 1-2, semester 2 dari 3-4.
      * Pembilang dan penyebut dijumlahkan dulu, baru dibagi.
      */
-    private static function semester(Indikator $indikator, array $triwulan): array
+    private static function semester(Indikator $indikator, array $triwulan, ?array $bulananRataRata = null): array
     {
         $hasil = [];
 
         foreach ([1 => [1, 2], 2 => [3, 4]] as $nomor => $isiSemester) {
+            if ($bulananRataRata !== null) {
+                $bulanSemester = $nomor === 1 ? range(1, 6) : range(7, 12);
+                $persen = self::rataRataNilai($bulananRataRata, $bulanSemester);
+
+                $hasil[$nomor] = [
+                    'ada' => $persen !== null,
+                    'jumlah' => 0.0,
+                    'persen' => $persen,
+                ];
+
+                continue;
+            }
+
             $pembilang = 0.0;
             $penyebut = 0.0;
             $ada = false;
@@ -172,6 +198,45 @@ class Rekap
         }
 
         return $hasil;
+    }
+
+    /**
+     * Indikator rasio yang tidak punya penyebut sama sekali (hanya persen
+     * bulanan, hasil impor Excel) dihitung dengan rata-rata persen.
+     */
+    private static function pakaiRataRata(Indikator $indikator, array $bulanan): bool
+    {
+        if ($indikator->tipe_input !== 'rasio_bulanan') {
+            return false;
+        }
+
+        $terisi = array_filter($bulanan, fn ($b) => $b['ada']);
+
+        if ($terisi === []) {
+            return false;
+        }
+
+        foreach ($terisi as $b) {
+            if ((float) $b['penyebut'] > 0) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** Rata-rata nilai bulan yang terisi, sama dengan AVERAGE() di Excel. */
+    private static function rataRataNilai(array $bulanan, array $daftarBulan): ?float
+    {
+        $nilai = [];
+
+        foreach ($daftarBulan as $bulan) {
+            if ($bulanan[$bulan]['ada'] && $bulanan[$bulan]['nilai'] !== null) {
+                $nilai[] = (float) $bulanan[$bulan]['nilai'];
+            }
+        }
+
+        return $nilai === [] ? null : round(array_sum($nilai) / count($nilai), 2);
     }
 
     /** Analisa dari bulan terisi yang paling akhir, untuk ditampilkan di rekap. */

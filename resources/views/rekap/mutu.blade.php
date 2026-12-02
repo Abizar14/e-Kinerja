@@ -23,7 +23,9 @@
             <x-ikon nama="info" />
             <span>
                 Total semester dihitung dari jumlah pembilang dibagi jumlah penyebut seluruh bulan
-                dalam semester itu, bukan rata-rata persen bulanan.
+                dalam semester itu. Indikator yang angkanya diimpor dari Excel (hanya persen per
+                bulan, tanpa pembilang dan penyebut) dihitung seperti di Excel: rata-rata persen
+                bulan yang terisi.
             </span>
         </div>
 

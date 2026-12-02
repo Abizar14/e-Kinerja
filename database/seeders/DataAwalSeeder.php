@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Capaian;
 use App\Models\CapaianAwal;
 use App\Models\Indikator;
 use App\Models\Kelompok;
@@ -20,8 +21,12 @@ use Illuminate\Database\Seeder;
  *   pegawai      [{no, nama, profesi, alias:[...]}]
  *   belum_cocok  [{alias, keterangan}]
  *   posyandu     [{nama, jenis, pembina:[nama pegawai persis]}]
- *   mutu         [{kode, kelompok, jenis_pelayanan, nama, pj:[...], pj_teks, profil, target, operator}]
+ *   mutu         [{kode, kelompok, jenis_pelayanan, nama, pj:[...], pj_teks, profil, target, operator,
+ *                  bulanan?:[12 persen|null], analisa?, rtl?}]
  *   spm          [{tahun, kode_spm, nama, target, sasaran_riil, sasaran_dkk, bulanan:[12 angka|null]}]
+ *
+ * Bagian spm dan mutu dapat dibuat langsung dari file Excel dengan
+ * tools/excel_ke_data_awal.py.
  */
 class DataAwalSeeder extends Seeder
 {
@@ -248,6 +253,10 @@ class DataAwalSeeder extends Seeder
             $indikator->aturLabel(['MUTU']);
             $indikator->pj()->sync($this->idPegawai((array) ($baris['pj'] ?? []), 'PJ indikator mutu '.$kode));
 
+            if (isset($baris['bulanan'])) {
+                $this->simpanPersenMutu($indikator, (array) $baris['bulanan'], $baris['analisa'] ?? null, $baris['rtl'] ?? null);
+            }
+
             $this->tambah('indikator_mutu');
         }
     }
@@ -282,7 +291,7 @@ class DataAwalSeeder extends Seeder
                     'satuan' => 'orang',
                     'pembilang_ket' => 'Jumlah orang yang mendapat pelayanan',
                     'penyebut_ket' => 'Sasaran tahunan',
-                    'target' => Angka::parse($baris['target'] ?? null) ?? 100,
+                    'target' => $this->targetSpm($baris['target'] ?? null),
                     'operator' => '>=',
                     'sasaran_riil' => Angka::parse($baris['sasaran_riil'] ?? null),
                     'sasaran_dkk' => Angka::parse($baris['sasaran_dkk'] ?? null),
@@ -307,16 +316,80 @@ class DataAwalSeeder extends Seeder
         }
     }
 
-    /** Angka bulanan dari data lama disimpan untuk dipakai pada Fase 1. */
+    /** Excel SPM menulis target 100% sebagai angka 1. */
+    private function targetSpm(mixed $target): float
+    {
+        $angka = Angka::parse($target);
+
+        if ($angka === null) {
+            return 100.0;
+        }
+
+        return $angka > 0 && $angka <= 1 ? $angka * 100 : $angka;
+    }
+
+    /**
+     * Angka bulanan dari data lama disimpan di capaian_awal (arsip impor)
+     * dan langsung di tabel capaian, supaya rekap SPM sama dengan Excel
+     * tanpa harus menjalankan ekinerja:pindah-capaian-awal lebih dulu.
+     */
     private function simpanBulanan(Indikator $indikator, array $bulanan, string $sumber): void
     {
         foreach (array_slice(array_values($bulanan), 0, 12) as $urutan => $nilai) {
+            $angka = Angka::parse($nilai);
+
             CapaianAwal::updateOrCreate(
                 ['indikator_id' => $indikator->id, 'bulan' => $urutan + 1],
-                ['nilai' => Angka::parse($nilai), 'sumber' => $sumber]
+                ['nilai' => $angka, 'sumber' => $sumber]
             );
 
             $this->tambah('capaian_awal');
+
+            if ($angka === null) {
+                continue;
+            }
+
+            $capaian = Capaian::firstOrNew(['indikator_id' => $indikator->id, 'bulan' => $urutan + 1]);
+            $capaian->pembilang = $angka;
+            $capaian->hitungNilai($indikator);
+            $capaian->status = 'terkirim';
+            $capaian->save();
+
+            $this->tambah('capaian');
+        }
+    }
+
+    /**
+     * Excel mutu hanya berisi persen per bulan (tanpa pembilang dan
+     * penyebut), jadi yang disimpan adalah nilainya saja. Analisa dan RTL
+     * Excel ditempel pada bulan terakhir yang terisi.
+     */
+    private function simpanPersenMutu(Indikator $indikator, array $bulanan, ?string $analisa, ?string $rtl): void
+    {
+        $terakhir = null;
+
+        foreach (array_slice(array_values($bulanan), 0, 12) as $urutan => $nilai) {
+            $angka = Angka::parse($nilai);
+
+            if ($angka === null) {
+                continue;
+            }
+
+            $capaian = Capaian::firstOrNew(['indikator_id' => $indikator->id, 'bulan' => $urutan + 1]);
+            $capaian->pembilang = null;
+            $capaian->penyebut = null;
+            $capaian->nilai = round($angka, 2);
+            $capaian->status = 'terkirim';
+            $capaian->save();
+
+            $terakhir = $capaian;
+            $this->tambah('capaian_mutu');
+        }
+
+        if ($terakhir !== null && ($analisa || $rtl)) {
+            $terakhir->analisa = $analisa;
+            $terakhir->rtl = $rtl;
+            $terakhir->save();
         }
     }
 
