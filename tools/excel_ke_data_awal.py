@@ -164,8 +164,10 @@ def baca_mutu(berkas):
             jenis = teks(ws.cell(r, 2).value)
             if jenis:
                 jenis_terakhir = jenis
-            if nama == "" or nama.lower() in ("mengetahui", "kepala puskesmas") or nama.upper().startswith("NIP"):
-                continue  # baris tanda tangan
+            if nama.lower() == "mengetahui" or jenis.lower() == "mengetahui":
+                break  # mulai blok tanda tangan, tabel indikator sudah selesai
+            if nama == "":
+                continue
 
             nomor += 1
             kode = f"MUT-{kelompok}-{nomor:02d}"

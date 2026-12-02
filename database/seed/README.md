@@ -110,3 +110,18 @@ diberi batasan unik. Karena itu `"SETIANA"` dan `"setiana"` dihitung **satu**
 alias, bukan dua. Bila jumlah alias setelah seeding lebih kecil dari jumlah
 baris alias di berkas, selisihnya adalah alias yang hanya berbeda huruf
 besar/kecil. Buka menu Data perlu dicek untuk melihat yang bertabrakan.
+
+## Mengambil angka SPM dan mutu langsung dari Excel
+
+Supaya rekap di aplikasi sama dengan Excel, bagian `spm` dan `mutu` dapat
+dibuat ulang dari file Excel aslinya (bagian pegawai, alias, dan posyandu
+tidak disentuh; PJ indikator mutu yang sudah ada tetap dipakai):
+
+```bash
+pip install openpyxl
+python3 tools/excel_ke_data_awal.py --spm SPM_TC_2026.xlsx --mutu REKAP_Indikator_Mutu_2026.xlsx
+php artisan migrate:fresh --seed
+```
+
+Skrip mencetak daftar angka Excel yang meragukan (misalnya di atas 100% atau
+berupa teks seperti `<2 %`) supaya bisa dibetulkan di Excel lalu diimpor ulang.
