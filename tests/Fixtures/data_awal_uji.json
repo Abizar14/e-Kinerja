@@ -1,0 +1,156 @@
+{
+  "_catatan": "Data kecil untuk pengujian otomatis. Bentuknya sama dengan database/seed/data_awal.json.",
+
+  "pegawai": [
+    {
+      "no": 1,
+      "nama": "Hendra Wijaya",
+      "profesi": "Dokter",
+      "alias": ["Hendra Wijaya", "dr. Hendra", "HENDRA WIJAYA"]
+    },
+    {
+      "no": 2,
+      "nama": "Setiana",
+      "profesi": "Bidan",
+      "alias": ["Setiana (Kutilang)", "SETIANA", "setiana"]
+    },
+    {
+      "no": 3,
+      "nama": "Ni Ketut Asri Hartini",
+      "profesi": "Perawat",
+      "alias": ["Ni Ketut Asri Hartini", "Asri"]
+    },
+    {
+      "no": 4,
+      "nama": "Nadia Rosselini",
+      "profesi": "Nutrisionis",
+      "alias": ["Nadia Rosselini", "Nadia"]
+    },
+    {
+      "no": 5,
+      "nama": "Anisha Sagita",
+      "profesi": "Sanitarian",
+      "alias": ["Anisha Sagita, S.KM"]
+    }
+  ],
+
+  "belum_cocok": [
+    { "alias": "Atul (Camar)", "keterangan": "Muncul 4 kali pada rekap BOK" },
+    { "alias": "Mbak Tini", "keterangan": "Muncul 1 kali pada rekap BOK" }
+  ],
+
+  "posyandu": [
+    { "nama": "Posyandu Kutilang", "jenis": "Posyandu", "pembina": ["Setiana"] },
+    { "nama": "Posyandu Camar", "jenis": "Posyandu", "pembina": ["Atul"] },
+    {
+      "nama": "Posyandu Merpati",
+      "jenis": "Posyandu",
+      "kelurahan": "Sukamaju",
+      "pembina": ["Ni Ketut Asri Hartini", "Nadia Rosselini"]
+    }
+  ],
+
+  "mutu": [
+    {
+      "kode": "MUT-K1-03",
+      "kelompok": "K1",
+      "jenis_pelayanan": "Manajemen umum",
+      "nama": "Kelengkapan pengisian jabatan sesuai persyaratan kompetensi",
+      "pj": ["Ni Ketut Asri Hartini", "Nadia Rosselini"],
+      "pj_teks": "Asri / Nadia",
+      "profil": true,
+      "target": 100,
+      "operator": ">="
+    },
+    {
+      "kode": "MUT-K2-01",
+      "kelompok": "K2",
+      "jenis_pelayanan": "Kesehatan ibu",
+      "nama": "Kepatuhan pengisian partograf",
+      "pj": ["Setiana"],
+      "pj_teks": "Setiana (Kutilang)",
+      "profil": false,
+      "target": "85,5",
+      "operator": ">="
+    },
+    {
+      "kode": "MUT-PPI-01",
+      "kelompok": "PPI",
+      "jenis_pelayanan": "Pencegahan infeksi",
+      "nama": "Kepatuhan kebersihan tangan",
+      "pj": ["Anisha Sagita"],
+      "pj_teks": "Anisha",
+      "profil": true,
+      "target": 85,
+      "operator": ">="
+    },
+    {
+      "kode": "MUT-KP-01",
+      "kelompok": "KP",
+      "jenis_pelayanan": "Keselamatan pasien",
+      "nama": "Angka kejadian pasien jatuh",
+      "pj": [],
+      "pj_teks": "belum ditentukan",
+      "profil": false,
+      "target": 0,
+      "operator": "<="
+    }
+  ],
+
+  "spm": [
+    {
+      "tahun": 2025,
+      "kode_spm": "SPM 1",
+      "nama": "Pelayanan kesehatan ibu hamil",
+      "target": 100,
+      "sasaran_riil": "1.200",
+      "sasaran_dkk": "1.250",
+      "bulanan": [100, 95, 110, 105, 98, 102, 99, 101, 97, 103, 100, 90]
+    },
+    {
+      "tahun": 2025,
+      "kode_spm": "SPM 6",
+      "nama": "Pelayanan kesehatan pada usia produktif",
+      "target": 100,
+      "sasaran_riil": "19.800",
+      "sasaran_dkk": "20.100",
+      "bulanan": [1500, 1600, 1700, null, null, null, null, null, null, null, null, null]
+    },
+    {
+      "tahun": 2025,
+      "kode_spm": "SPM 11",
+      "nama": "Pelayanan kesehatan orang terduga tuberkulosis",
+      "target": 100,
+      "sasaran_riil": 450,
+      "sasaran_dkk": 470,
+      "bulanan": [30, 35, 40, 38, 42, 36, 33, 37, 39, 41, 34, 32]
+    },
+    {
+      "tahun": 2026,
+      "kode_spm": "SPM 1",
+      "nama": "Pelayanan kesehatan ibu hamil",
+      "target": 100,
+      "sasaran_riil": "1.230",
+      "sasaran_dkk": "1.275",
+      "bulanan": [100, 98, 105, null, null, null, null, null, null, null, null, null]
+    },
+    {
+      "tahun": 2026,
+      "kode_spm": "SPM 6",
+      "nama": "Pelayanan kesehatan pada usia produktif",
+      "target": 100,
+      "sasaran_riil": "19.800",
+      "sasaran_dkk": "20.195",
+      "bulanan": [1550, 1620, 1710, null, null, null, null, null, null, null, null, null]
+    },
+    {
+      "tahun": 2026,
+      "kode_spm": "SPM 11",
+      "nama": "Pelayanan kesehatan orang terduga tuberkulosis",
+      "target": 100,
+      "sasaran_riil": 460,
+      "sasaran_dkk": 480,
+      "bulanan": [31, 36, 41, null, null, null, null, null, null, null, null, null]
+    }
+  ]
+}

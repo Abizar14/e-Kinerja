@@ -1,0 +1,120 @@
+@php
+    use App\Support\Angka;
+    use App\Support\Rekap;
+
+    $nama = 'capaian['.$indikator->id.']';
+    $id = 'c'.$indikator->id;
+    $tercapai = Rekap::tercapai($indikator, $baris?->nilai === null ? null : (float) $baris->nilai);
+@endphp
+
+<tr>
+    <td class="whitespace-nowrap font-medium">{{ $indikator->kode }}</td>
+
+    <td>
+        <p class="font-medium">{{ $indikator->nama }}</p>
+        <p class="text-tabel teks-redup">
+            {{ \App\Models\Indikator::TIPE[$indikator->tipe_input] ?? $indikator->tipe_input }}
+            @if ($indikator->satuan)
+                &middot; satuan {{ $indikator->satuan }}
+            @endif
+        </p>
+    </td>
+
+    <td class="whitespace-nowrap">
+        {{ $indikator->operator }} {{ Angka::format($indikator->target) }}
+    </td>
+
+    {{-- Kolom isian, bentuknya mengikuti tipe indikator. --}}
+    <td>
+        @if (! $bolehIsi)
+            {{-- Hanya menampilkan angka yang sudah ada. --}}
+            @if ($indikator->tipe_input === 'rasio_bulanan')
+                <p>{{ Angka::format($baris?->pembilang) }} / {{ Angka::format($baris?->penyebut) }}</p>
+            @else
+                <p>{{ Angka::format($baris?->nilai) }}</p>
+            @endif
+        @elseif ($indikator->tipe_input === 'rasio_bulanan')
+            <div class="flex items-center gap-1.5">
+                <div>
+                    <x-label :untuk="$id.'-pembilang'" class="sr-only">Pembilang {{ $indikator->kode }}</x-label>
+                    <input id="{{ $id }}-pembilang" name="{{ $nama }}[pembilang]" type="text"
+                           class="isian-kecil w-24" inputmode="decimal"
+                           value="{{ old($nama.'.pembilang', Angka::format($baris?->pembilang, null, '')) }}"
+                           placeholder="{{ $indikator->pembilang_ket ?: 'pembilang' }}">
+                </div>
+                <span aria-hidden="true" class="teks-redup">/</span>
+                <div>
+                    <x-label :untuk="$id.'-penyebut'" class="sr-only">Penyebut {{ $indikator->kode }}</x-label>
+                    <input id="{{ $id }}-penyebut" name="{{ $nama }}[penyebut]" type="text"
+                           class="isian-kecil w-24" inputmode="decimal"
+                           value="{{ old($nama.'.penyebut', Angka::format($baris?->penyebut, null, '')) }}"
+                           placeholder="{{ $indikator->penyebut_ket ?: 'penyebut' }}">
+                </div>
+            </div>
+        @elseif ($indikator->tipe_input === 'kumulatif_sasaran')
+            <x-label :untuk="$id.'-pembilang'" class="sr-only">Jumlah layanan {{ $indikator->kode }}</x-label>
+            <input id="{{ $id }}-pembilang" name="{{ $nama }}[pembilang]" type="text"
+                   class="isian-kecil w-28" inputmode="decimal"
+                   value="{{ old($nama.'.pembilang', Angka::format($baris?->pembilang, null, '')) }}"
+                   placeholder="jumlah bulan ini">
+            <p class="mt-1 text-tabel teks-redup">
+                Sampai bulan lalu: {{ Angka::format($kumulatifLalu, 0) }}
+            </p>
+        @else
+            <x-label :untuk="$id.'-nilai'" class="sr-only">Skor {{ $indikator->kode }}</x-label>
+            <input id="{{ $id }}-nilai" name="{{ $nama }}[nilai]" type="text"
+                   class="isian-kecil w-24" inputmode="decimal"
+                   value="{{ old($nama.'.nilai', Angka::format($baris?->nilai, null, '')) }}"
+                   placeholder="skor">
+        @endif
+    </td>
+
+    {{-- Hasil hitung terakhir yang tersimpan. --}}
+    <td class="whitespace-nowrap">
+        @if ($baris?->nilai === null)
+            <span class="teks-redup">Belum ada</span>
+        @elseif ($indikator->tipe_input === 'rasio_bulanan')
+            <span class="font-medium">{{ Angka::persen($baris->nilai) }}</span>
+        @else
+            <span class="font-medium">{{ Angka::format($baris->nilai) }}</span>
+        @endif
+
+        @if ($tercapai === true)
+            <span class="badge-tercapai mt-1"><x-ikon nama="centang" kelas="h-3.5 w-3.5" />Tercapai</span>
+        @elseif ($tercapai === false)
+            <span class="badge-kurang mt-1"><x-ikon nama="silang" kelas="h-3.5 w-3.5" />Di bawah target</span>
+        @endif
+    </td>
+
+    {{-- Analisa dan rencana tindak lanjut. --}}
+    <td class="min-w-[18rem]">
+        @if ($bolehIsi)
+            <x-label :untuk="$id.'-analisa'" class="sr-only">Analisa {{ $indikator->kode }}</x-label>
+            <textarea id="{{ $id }}-analisa" name="{{ $nama }}[analisa]" rows="2"
+                      class="isian-kecil w-full" placeholder="Analisa penyebab">{{ old($nama.'.analisa', $baris?->analisa) }}</textarea>
+
+            <x-label :untuk="$id.'-rtl'" class="sr-only">Rencana tindak lanjut {{ $indikator->kode }}</x-label>
+            <textarea id="{{ $id }}-rtl" name="{{ $nama }}[rtl]" rows="2"
+                      class="isian-kecil mt-1 w-full" placeholder="Rencana tindak lanjut">{{ old($nama.'.rtl', $baris?->rtl) }}</textarea>
+
+            @if ($tercapai === false)
+                <p class="mt-1 text-tabel text-kurang">Wajib diisi karena capaian di bawah target.</p>
+            @endif
+        @else
+            <p class="text-tabel">{{ $baris?->analisa ?: '-' }}</p>
+            <p class="mt-1 text-tabel teks-redup">{{ $baris?->rtl ?: '-' }}</p>
+        @endif
+    </td>
+
+    <td class="whitespace-nowrap">
+        @if ($baris === null)
+            <span class="badge-netral">Belum diisi</span>
+        @elseif ($baris->status === 'terverifikasi')
+            <span class="badge-tercapai"><x-ikon nama="centang" kelas="h-3.5 w-3.5" />Terverifikasi</span>
+            <p class="mt-1 text-tabel teks-redup">oleh {{ $baris->pemeriksa?->nama_tampil ?? '-' }}</p>
+        @else
+            <span class="badge-aksen">Terkirim</span>
+            <p class="mt-1 text-tabel teks-redup">oleh {{ $baris->pengisi?->nama_tampil ?? '-' }}</p>
+        @endif
+    </td>
+</tr>

@@ -1,0 +1,208 @@
+/* Huruf Inter ikut dibangun Vite, bukan dari CDN, agar CSP 'self' terpenuhi. */
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-latar text-teks text-isi antialiased;
+    }
+
+    /* Angka pada tabel disejajarkan agar mudah dibandingkan. */
+    th,
+    td {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Fokus papan tuts harus selalu terlihat. */
+    :focus-visible {
+        @apply outline-none ring-2 ring-primer ring-offset-2 ring-offset-latar;
+    }
+}
+
+@layer components {
+    /* ---------------------------------------------------------- Tulisan */
+    .judul-halaman {
+        @apply text-judul text-teks;
+    }
+
+    .judul-kartu {
+        @apply text-kartu text-teks;
+    }
+
+    .teks-redup {
+        @apply text-redup;
+    }
+
+    /* ------------------------------------------------------------ Kartu */
+    .kartu {
+        @apply rounded-kartu border border-garis bg-kartu;
+    }
+
+    .kartu-isi {
+        @apply p-4 sm:p-5;
+    }
+
+    .kartu-kepala {
+        @apply flex flex-wrap items-center justify-between gap-3 border-b border-garis px-4 py-3 sm:px-5;
+    }
+
+    /* --------------------------------------------------------- Tombol */
+    .tombol {
+        @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border
+               px-4 text-isi font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .tombol-primer {
+        @apply tombol border-primer bg-primer text-white hover:bg-primer-tua;
+    }
+
+    .tombol-netral {
+        @apply tombol border-garis bg-white text-teks hover:bg-latar;
+    }
+
+    .tombol-bahaya {
+        @apply tombol border-kurang bg-white text-kurang hover:bg-kurang-latar;
+    }
+
+    .tombol-kecil {
+        @apply min-h-[34px] px-3 text-tabel;
+    }
+
+    /* ---------------------------------------------------------- Formulir */
+    .label-isian {
+        @apply mb-1 block text-tabel font-medium text-teks;
+    }
+
+    .isian {
+        @apply block min-h-[40px] w-full rounded-lg border-garis bg-white text-isi text-teks
+               placeholder:text-redup focus:border-primer focus:ring-primer
+               disabled:bg-latar disabled:text-redup;
+    }
+
+    .isian-kecil {
+        @apply isian min-h-[36px] py-1 text-tabel;
+    }
+
+    .kotak-centang {
+        @apply h-5 w-5 rounded border-garis text-primer focus:ring-primer;
+    }
+
+    .pesan-salah {
+        @apply mt-1 text-tabel text-kurang;
+    }
+
+    .bantuan {
+        @apply mt-1 text-tabel text-redup;
+    }
+
+    /* ------------------------------------------------------------ Tabel */
+    .bungkus-tabel {
+        @apply overflow-x-auto;
+    }
+
+    .tabel {
+        @apply w-full min-w-full border-collapse text-tabel;
+    }
+
+    .tabel thead th {
+        @apply whitespace-nowrap border-b border-garis bg-latar px-3 py-2 text-left
+               font-semibold text-redup;
+    }
+
+    .tabel tbody td {
+        @apply border-b border-garis px-3 py-2 align-top text-teks;
+    }
+
+    .tabel tbody tr:hover {
+        @apply bg-primer-muda/40;
+    }
+
+    /* ------------------------------------------------------------ Badge */
+    .badge {
+        @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-medium leading-5;
+    }
+
+    .badge-netral {
+        @apply badge border-garis bg-latar text-redup;
+    }
+
+    .badge-primer {
+        @apply badge border-primer/30 bg-primer-muda text-primer;
+    }
+
+    .badge-aksen {
+        @apply badge border-aksen/40 bg-mendekati-latar text-mendekati;
+    }
+
+    .badge-tercapai {
+        @apply badge border-tercapai/30 bg-tercapai-latar text-tercapai;
+    }
+
+    .badge-kurang {
+        @apply badge border-kurang/30 bg-kurang-latar text-kurang;
+    }
+
+    .badge-info {
+        @apply badge border-info/30 bg-info-latar text-info;
+    }
+
+    /* Titik warna modul, selalu didampingi tulisan. */
+    .titik {
+        @apply inline-block h-2 w-2 shrink-0 rounded-full;
+    }
+
+    /* ----------------------------------------------------------- Sidebar */
+    .menu-tautan {
+        @apply flex min-h-[40px] items-center gap-2 rounded-lg px-3 text-isi text-white/85
+               hover:bg-sidebar-terang hover:text-white;
+    }
+
+    .menu-aktif {
+        @apply bg-primer text-white;
+    }
+
+    .menu-judul {
+        @apply px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wide text-white/55;
+    }
+
+    /* -------------------------------------------------------- Pemberitahuan */
+    .kabar {
+        @apply flex items-start gap-2 rounded-kartu border px-4 py-3 text-isi;
+    }
+
+    .kabar-berhasil {
+        @apply kabar border-tercapai/30 bg-tercapai-latar text-tercapai;
+    }
+
+    .kabar-peringatan {
+        @apply kabar border-aksen/40 bg-mendekati-latar text-mendekati;
+    }
+
+    .kabar-salah {
+        @apply kabar border-kurang/30 bg-kurang-latar text-kurang;
+    }
+
+    .kabar-info {
+        @apply kabar border-info/30 bg-info-latar text-info;
+    }
+}
+
+@layer utilities {
+    /* Lebar tetap menu samping. */
+    .lebar-sidebar {
+        width: 248px;
+    }
+
+    .geser-sidebar {
+        margin-left: 248px;
+    }
+}

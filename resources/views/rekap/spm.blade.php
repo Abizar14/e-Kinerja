@@ -1,0 +1,155 @@
+@php
+    // Harus di baris paling atas: isi di dalam <x-slot> dikompilasi menjadi
+    // closure, dan pernyataan "use" tidak sah di dalam closure.
+    use App\Support\Angka;
+    use App\Support\Bulan;
+    use App\Support\Rekap;
+@endphp
+
+<x-layouts.app judul="Rekap SPM"
+               :keterangan="'Standar Pelayanan Minimal tahun '.$tahun.'.'">
+    <x-slot:aksi>
+        <form method="GET" action="{{ route('rekap.spm') }}" class="flex items-end gap-2">
+            <div>
+                <x-label untuk="tahun">Tahun</x-label>
+                <select id="tahun" name="tahun" class="isian-kecil">
+                    @foreach (($daftarTahun === [] ? [$tahun] : $daftarTahun) as $satu)
+                        <option value="{{ $satu }}" @selected((int) $satu === $tahun)>{{ $satu }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <button type="submit" class="tombol-netral tombol-kecil">Tampilkan</button>
+        </form>
+    </x-slot:aksi>
+
+
+    @if ($baris === [])
+        <x-kartu>
+            <x-tanpa-data pesan="Belum ada indikator berlabel SPM pada tahun ini." />
+        </x-kartu>
+    @else
+        <x-kartu :judul="'Rekap bulanan ('.count($baris).' indikator)'" :padat="true">
+            <div class="bungkus-tabel">
+                <table class="tabel">
+                    <thead>
+                        <tr>
+                            <th scope="col">Kode</th>
+                            <th scope="col">Indikator</th>
+                            @foreach (Bulan::SINGKAT as $nomor => $nama)
+                                <th scope="col" class="text-right">{{ $nama }}</th>
+                            @endforeach
+                            <th scope="col" class="text-right">Total</th>
+                            <th scope="col" class="text-right">% riil</th>
+                            <th scope="col" class="text-right">% DKK</th>
+                            <th scope="col" class="text-right">{{ $tahun - 1 }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($baris as $satu)
+                            @php
+                                $indikator = $satu['indikator'];
+                                $rasio = $indikator->tipe_input === 'rasio_bulanan';
+                                $pembanding = $rasio ? $satu['total'] : $satu['persen_riil'];
+                                $tercapai = Rekap::tercapai($indikator, $pembanding);
+                            @endphp
+                            <tr>
+                                <td class="whitespace-nowrap font-medium">{{ $indikator->kode }}</td>
+                                <td class="min-w-[14rem]">
+                                    <p class="font-medium">{{ $indikator->nama }}</p>
+                                    <p class="text-tabel teks-redup">
+                                        Target {{ $indikator->operator }} {{ Angka::format($indikator->target) }}
+                                        @if ($tercapai === true)
+                                            &middot; <span class="text-tercapai">tercapai</span>
+                                        @elseif ($tercapai === false)
+                                            &middot; <span class="text-kurang">di bawah target</span>
+                                        @endif
+                                    </p>
+                                </td>
+
+                                @foreach (range(1, 12) as $bulan)
+                                    <td class="whitespace-nowrap text-right">
+                                        @if ($satu['bulanan'][$bulan]['ada'])
+                                            {{ Angka::format($satu['bulanan'][$bulan]['nilai']) }}
+                                        @else
+                                            <span class="teks-redup">&ndash;</span>
+                                        @endif
+                                    </td>
+                                @endforeach
+
+                                <td class="whitespace-nowrap text-right font-semibold">
+                                    {{ $rasio ? Angka::persen($satu['total']) : Angka::format($satu['total']) }}
+                                </td>
+                                <td class="whitespace-nowrap text-right">{{ Angka::persen($satu['persen_riil']) }}</td>
+                                <td class="whitespace-nowrap text-right">{{ Angka::persen($satu['persen_dkk']) }}</td>
+                                <td class="whitespace-nowrap text-right teks-redup">
+                                    @php $lalu = $tahunLalu[$indikator->kode] ?? null; @endphp
+                                    {{ $lalu === null ? '-' : ($rasio ? Angka::persen($lalu) : Angka::format($lalu)) }}
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="kartu-isi border-t border-garis text-tabel teks-redup">
+                Tanda &ndash; berarti bulan itu belum ada angkanya. Total indikator rasio dihitung
+                dari jumlah pembilang dibagi jumlah penyebut, bukan rata-rata persen bulanan.
+            </div>
+        </x-kartu>
+
+        <x-kartu judul="Jumlah per triwulan" :padat="true" class="mt-4">
+            <div class="bungkus-tabel">
+                <table class="tabel">
+                    <thead>
+                        <tr>
+                            <th scope="col">Kode</th>
+                            <th scope="col">Indikator</th>
+                            @foreach ([1, 2, 3, 4] as $tw)
+                                <th scope="col" class="text-right">Triwulan {{ $tw }}</th>
+                            @endforeach
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($baris as $satu)
+                            <tr>
+                                <td class="whitespace-nowrap font-medium">{{ $satu['indikator']->kode }}</td>
+                                <td>{{ $satu['indikator']->nama }}</td>
+                                @foreach ([1, 2, 3, 4] as $tw)
+                                    <td class="whitespace-nowrap text-right">
+                                        @if (! $satu['triwulan'][$tw]['ada'])
+                                            <span class="teks-redup">&ndash;</span>
+                                        @elseif ($satu['triwulan'][$tw]['persen'] !== null)
+                                            {{ Angka::persen($satu['triwulan'][$tw]['persen']) }}
+                                        @else
+                                            {{ Angka::format($satu['triwulan'][$tw]['jumlah']) }}
+                                        @endif
+                                    </td>
+                                @endforeach
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </x-kartu>
+
+        {{-- Grafik kumulatif untuk indikator kumulatif, dengan garis sasaran. --}}
+        @php
+            $grafik = collect($baris)->filter(
+                fn ($s) => $s['indikator']->tipe_input === 'kumulatif_sasaran' && $s['bulan_terisi'] > 0
+            );
+        @endphp
+
+        @if ($grafik->isNotEmpty())
+            <div class="mt-4 grid gap-4 lg:grid-cols-2">
+                @foreach ($grafik as $satu)
+                    <x-kartu :judul="$satu['indikator']->kode.' - capaian kumulatif'">
+                        <x-grafik-kumulatif
+                            :titik="$satu['kumulatif']"
+                            :target="$satu['indikator']->sasaran_riil"
+                            :judul="'Kumulatif '.$satu['indikator']->nama.' terhadap sasaran riil'" />
+                    </x-kartu>
+                @endforeach
+            </div>
+        @endif
+    @endif
+</x-layouts.app>

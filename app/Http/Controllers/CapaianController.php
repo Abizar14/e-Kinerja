@@ -1,0 +1,245 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Capaian;
+use App\Models\Indikator;
+use App\Models\Setting;
+use App\Policies\CapaianPolicy;
+use App\Support\Angka;
+use App\Support\Bulan;
+use App\Support\Rekap;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+
+/**
+ * Halaman input capaian bulanan (Fase 1).
+ *
+ * PJ program hanya melihat indikator yang menjadi tanggung jawabnya.
+ * Admin dan Tim Mutu melihat semuanya dan boleh membantu mengisi.
+ */
+class CapaianController extends Controller
+{
+    public function index(Request $request): View
+    {
+        Gate::authorize('lihat-data');
+
+        $user = Auth::user();
+        $tahun = (int) ($request->query('tahun') ?: Setting::tahunAktif());
+        $bulan = Bulan::sah($request->query('bulan'))
+            ? (int) $request->query('bulan')
+            : (int) now()->month;
+
+        $pembantu = $user->punyaPeran('admin', 'tim_mutu');
+
+        $pertanyaan = Indikator::query()
+            ->with(['kelompok', 'pj'])
+            ->tahun($tahun)
+            ->where('aktif', true)
+            ->where('status', 'ditetapkan');
+
+        // PJ hanya melihat indikatornya sendiri. Pengguna tanpa data pegawai
+        // (misalnya akun admin pertama) tidak punya indikator apa pun.
+        if (! $pembantu) {
+            $pertanyaan->whereHas('pj', fn ($q) => $q->where('pegawai.id', $user->pegawai_id ?? 0));
+        }
+
+        if ($request->filled('label')) {
+            $pertanyaan->label($request->query('label'));
+        }
+
+        $daftar = $pertanyaan->urut()->get();
+
+        // Ambil angka bulan ini sekaligus, supaya tidak satu query per baris.
+        $capaian = Capaian::query()
+            ->whereIn('indikator_id', $daftar->pluck('id'))
+            ->where('bulan', $bulan)
+            ->get()
+            ->keyBy('indikator_id');
+
+        // Jumlah layanan sampai bulan sebelumnya, untuk indikator kumulatif.
+        $sebelumnya = Capaian::query()
+            ->whereIn('indikator_id', $daftar->pluck('id'))
+            ->where('bulan', '<', $bulan)
+            ->get()
+            ->groupBy('indikator_id')
+            ->map(fn ($baris) => (float) $baris->sum(fn (Capaian $c) => (float) $c->pembilang));
+
+        return view('capaian.index', [
+            'daftar' => $daftar,
+            'capaian' => $capaian,
+            'sebelumnya' => $sebelumnya,
+            'tahun' => $tahun,
+            'bulan' => $bulan,
+            'label' => $request->query('label'),
+            'daftarTahun' => Indikator::query()->distinct()->orderBy('tahun')->pluck('tahun')->all(),
+            'bisaIsi' => Gate::allows('isi-capaian'),
+            'bisaVerifikasi' => Gate::allows('verifikasi-capaian'),
+            'masihDalamBatas' => CapaianPolicy::masihDalamBatas($tahun, $bulan),
+            'keteranganBatas' => CapaianPolicy::keteranganBatas($tahun, $bulan),
+            'pembantu' => $pembantu,
+        ]);
+    }
+
+    public function simpan(Request $request): RedirectResponse
+    {
+        Gate::authorize('isi-capaian');
+
+        $data = $request->validate([
+            'tahun' => ['required', 'integer', 'min:2020', 'max:2100'],
+            'bulan' => ['required', 'integer', 'min:1', 'max:12'],
+            'capaian' => ['required', 'array'],
+            'capaian.*.pembilang' => ['nullable', 'string', 'max:30'],
+            'capaian.*.penyebut' => ['nullable', 'string', 'max:30'],
+            'capaian.*.nilai' => ['nullable', 'string', 'max:30'],
+            'capaian.*.analisa' => ['nullable', 'string', 'max:2000'],
+            'capaian.*.rtl' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $bulan = (int) $data['bulan'];
+        $user = Auth::user();
+
+        $disimpan = 0;
+        $salahAngka = [];
+        $ditolak = [];
+        $wajibAnalisa = [];
+
+        DB::transaction(function () use ($data, $bulan, $user, &$disimpan, &$salahAngka, &$ditolak, &$wajibAnalisa) {
+            foreach ($data['capaian'] as $id => $isi) {
+                $indikator = Indikator::find((int) $id);
+
+                if (! $indikator || (int) $indikator->tahun !== (int) $data['tahun']) {
+                    continue;
+                }
+
+                // Lapis kedua dan ketiga: orangnya dan batas waktunya.
+                $izin = Gate::inspect('isi-capaian-indikator', [$indikator, $bulan]);
+
+                if (! $izin->allowed()) {
+                    $ditolak[] = $indikator->kode;
+
+                    continue;
+                }
+
+                $baris = Capaian::firstOrNew([
+                    'indikator_id' => $indikator->id,
+                    'bulan' => $bulan,
+                ]);
+
+                if ($baris->exists && ! $baris->bolehDiubahPj() && ! $user->punyaPeran('admin', 'tim_mutu')) {
+                    $ditolak[] = $indikator->kode.' (terkunci)';
+
+                    continue;
+                }
+
+                $pembilang = $this->bacaAngka($isi['pembilang'] ?? null, $salahAngka, $indikator->kode.' (pembilang)');
+                $penyebut = $this->bacaAngka($isi['penyebut'] ?? null, $salahAngka, $indikator->kode.' (penyebut)');
+                $nilai = $this->bacaAngka($isi['nilai'] ?? null, $salahAngka, $indikator->kode.' (nilai)');
+
+                if ($pembilang['terbaca']) {
+                    $baris->pembilang = $pembilang['nilai'];
+                }
+                if ($penyebut['terbaca']) {
+                    $baris->penyebut = $penyebut['nilai'];
+                }
+                if ($indikator->tipe_input === 'skor' && $nilai['terbaca']) {
+                    $baris->nilai = $nilai['nilai'];
+                }
+
+                $baris->analisa = trim((string) ($isi['analisa'] ?? '')) ?: null;
+                $baris->rtl = trim((string) ($isi['rtl'] ?? '')) ?: null;
+
+                $baris->hitungNilai($indikator);
+
+                // Baris yang sama sekali kosong tidak perlu disimpan.
+                if (! $baris->terisi() && $baris->analisa === null && $baris->rtl === null) {
+                    continue;
+                }
+
+                // Analisa dan rencana tindak lanjut wajib bila di bawah target.
+                if ($this->perluAnalisa($indikator, $baris) && ($baris->analisa === null || $baris->rtl === null)) {
+                    $wajibAnalisa[] = $indikator->kode;
+
+                    continue;
+                }
+
+                $baris->status = 'terkirim';
+                $baris->diisi_oleh = $user->id;
+                $baris->diisi_pada = now();
+
+                if ($baris->isDirty()) {
+                    $baris->save();
+                    $disimpan++;
+                }
+            }
+        });
+
+        return back()
+            ->with('pesan', $disimpan.' baris capaian '.Bulan::nama($bulan).' berhasil disimpan.')
+            ->with('peringatan', $this->rangkumPeringatan($salahAngka, $ditolak, $wajibAnalisa));
+    }
+
+    /**
+     * Apakah baris ini wajib diisi analisa dan rencana tindak lanjut.
+     *
+     * Wajib bila angkanya ada dan belum memenuhi target. Untuk indikator
+     * kumulatif, angka satu bulan belum bisa dibandingkan dengan target
+     * tahunan, sehingga analisa tidak dipaksakan di halaman input bulanan.
+     */
+    private function perluAnalisa(Indikator $indikator, Capaian $baris): bool
+    {
+        if ($indikator->tipe_input === 'kumulatif_sasaran') {
+            return false;
+        }
+
+        $tercapai = Rekap::tercapai($indikator, $baris->nilai === null ? null : (float) $baris->nilai);
+
+        return $tercapai === false;
+    }
+
+    /** Gabungkan semua hal yang perlu diberitahukan ke pengguna. */
+    private function rangkumPeringatan(array $salahAngka, array $ditolak, array $wajibAnalisa): ?string
+    {
+        $bagian = [];
+
+        if ($salahAngka !== []) {
+            $bagian[] = 'Tidak terbaca sebagai angka: '.implode(', ', $salahAngka).'.';
+        }
+        if ($ditolak !== []) {
+            $bagian[] = 'Tidak boleh Anda isi atau sudah terkunci: '.implode(', ', array_unique($ditolak)).'.';
+        }
+        if ($wajibAnalisa !== []) {
+            $bagian[] = 'Belum tersimpan karena capaian di bawah target sedangkan analisa dan '
+                .'rencana tindak lanjut belum lengkap: '.implode(', ', $wajibAnalisa).'.';
+        }
+
+        return $bagian === [] ? null : implode(' ', $bagian);
+    }
+
+    /**
+     * Baca angka gaya Indonesia. Tulisan yang tidak terbaca dilewati, bukan
+     * dikosongkan, supaya isi lama tidak hilang karena salah tulis.
+     */
+    private function bacaAngka(?string $teks, array &$salah, string $penanda): array
+    {
+        $teks = trim((string) $teks);
+
+        if ($teks === '') {
+            return ['terbaca' => true, 'nilai' => null];
+        }
+
+        $angka = Angka::parse($teks);
+
+        if ($angka === null) {
+            $salah[] = $penanda;
+
+            return ['terbaca' => false, 'nilai' => null];
+        }
+
+        return ['terbaca' => true, 'nilai' => $angka];
+    }
+}

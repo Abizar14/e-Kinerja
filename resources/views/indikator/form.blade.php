@@ -1,0 +1,296 @@
+@php
+    use Illuminate\Support\Facades\Gate;
+
+    $baru = ! $indikator->exists;
+    $aksi = $baru ? route('indikator.store') : route('indikator.update', $indikator);
+    $peringatanTetap = ! $baru
+        && $indikator->status === 'ditetapkan'
+        && ! auth()->user()->adalahKapus();
+@endphp
+
+<x-layouts.app :judul="$baru ? 'Tambah indikator' : $indikator->kode.' - '.$indikator->nama"
+               :keterangan="$baru ? 'Indikator baru selalu dibuat sebagai draf.' : 'Tahun '.$indikator->tahun">
+    <x-slot:aksi>
+        <a href="{{ route('indikator.index', ['tahun' => $indikator->tahun]) }}" class="tombol-netral">
+            Kembali ke daftar
+        </a>
+    </x-slot:aksi>
+
+    @unless ($bisaUbah)
+        <div class="mb-4 kabar-info">
+            <x-ikon nama="info" />
+            <span>Peran Anda hanya dapat melihat. Semua kolom pada halaman ini terkunci.</span>
+        </div>
+    @endunless
+
+    @if ($peringatanTetap)
+        <div class="mb-4 kabar-peringatan">
+            <x-ikon nama="peringatan" />
+            <span>
+                Indikator ini sudah <strong>ditetapkan</strong>. Bila Anda mengubah kode, nama,
+                tipe input, target, atau operator, statusnya otomatis kembali menjadi
+                <strong>diusulkan</strong> dan perlu ditetapkan ulang oleh Kepala Puskesmas.
+            </span>
+        </div>
+    @endif
+
+    <div class="grid gap-4 xl:grid-cols-3">
+        <div class="space-y-4 xl:col-span-2">
+            <x-kartu judul="Data indikator">
+                <form method="POST" action="{{ $aksi }}" x-data="formIndikator"
+                      class="grid gap-4 sm:grid-cols-2">
+                    @csrf
+                    @unless ($baru)
+                        @method('PUT')
+                    @endunless
+
+                    <div>
+                        <x-label untuk="tahun" :wajib="true">Tahun</x-label>
+                        <input id="tahun" name="tahun" type="number" class="isian" required min="2000" max="2100"
+                               value="{{ old('tahun', $indikator->tahun) }}" @disabled(! $bisaUbah)>
+                        <x-salah untuk="tahun" />
+                    </div>
+
+                    <div>
+                        <x-label untuk="kode" :wajib="true">Kode indikator</x-label>
+                        <input id="kode" name="kode" type="text" class="isian" required
+                               placeholder="Contoh: SPM-01 atau MUT-K1-03"
+                               value="{{ old('kode', $indikator->kode) }}" @disabled(! $bisaUbah)>
+                        <p class="bantuan">Kode tidak boleh sama dalam satu tahun.</p>
+                        <x-salah untuk="kode" />
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <x-label untuk="nama" :wajib="true">Nama indikator</x-label>
+                        <input id="nama" name="nama" type="text" class="isian" required
+                               value="{{ old('nama', $indikator->nama) }}" @disabled(! $bisaUbah)>
+                        <x-salah untuk="nama" />
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <x-label untuk="definisi">Definisi operasional</x-label>
+                        <textarea id="definisi" name="definisi" rows="3" class="isian"
+                                  @disabled(! $bisaUbah)>{{ old('definisi', $indikator->definisi) }}</textarea>
+                        <x-salah untuk="definisi" />
+                    </div>
+
+                    <div>
+                        <x-label untuk="kelompok_id">Klaster / kelompok</x-label>
+                        <select id="kelompok_id" name="kelompok_id" class="isian" @disabled(! $bisaUbah)>
+                            <option value="">Belum ditentukan</option>
+                            @foreach ($kelompok as $satu)
+                                <option value="{{ $satu->id }}"
+                                    @selected((string) old('kelompok_id', $indikator->kelompok_id) === (string) $satu->id)>
+                                    {{ $satu->kode }} &ndash; {{ $satu->nama }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <x-salah untuk="kelompok_id" />
+                    </div>
+
+                    <div>
+                        <x-label untuk="jenis_pelayanan">Jenis pelayanan</x-label>
+                        <input id="jenis_pelayanan" name="jenis_pelayanan" type="text" class="isian"
+                               value="{{ old('jenis_pelayanan', $indikator->jenis_pelayanan) }}"
+                               @disabled(! $bisaUbah)>
+                        <x-salah untuk="jenis_pelayanan" />
+                    </div>
+
+                    <div>
+                        <x-label untuk="tipe_input" :wajib="true">Tipe input</x-label>
+                        <select id="tipe_input" name="tipe_input" class="isian" required
+                                data-peran="tipe" x-model="tipe" @disabled(! $bisaUbah)>
+                            @foreach (App\Models\Indikator::TIPE as $tipe)
+                                <option value="{{ $tipe }}"
+                                    @selected(old('tipe_input', $indikator->tipe_input) === $tipe)>
+                                    @switch($tipe)
+                                        @case('rasio_bulanan') Rasio bulanan (pembilang dibagi penyebut) @break
+                                        @case('kumulatif_sasaran') Kumulatif terhadap sasaran tahunan @break
+                                        @default Skor 0 / 4 / 7 / 10
+                                    @endswitch
+                                </option>
+                            @endforeach
+                        </select>
+                        <x-salah untuk="tipe_input" />
+                    </div>
+
+                    <div>
+                        <x-label untuk="satuan">Satuan</x-label>
+                        <input id="satuan" name="satuan" type="text" class="isian"
+                               placeholder="Contoh: % atau orang"
+                               value="{{ old('satuan', $indikator->satuan) }}" @disabled(! $bisaUbah)>
+                        <x-salah untuk="satuan" />
+                    </div>
+
+                    {{-- Pembilang, penyebut, dan target: hanya untuk rasio dan kumulatif --}}
+                    <div class="grid gap-4 sm:col-span-2 sm:grid-cols-2" x-bind:class="kelasPembilang">
+                        <div>
+                            <x-label untuk="pembilang_ket">Keterangan pembilang</x-label>
+                            <input id="pembilang_ket" name="pembilang_ket" type="text" class="isian"
+                                   value="{{ old('pembilang_ket', $indikator->pembilang_ket) }}"
+                                   @disabled(! $bisaUbah)>
+                            <x-salah untuk="pembilang_ket" />
+                        </div>
+
+                        <div>
+                            <x-label untuk="penyebut_ket">Keterangan penyebut</x-label>
+                            <input id="penyebut_ket" name="penyebut_ket" type="text" class="isian"
+                                   value="{{ old('penyebut_ket', $indikator->penyebut_ket) }}"
+                                   @disabled(! $bisaUbah)>
+                            <x-salah untuk="penyebut_ket" />
+                        </div>
+
+                        <div>
+                            <x-label untuk="target">Target</x-label>
+                            <input id="target" name="target" type="text" class="isian" inputmode="decimal"
+                                   placeholder="Contoh: 85,5"
+                                   value="{{ old('target', $indikator->target !== null ? \App\Support\Angka::format($indikator->target) : '') }}"
+                                   @disabled(! $bisaUbah)>
+                            <p class="bantuan">Boleh gaya Indonesia, mis. 85,5 atau 1.234,5.</p>
+                            <x-salah untuk="target" />
+                        </div>
+
+                        <div>
+                            <x-label untuk="operator">Arah target</x-label>
+                            <select id="operator" name="operator" class="isian" @disabled(! $bisaUbah)>
+                                <option value=">=" @selected(old('operator', $indikator->operator) === '>=')>
+                                    Semakin besar semakin baik
+                                </option>
+                                <option value="<=" @selected(old('operator', $indikator->operator) === '<=')>
+                                    Semakin kecil semakin baik
+                                </option>
+                            </select>
+                            <x-salah untuk="operator" />
+                        </div>
+                    </div>
+
+                    {{-- Sasaran: hanya untuk tipe kumulatif --}}
+                    <div class="grid gap-4 sm:col-span-2 sm:grid-cols-2" x-bind:class="kelasSasaran">
+                        <div>
+                            <x-label untuk="sasaran_riil">Sasaran riil</x-label>
+                            <input id="sasaran_riil" name="sasaran_riil" type="text" class="isian" inputmode="numeric"
+                                   placeholder="Contoh: 19.800"
+                                   value="{{ old('sasaran_riil', $indikator->sasaran_riil !== null ? \App\Support\Angka::format($indikator->sasaran_riil) : '') }}"
+                                   @disabled(! $bisaUbah)>
+                            <x-salah untuk="sasaran_riil" />
+                        </div>
+
+                        <div>
+                            <x-label untuk="sasaran_dkk">Sasaran DKK</x-label>
+                            <input id="sasaran_dkk" name="sasaran_dkk" type="text" class="isian" inputmode="numeric"
+                                   placeholder="Contoh: 20.195"
+                                   value="{{ old('sasaran_dkk', $indikator->sasaran_dkk !== null ? \App\Support\Angka::format($indikator->sasaran_dkk) : '') }}"
+                                   @disabled(! $bisaUbah)>
+                            <x-salah untuk="sasaran_dkk" />
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-2" x-bind:class="kelasCatatanSkor">
+                        <div class="kabar-info">
+                            <x-ikon nama="info" />
+                            <span>
+                                Tipe skor dipakai PKP Klaster 1 (manajemen). Nilainya 0, 4, 7, atau 10
+                                dan diisi pada Fase 2, jadi kolom target tidak diperlukan.
+                            </span>
+                        </div>
+                    </div>
+
+                    {{-- Label dan kolom mutu --}}
+                    <fieldset class="sm:col-span-2">
+                        <legend class="label-isian">Label laporan (pilih minimal satu)</legend>
+                        <div class="flex flex-wrap gap-4">
+                            @foreach (App\Models\Indikator::LABEL as $label)
+                                <label class="flex items-center gap-2 text-isi">
+                                    <input type="checkbox" name="label[]" value="{{ $label }}" class="kotak-centang"
+                                           @checked(in_array($label, old('label', $labelTerpilih), true))
+                                           @disabled(! $bisaUbah)>
+                                    <span>{{ $label }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                        <x-salah untuk="label" />
+                    </fieldset>
+
+                    <div>
+                        <x-label untuk="tingkat_mutu">Tingkat mutu</x-label>
+                        <select id="tingkat_mutu" name="tingkat_mutu" class="isian" @disabled(! $bisaUbah)>
+                            <option value="">Bukan indikator mutu</option>
+                            <option value="program" @selected(old('tingkat_mutu', $indikator->tingkat_mutu) === 'program')>
+                                Tingkat program
+                            </option>
+                            <option value="puskesmas" @selected(old('tingkat_mutu', $indikator->tingkat_mutu) === 'puskesmas')>
+                                Tingkat puskesmas
+                            </option>
+                        </select>
+                        <x-salah untuk="tingkat_mutu" />
+                    </div>
+
+                    <div>
+                        <x-label untuk="urutan">Urutan tampil</x-label>
+                        <input id="urutan" name="urutan" type="number" class="isian" min="0" max="99999"
+                               value="{{ old('urutan', $indikator->urutan ?? 0) }}" @disabled(! $bisaUbah)>
+                        <x-salah untuk="urutan" />
+                    </div>
+
+                    <div class="flex flex-wrap gap-6 sm:col-span-2">
+                        <label class="flex items-center gap-2 text-isi">
+                            <input type="hidden" name="profil" value="0">
+                            <input type="checkbox" name="profil" value="1" class="kotak-centang"
+                                   @checked(old('profil', $indikator->profil)) @disabled(! $bisaUbah)>
+                            <span>Indikator profil</span>
+                        </label>
+
+                        <label class="flex items-center gap-2 text-isi">
+                            <input type="hidden" name="aktif" value="0">
+                            <input type="checkbox" name="aktif" value="1" class="kotak-centang"
+                                   @checked(old('aktif', $baru ? true : $indikator->aktif)) @disabled(! $bisaUbah)>
+                            <span>Indikator aktif</span>
+                        </label>
+                    </div>
+
+                    {{-- Penanggung jawab --}}
+                    <fieldset class="sm:col-span-2" x-data="saringDaftar">
+                        <legend class="label-isian">Penanggung jawab (boleh lebih dari satu)</legend>
+
+                        <input type="search" class="isian-kecil mb-2" placeholder="Cari nama pegawai"
+                               x-model="kata" x-on:input="saring" aria-label="Cari nama pegawai">
+
+                        <div class="max-h-64 space-y-1 overflow-y-auto rounded-lg border border-garis p-2">
+                            @forelse ($pegawaiAktif as $pegawai)
+                                <label class="flex items-center gap-2 text-isi"
+                                       data-cari="{{ mb_strtolower($pegawai->nama) }}">
+                                    <input type="checkbox" name="pj[]" value="{{ $pegawai->id }}" class="kotak-centang"
+                                           @checked(in_array($pegawai->id, old('pj', $pjTerpilih)))
+                                           @disabled(! $bisaUbah)>
+                                    <span>{{ $pegawai->nama }}</span>
+                                    @if ($pegawai->profesi)
+                                        <span class="text-tabel teks-redup">{{ $pegawai->profesi }}</span>
+                                    @endif
+                                </label>
+                            @empty
+                                <x-tanpa-data pesan="Belum ada pegawai aktif. Isi data pegawai terlebih dahulu." />
+                            @endforelse
+                        </div>
+                        <x-salah untuk="pj" />
+                    </fieldset>
+
+                    @if ($bisaUbah)
+                        <div class="sm:col-span-2">
+                            <button type="submit" class="tombol-primer">
+                                {{ $baru ? 'Simpan sebagai draf' : 'Simpan perubahan' }}
+                            </button>
+                        </div>
+                    @endif
+                </form>
+            </x-kartu>
+        </div>
+
+        {{-- Kolom kanan: penetapan dan riwayat --}}
+        <div class="space-y-4">
+            @unless ($baru)
+                @include('indikator.bagian-penetapan')
+                @include('indikator.bagian-riwayat')
+            @endunless
+        </div>
+    </div>
+</x-layouts.app>
