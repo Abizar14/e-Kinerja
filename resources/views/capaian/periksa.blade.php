@@ -29,10 +29,10 @@
         <a href="{{ $daftarUrl }}" class="tombol-netral">Kembali ke daftar</a>
     </x-slot:aksi>
 
-    <div class="grid gap-4 xl:grid-cols-3">
+    <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div class="xl:col-span-2">
             <x-kartu judul="Angka yang dikirim PJ">
-                <dl class="grid gap-3 sm:grid-cols-2">
+                <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                         <dt class="text-tabel teks-redup">Target</dt>
                         <dd class="text-isi font-medium">{{ $indikator->teksTarget() }}</dd>

@@ -1,17 +1,24 @@
 @props(['kelas' => 'h-9 w-9'])
 
 {{--
-    Logo e-Kinerja: palang kesehatan di dalam kotak, dengan tiga batang naik
-    sebagai lambang capaian yang diukur tiap bulan.
+    Logo e-Kinerja: hati dengan garis detak jantung di dalam kotak teal,
+    lambang layanan kesehatan yang kinerjanya dipantau tiap bulan.
 
-    Digambar sebaris supaya tidak menambah permintaan berkas dan tetap tajam
-    di layar beresolusi tinggi.
+    Digambar sebaris (tanpa gaya sebaris) supaya aman untuk CSP yang ketat.
+    Id gradien dibuat unik agar logo bisa tampil lebih dari sekali di halaman.
 --}}
+@php $id = 'logo-'.substr(md5(uniqid('', true)), 0, 8); @endphp
 <svg {{ $attributes->merge(['class' => $kelas.' shrink-0']) }}
      viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
-    <rect width="40" height="40" rx="10" fill="#0F766E"/>
-    <path d="M17.2 9h5.6v5.6H28v5.6h-5.2V26h-5.6v-5.8H12v-5.6h5.2V9Z" fill="#fff" opacity=".92"/>
-    <rect x="12" y="29" width="4" height="3" rx="1.2" fill="#E0A526"/>
-    <rect x="18" y="26.5" width="4" height="5.5" rx="1.2" fill="#E0A526"/>
-    <rect x="24" y="23.5" width="4" height="8.5" rx="1.2" fill="#E0A526"/>
+    <defs>
+        <linearGradient id="{{ $id }}" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#2DD4BF"/>
+            <stop offset="1" stop-color="#0A6B5F"/>
+        </linearGradient>
+    </defs>
+    <rect width="40" height="40" rx="11" fill="url(#{{ $id }})"/>
+    <path d="M28.6 21.3 20 29.6l-8.6-8.3a5.6 5.6 0 0 1 8.6-7.1 5.6 5.6 0 0 1 8.6 7.1Z"
+          fill="#fff" opacity=".95"/>
+    <path d="M9 20.5h6l1.8-3.6 2.6 7 2.2-4.6h1.4H31" stroke="#0E8F7E" stroke-width="2.2"
+          stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

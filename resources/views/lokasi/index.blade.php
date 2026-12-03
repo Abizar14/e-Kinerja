@@ -19,7 +19,7 @@
     @endif
 
     <x-kartu class="mb-4">
-        <form method="GET" action="{{ route('lokasi.index') }}" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <form method="GET" action="{{ route('lokasi.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div class="sm:col-span-2">
                 <x-label untuk="cari">Cari nama, kelurahan, atau jenis</x-label>
                 <input id="cari" name="cari" type="search" class="isian" value="{{ request('cari') }}">

@@ -2,6 +2,9 @@
 
 return [
 
+    // Zona waktu untuk sapaan dan tanggal yang tampil di layar.
+    'zona_waktu' => env('EKINERJA_ZONA_WAKTU', 'Asia/Jakarta'),
+
     /*
     |--------------------------------------------------------------------------
     | Berkas data awal

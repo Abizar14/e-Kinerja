@@ -2,7 +2,7 @@
                keterangan="Catatan setiap perubahan data beserta nilai lama dan nilai baru.">
 
     <x-kartu class="mb-4">
-        <form method="GET" action="{{ route('log.index') }}" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <form method="GET" action="{{ route('log.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div>
                 <x-label untuk="objek">Jenis data</x-label>
                 <select id="objek" name="objek" class="isian">

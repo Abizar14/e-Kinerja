@@ -2,10 +2,20 @@
 @import '@fontsource/inter/latin-400.css';
 @import '@fontsource/inter/latin-500.css';
 @import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Tampilan e-Kinerja: nuansa klinik yang bersih (teal kesehatan, putih, latar
+ * mint lembut), kartu membulat dengan bayangan tipis, dan animasi ringan.
+ *
+ * Semua animasi murni CSS + atribut SVG, tanpa gaya sebaris, karena CSP hanya
+ * mengizinkan style dan script dari 'self'. Animasi dimatikan untuk pengguna
+ * yang memilih "kurangi gerakan" di sistemnya.
+ */
 
 @layer base {
     html {
@@ -26,6 +36,10 @@
     :focus-visible {
         @apply outline-none ring-2 ring-primer ring-offset-2 ring-offset-latar;
     }
+
+    summary {
+        cursor: pointer;
+    }
 }
 
 @layer components {
@@ -44,7 +58,8 @@
 
     /* ------------------------------------------------------------ Kartu */
     .kartu {
-        @apply rounded-kartu border border-garis bg-kartu;
+        @apply rounded-kartu border border-garis/70 bg-kartu shadow-lembut;
+        animation: muncul 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     }
 
     .kartu-isi {
@@ -52,29 +67,45 @@
     }
 
     .kartu-kepala {
-        @apply flex flex-wrap items-center justify-between gap-3 border-b border-garis px-4 py-3 sm:px-5;
+        @apply flex flex-wrap items-center justify-between gap-3 border-b border-garis/70 px-4 py-3.5 sm:px-5;
+    }
+
+    /* Kartu angka ringkas di Beranda. */
+    .kartu-angka {
+        @apply kartu relative overflow-hidden p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-angkat sm:p-5;
+    }
+
+    .angka-besar {
+        @apply text-[30px] font-bold leading-9 tracking-tight text-teks;
+    }
+
+    /* Kotak ikon berwarna di pojok kartu. */
+    .chip-ikon {
+        @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl;
     }
 
     /* --------------------------------------------------------- Tombol */
     .tombol {
-        @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border
-               px-4 text-isi font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+        @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl border
+               px-4 text-isi font-semibold transition duration-150
+               active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
     }
 
     .tombol-primer {
-        @apply tombol border-primer bg-primer text-white hover:bg-primer-tua;
+        @apply tombol border-transparent bg-gradient-to-br from-primer-terang to-primer-tua text-white
+               shadow-tombol hover:brightness-110;
     }
 
     .tombol-netral {
-        @apply tombol border-garis bg-white text-teks hover:bg-latar;
+        @apply tombol border-garis bg-white text-teks hover:border-primer/40 hover:bg-primer-muda/60 hover:text-primer-tua;
     }
 
     .tombol-bahaya {
-        @apply tombol border-kurang bg-white text-kurang hover:bg-kurang-latar;
+        @apply tombol border-kurang/40 bg-white text-kurang hover:bg-kurang-latar;
     }
 
     .tombol-kecil {
-        @apply min-h-[34px] px-3 text-tabel;
+        @apply min-h-[34px] rounded-lg px-3 text-tabel;
     }
 
     /* ---------------------------------------------------------- Formulir */
@@ -83,17 +114,17 @@
     }
 
     .isian {
-        @apply block min-h-[40px] w-full rounded-lg border-garis bg-white text-isi text-teks
-               placeholder:text-redup focus:border-primer focus:ring-primer
+        @apply block min-h-[40px] w-full rounded-xl border-garis bg-white text-isi text-teks shadow-sm
+               transition placeholder:text-redup/70 focus:border-primer focus:ring-4 focus:ring-primer/15
                disabled:bg-latar disabled:text-redup;
     }
 
     .isian-kecil {
-        @apply isian min-h-[36px] py-1 text-tabel;
+        @apply isian min-h-[36px] rounded-lg py-1 text-tabel;
     }
 
     .kotak-centang {
-        @apply h-5 w-5 rounded border-garis text-primer focus:ring-primer;
+        @apply h-5 w-5 rounded-md border-garis text-primer focus:ring-primer;
     }
 
     .pesan-salah {
@@ -106,7 +137,7 @@
 
     /* ------------------------------------------------------------ Tabel */
     .bungkus-tabel {
-        @apply overflow-x-auto;
+        @apply relative overflow-x-auto;
     }
 
     .tabel {
@@ -114,21 +145,29 @@
     }
 
     .tabel thead th {
-        @apply whitespace-nowrap border-b border-garis bg-latar px-3 py-2 text-left
-               font-semibold text-redup;
+        @apply whitespace-nowrap border-b border-garis bg-primer-muda/50 px-3 py-2.5 text-left
+               text-[11.5px] font-semibold uppercase tracking-wide text-primer-tua/80;
     }
 
     .tabel tbody td {
-        @apply border-b border-garis px-3 py-2 align-top text-teks;
+        @apply border-b border-garis/70 px-3 py-2.5 align-top text-teks;
+    }
+
+    .tabel tbody tr {
+        @apply transition-colors duration-150;
     }
 
     .tabel tbody tr:hover {
         @apply bg-primer-muda/40;
     }
 
+    .tabel tbody tr:last-child td {
+        @apply border-b-0;
+    }
+
     /* ------------------------------------------------------------ Badge */
     .badge {
-        @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-medium leading-5;
+        @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[12px] font-semibold leading-5;
     }
 
     .badge-netral {
@@ -136,7 +175,7 @@
     }
 
     .badge-primer {
-        @apply badge border-primer/30 bg-primer-muda text-primer;
+        @apply badge border-primer/25 bg-primer-muda text-primer-tua;
     }
 
     .badge-aksen {
@@ -144,15 +183,15 @@
     }
 
     .badge-tercapai {
-        @apply badge border-tercapai/30 bg-tercapai-latar text-tercapai;
+        @apply badge border-tercapai/25 bg-tercapai-latar text-tercapai;
     }
 
     .badge-kurang {
-        @apply badge border-kurang/30 bg-kurang-latar text-kurang;
+        @apply badge border-kurang/25 bg-kurang-latar text-kurang;
     }
 
     .badge-info {
-        @apply badge border-info/30 bg-info-latar text-info;
+        @apply badge border-info/25 bg-info-latar text-info;
     }
 
     /* Titik warna modul, selalu didampingi tulisan. */
@@ -161,48 +200,229 @@
     }
 
     /* ----------------------------------------------------------- Sidebar */
+    .latar-sidebar {
+        @apply bg-gradient-to-b from-sidebar via-sidebar to-sidebar-gelap;
+    }
+
     .menu-tautan {
-        @apply flex min-h-[40px] items-center gap-2 rounded-lg px-3 text-isi text-white/85
-               hover:bg-sidebar-terang hover:text-white;
+        @apply relative flex min-h-[40px] items-center gap-3 rounded-xl px-3 text-isi font-medium text-white/75
+               transition duration-150 hover:bg-white/10 hover:text-white;
+    }
+
+    .menu-tautan svg {
+        @apply opacity-80 transition;
     }
 
     .menu-aktif {
-        @apply bg-primer text-white;
+        @apply bg-white text-primer-tua shadow-lembut hover:bg-white hover:text-primer-tua;
+    }
+
+    .menu-aktif svg {
+        @apply text-primer opacity-100;
     }
 
     .menu-judul {
-        @apply px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wide text-white/55;
+        @apply px-3 pb-1.5 pt-5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-white/45;
+    }
+
+    /* Topbar kaca buram. */
+    .topbar {
+        @apply sticky top-0 z-20 border-b border-garis/70 bg-white/80 backdrop-blur-md;
+    }
+
+    .avatar {
+        @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br
+               from-primer-terang to-primer-tua text-[13px] font-bold text-white shadow-tombol;
     }
 
     /* -------------------------------------------------------- Pemberitahuan */
     .kabar {
-        @apply flex items-start gap-2 rounded-kartu border px-4 py-3 text-isi;
+        @apply flex items-start gap-2.5 rounded-xl border border-l-4 px-4 py-3 text-isi;
+        animation: muncul 0.35s ease-out both;
     }
 
     .kabar-berhasil {
-        @apply kabar border-tercapai/30 bg-tercapai-latar text-tercapai;
+        @apply kabar border-tercapai/25 border-l-tercapai bg-tercapai-latar text-tercapai;
     }
 
     .kabar-peringatan {
-        @apply kabar border-aksen/40 bg-mendekati-latar text-mendekati;
+        @apply kabar border-aksen/40 border-l-aksen bg-mendekati-latar text-mendekati;
     }
 
     .kabar-salah {
-        @apply kabar border-kurang/30 bg-kurang-latar text-kurang;
+        @apply kabar border-kurang/25 border-l-kurang bg-kurang-latar text-kurang;
     }
 
     .kabar-info {
-        @apply kabar border-info/30 bg-info-latar text-info;
+        @apply kabar border-info/25 border-l-info bg-info-latar text-info;
+    }
+
+    /* ------------------------------------------------------- Banner beranda */
+    .banner {
+        @apply relative overflow-hidden rounded-kartu bg-gradient-to-br from-primer-tua via-primer to-primer-terang
+               p-5 text-white shadow-angkat sm:p-6;
+        animation: muncul 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     }
 }
 
 @layer utilities {
     /* Lebar tetap menu samping. */
     .lebar-sidebar {
-        width: 248px;
+        width: 256px;
     }
 
     .geser-sidebar {
-        margin-left: 248px;
+        margin-left: 256px;
+    }
+
+    /* --------------------------------------------------------- Animasi */
+
+    /* Garis SVG "tergambar": pasang pathLength="1" dan stroke-dasharray="1". */
+    .anim-garis {
+        animation: gambar-garis 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both;
+    }
+
+    /* Batang naik dari bawah. */
+    .anim-batang {
+        transform-box: fill-box;
+        transform-origin: bottom;
+        animation: tumbuh-y 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    /* Batang mendatar melebar dari kiri. */
+    .anim-melebar {
+        transform-box: fill-box;
+        transform-origin: left;
+        animation: tumbuh-x 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+    }
+
+    /* Cincin/donat: stroke-dasharray diisi lewat atribut, animasi dari nol. */
+    .anim-cincin {
+        animation: isi-cincin 1.2s cubic-bezier(0.3, 0.7, 0.2, 1) 0.2s both;
+    }
+
+    /* Titik grafik muncul membesar. */
+    .anim-titik {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: muncul-titik 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+    }
+
+    /* Area di bawah garis memudar masuk. */
+    .anim-pudar {
+        animation: pudar 1s ease-out 0.6s both;
+    }
+
+    /* Garis detak jantung yang terus berjalan. */
+    .anim-denyut {
+        stroke-dasharray: 0.4 0.6;
+        animation: denyut 4s linear infinite;
+    }
+
+    .anim-muncul {
+        animation: muncul 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    /* Penunda bertingkat untuk deret batang dan titik. */
+    .tunda-1 { animation-delay: 0.05s; }
+    .tunda-2 { animation-delay: 0.1s; }
+    .tunda-3 { animation-delay: 0.15s; }
+    .tunda-4 { animation-delay: 0.2s; }
+    .tunda-5 { animation-delay: 0.25s; }
+    .tunda-6 { animation-delay: 0.3s; }
+    .tunda-7 { animation-delay: 0.35s; }
+    .tunda-8 { animation-delay: 0.4s; }
+    .tunda-9 { animation-delay: 0.45s; }
+    .tunda-10 { animation-delay: 0.5s; }
+    .tunda-11 { animation-delay: 0.55s; }
+    .tunda-12 { animation-delay: 0.6s; }
+
+    /* Titik grafik garis muncul mengikuti ujung garis yang sedang tergambar. */
+    .ikut-garis-1 { animation-delay: 0.25s; }
+    .ikut-garis-2 { animation-delay: 0.37s; }
+    .ikut-garis-3 { animation-delay: 0.5s; }
+    .ikut-garis-4 { animation-delay: 0.62s; }
+    .ikut-garis-5 { animation-delay: 0.75s; }
+    .ikut-garis-6 { animation-delay: 0.87s; }
+    .ikut-garis-7 { animation-delay: 1s; }
+    .ikut-garis-8 { animation-delay: 1.12s; }
+    .ikut-garis-9 { animation-delay: 1.25s; }
+    .ikut-garis-10 { animation-delay: 1.37s; }
+    .ikut-garis-11 { animation-delay: 1.5s; }
+    .ikut-garis-12 { animation-delay: 1.62s; }
+}
+
+@keyframes muncul {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@keyframes gambar-garis {
+    from {
+        stroke-dashoffset: 1;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes tumbuh-y {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+@keyframes tumbuh-x {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+/* Hanya "from": nilai akhirnya mengikuti atribut stroke-dasharray elemen. */
+@keyframes isi-cincin {
+    from {
+        stroke-dasharray: 0 100;
+    }
+}
+
+@keyframes muncul-titik {
+    from {
+        opacity: 0;
+        transform: scale(0);
+    }
+}
+
+@keyframes pudar {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes denyut {
+    from {
+        stroke-dashoffset: 1;
+    }
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+@media print {
+    .kartu,
+    .banner {
+        box-shadow: none;
+        animation: none;
     }
 }

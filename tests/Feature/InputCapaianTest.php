@@ -143,6 +143,17 @@ class InputCapaianTest extends TestCase
             ->assertSee('Kurang');
     }
 
+    public function test_rekap_mutu_menampilkan_ringkasan_status_dan_per_kelompok(): void
+    {
+        $this->kirim($this->pj, ['pembilang' => '9', 'penyebut' => '10']);
+
+        $this->actingAs($this->pj)->get(route('rekap.mutu', ['tahun' => 2026]))
+            ->assertOk()
+            ->assertSee('Status setahun')
+            ->assertSee('Persentase indikator tercapai per kelompok')
+            ->assertSee('1 dari 1 dinilai');
+    }
+
     public function test_verifikasi_mengunci_dan_buka_kunci_tercatat_di_log(): void
     {
         $this->kirim($this->pj, ['pembilang' => '9', 'penyebut' => '10']);

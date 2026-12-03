@@ -16,11 +16,11 @@
         </div>
     @endunless
 
-    <div class="grid gap-4 xl:grid-cols-3">
+    <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
         {{-- Kolom kiri: data pegawai --}}
         <div class="xl:col-span-2 space-y-4">
             <x-kartu judul="Data pegawai">
-                <form method="POST" action="{{ $aksi }}" class="grid gap-4 sm:grid-cols-2">
+                <form method="POST" action="{{ $aksi }}" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     @csrf
                     @unless ($baru)
                         @method('PUT')

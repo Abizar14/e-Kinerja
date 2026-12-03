@@ -28,6 +28,59 @@
             <x-tanpa-data pesan="Belum ada indikator berlabel SPM pada tahun ini." />
         </x-kartu>
     @else
+        @php
+            // Ringkasan visual: persen capaian tiap indikator terhadap target.
+            $ringkas = collect($baris)->map(function ($satu) {
+                $indikator = $satu['indikator'];
+                $rasio = $indikator->tipe_input === 'rasio_bulanan';
+                $angka = $rasio ? $satu['total'] : ($satu['persen_riil'] ?? $satu['persen_dkk']);
+
+                return [
+                    'indikator' => $indikator,
+                    'angka' => $angka,
+                    'status' => Rekap::status($indikator, $angka),
+                ];
+            });
+            $hitung = $ringkas->countBy(fn ($r) => $r['status'] ?? 'belum');
+        @endphp
+
+        <div class="mb-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+            <x-kartu judul="Capaian terhadap target" class="anim-muncul">
+                <ul class="space-y-3.5">
+                    @foreach ($ringkas as $i => $r)
+                        <li>
+                            <div class="mb-1 flex items-baseline justify-between gap-3">
+                                <p class="min-w-0 truncate text-isi">
+                                    <span class="font-semibold">{{ $r['indikator']->kode }}</span>
+                                    <span class="teks-redup">&middot; {{ $r['indikator']->nama }}</span>
+                                </p>
+                                <p class="shrink-0 whitespace-nowrap text-isi font-semibold
+                                    {{ match ($r['status']) { 'tercapai' => 'text-tercapai', 'mendekati' => 'text-mendekati', 'kurang' => 'text-kurang', default => 'teks-redup' } }}">
+                                    {{ $r['angka'] === null ? 'belum ada' : Angka::persen($r['angka']) }}
+                                    <span class="font-normal teks-redup">/ {{ $r['indikator']->teksTarget() }}</span>
+                                </p>
+                            </div>
+                            <x-grafik.progres :persen="$r['angka']" :status="$r['status']"
+                                              :target="$r['indikator']->target" :tunda="$i + 1" />
+                        </li>
+                    @endforeach
+                </ul>
+                <p class="mt-4 text-tabel teks-redup">Garis tegak menandai target. Panjang batang dibatasi 100%.</p>
+            </x-kartu>
+
+            <x-kartu judul="Status indikator SPM" class="anim-muncul tunda-2">
+                <x-grafik.donat
+                    :tengah="count($baris)"
+                    keterangan="indikator"
+                    :bagian="[
+                        ['Tercapai', $hitung['tercapai'] ?? 0, '#1E8A4C'],
+                        ['Mendekati', $hitung['mendekati'] ?? 0, '#E0A526'],
+                        ['Di bawah target', $hitung['kurang'] ?? 0, '#E05252'],
+                        ['Belum ada angka', $hitung['belum'] ?? 0, '#CBD5D3'],
+                    ]" />
+            </x-kartu>
+        </div>
+
         <x-kartu :judul="'Rekap bulanan ('.count($baris).' indikator)'" :padat="true">
             <div class="bungkus-tabel">
                 <table class="tabel">
@@ -147,7 +200,7 @@
         @endphp
 
         @if ($grafik->isNotEmpty())
-            <div class="mt-4 grid gap-4 lg:grid-cols-2">
+            <div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 @foreach ($grafik as $satu)
                     <x-kartu :judul="$satu['indikator']->kode.' - capaian kumulatif'">
                         <x-grafik-kumulatif

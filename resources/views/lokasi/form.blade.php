@@ -18,7 +18,7 @@
 
     <div class="max-w-3xl">
         <x-kartu judul="Data lokasi">
-            <form method="POST" action="{{ $aksi }}" class="grid gap-4 sm:grid-cols-2">
+            <form method="POST" action="{{ $aksi }}" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 @csrf
                 @unless ($baru)
                     @method('PUT')

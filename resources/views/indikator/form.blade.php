@@ -34,11 +34,11 @@
         </div>
     @endif
 
-    <div class="grid gap-4 xl:grid-cols-3">
+    <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div class="space-y-4 xl:col-span-2">
             <x-kartu judul="Data indikator">
                 <form method="POST" action="{{ $aksi }}" x-data="formIndikator"
-                      class="grid gap-4 sm:grid-cols-2">
+                      class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     @csrf
                     @unless ($baru)
                         @method('PUT')
@@ -123,7 +123,7 @@
                     </div>
 
                     {{-- Pembilang, penyebut, dan target: hanya untuk rasio dan kumulatif --}}
-                    <div class="grid gap-4 sm:col-span-2 sm:grid-cols-2" x-bind:class="kelasPembilang">
+                    <div class="grid grid-cols-1 gap-4 sm:col-span-2 sm:grid-cols-2" x-bind:class="kelasPembilang">
                         <div>
                             <x-label untuk="pembilang_ket">Keterangan pembilang</x-label>
                             <input id="pembilang_ket" name="pembilang_ket" type="text" class="isian"
@@ -182,7 +182,7 @@
                     </div>
 
                     {{-- Sasaran: hanya untuk tipe kumulatif --}}
-                    <div class="grid gap-4 sm:col-span-2 sm:grid-cols-2" x-bind:class="kelasSasaran">
+                    <div class="grid grid-cols-1 gap-4 sm:col-span-2 sm:grid-cols-2" x-bind:class="kelasSasaran">
                         <div>
                             <x-label untuk="sasaran_riil">Sasaran riil</x-label>
                             <input id="sasaran_riil" name="sasaran_riil" type="text" class="isian" inputmode="numeric"

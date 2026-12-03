@@ -18,11 +18,11 @@
 
     {{-- Latar gelap saat laci menu terbuka di layar kecil. --}}
     <div x-bind:class="kelasLatarGelap" x-on:click="tutup"
-         class="fixed inset-0 z-30 bg-teks/60 menu:hidden" aria-hidden="true"></div>
+         class="fixed inset-0 z-30 bg-sidebar-gelap/60 backdrop-blur-sm menu:hidden" aria-hidden="true"></div>
 
     {{-- Menu samping: tetap di layar lebar, menjadi laci geser di layar kecil. --}}
     <aside x-bind:class="kelasLaci"
-           class="fixed inset-y-0 left-0 z-40 lebar-sidebar overflow-y-auto bg-sidebar
+           class="fixed inset-y-0 left-0 z-40 lebar-sidebar overflow-y-auto latar-sidebar shadow-angkat
                   transition-transform duration-200 menu:translate-x-0"
            aria-label="Menu utama">
         @include('partials.menu')
@@ -32,8 +32,8 @@
     <div class="menu:geser-sidebar">
         @include('partials.topbar')
 
-        <main class="px-4 py-5 sm:px-6">
-            <div class="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <main class="mx-auto max-w-[1600px] px-4 py-6 sm:px-6">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h1 class="judul-halaman">{{ $judul ?? 'Beranda' }}</h1>
                     @isset($keterangan)

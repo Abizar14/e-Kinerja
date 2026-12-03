@@ -15,7 +15,7 @@
 
     {{-- Penyaring --}}
     <x-kartu class="mb-4">
-        <form method="GET" action="{{ route('pegawai.index') }}" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <form method="GET" action="{{ route('pegawai.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <div class="sm:col-span-2">
                 <x-label untuk="cari">Cari nama, NIP, atau alias</x-label>
                 <input id="cari" name="cari" type="search" class="isian"

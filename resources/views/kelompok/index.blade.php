@@ -15,7 +15,7 @@
         </div>
     @endif
 
-    <div class="grid gap-4 xl:grid-cols-3">
+    <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div class="xl:col-span-2">
             <x-kartu :judul="'Daftar kelompok ('.$daftar->count().')'" :padat="true">
                 <div class="bungkus-tabel">

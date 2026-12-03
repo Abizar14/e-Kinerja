@@ -19,7 +19,7 @@
         </div>
 
         <x-kartu judul="Pilih tahun">
-            <form method="POST" action="{{ route('indikator.salin-tahun.jalan') }}" class="grid gap-4 sm:grid-cols-2">
+            <form method="POST" action="{{ route('indikator.salin-tahun.jalan') }}" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 @csrf
 
                 <div>
