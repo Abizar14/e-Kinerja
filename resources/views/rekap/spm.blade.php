@@ -73,6 +73,9 @@
                                     <td class="whitespace-nowrap text-right">
                                         @if ($satu['bulanan'][$bulan]['ada'])
                                             {{ Angka::format($satu['bulanan'][$bulan]['nilai']) }}
+                                            @if ($satu['bulanan'][$bulan]['belum_verifikasi'])
+                                                <span class="teks-redup" title="Belum diverifikasi Tim Mutu">*</span>
+                                            @endif
                                         @else
                                             <span class="teks-redup">&ndash;</span>
                                         @endif
@@ -95,7 +98,8 @@
             </div>
 
             <div class="kartu-isi border-t border-garis text-tabel teks-redup">
-                Tanda &ndash; berarti bulan itu belum ada angkanya. Total indikator rasio dihitung
+                Tanda &ndash; berarti bulan itu belum ada angkanya. Tanda * berarti angka sudah diisi PJ
+                tetapi belum diverifikasi Tim Mutu (tetap ikut dihitung). Total indikator rasio dihitung
                 dari jumlah pembilang dibagi jumlah penyebut, bukan rata-rata persen bulanan.
             </div>
         </x-kartu>

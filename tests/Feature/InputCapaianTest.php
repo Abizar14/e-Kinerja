@@ -346,6 +346,36 @@ class InputCapaianTest extends TestCase
         $this->assertSame('terkirim', $this->capaian()->status);
     }
 
+    public function test_indikator_kumulatif_diberi_petunjuk_dan_peringatan_bila_turun(): void
+    {
+        $this->indikator->update(['sifat' => 'kumulatif']);
+        Capaian::create(['indikator_id' => $this->indikator->id, 'bulan' => 2, 'nilai' => 60, 'pembilang' => 6, 'penyebut' => 10, 'status' => 'terkirim']);
+
+        $this->actingAs($this->pj)->get(route('capaian.index', ['tahun' => 2026, 'bulan' => 3]))
+            ->assertSee('Kumulatif: isi jumlah sejak Januari')
+            ->assertSee('Februari: 60%');
+
+        $this->kirim($this->pj, ['pembilang' => '3', 'penyebut' => '10', 'analisa' => 'a', 'rtl' => 'b'])
+            ->assertSessionHas('peringatan', fn ($t) => str_contains($t, 'lebih kecil dari bulan sebelumnya'));
+        $this->assertSame(30.0, (float) $this->capaian()->nilai);
+
+        $this->actingAs($this->buatAkun(['tim_mutu']))->get(route('capaian.periksa', $this->capaian()))
+            ->assertSee('Indikator ini kumulatif, tetapi angkanya turun');
+    }
+
+    public function test_rekap_menandai_angka_yang_belum_diverifikasi(): void
+    {
+        $this->kirim($this->pj, ['pembilang' => '9', 'penyebut' => '10']);
+
+        $this->actingAs($this->pj)->get(route('rekap.mutu', ['tahun' => 2026]))
+            ->assertSee('title="Belum diverifikasi Tim Mutu"', false);
+
+        $this->actingAs($this->buatAkun(['tim_mutu']))->post(route('capaian.verifikasi', $this->capaian()));
+
+        $this->actingAs($this->pj)->get(route('rekap.mutu', ['tahun' => 2026]))
+            ->assertDontSee('title="Belum diverifikasi Tim Mutu"', false);
+    }
+
     public function test_target_semakin_kecil_ditulis_sebagai_batas_maksimal(): void
     {
         $this->indikator->update(['operator' => '<=', 'target' => 2]);

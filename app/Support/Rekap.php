@@ -50,6 +50,10 @@ class Rekap
                 'rtl' => $baris?->rtl,
                 'status' => $baris?->status ?? 'kosong',
                 'id' => $baris?->id,
+                // Diisi lewat aplikasi tetapi belum diverifikasi Tim Mutu.
+                // Angka impor Excel (tanpa pengisi) tidak ditandai.
+                'belum_verifikasi' => $baris !== null && $baris->diisi_oleh !== null
+                    && $baris->status !== 'terverifikasi',
             ];
         }
 

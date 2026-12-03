@@ -154,6 +154,7 @@
                                     'bolehIsi' => $bolehIsi,
                                     'terkunci' => $terkunci,
                                     'kumulatifLalu' => $kumulatifLalu,
+                                    'terakhirLalu' => $terakhirLalu->get($indikator->id),
                                 ])
                             @endforeach
                         </tbody>

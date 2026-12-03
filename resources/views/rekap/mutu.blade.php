@@ -27,7 +27,8 @@
                 Bulan hasil impor Excel hanya berisi persen, jadi periode yang memuatnya dihitung
                 rata-rata persen seperti di Excel dan diberi keterangan "ada data impor Excel".
                 Angka bulanan berwarna hijau, kuning, atau merah mengikuti target; tanda &ndash;
-                berarti belum diisi, dan &ldquo;TS&rdquo; berarti tidak ada sasaran bulan itu.
+                berarti belum diisi, &ldquo;TS&rdquo; berarti tidak ada sasaran bulan itu, dan tanda *
+                berarti angka sudah diisi PJ tetapi belum diverifikasi Tim Mutu (tetap ikut dihitung).
             </span>
         </div>
 

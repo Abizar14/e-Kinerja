@@ -57,6 +57,14 @@
                            placeholder="{{ $indikator->penyebut_ket ?: 'penyebut' }}">
                 </div>
             </div>
+            @if ($indikator->sifat === 'kumulatif')
+                <p class="mt-1 text-tabel teks-redup">
+                    Kumulatif: isi jumlah sejak Januari sampai bulan ini.
+                    @if ($terakhirLalu ?? null)
+                        {{ \App\Support\Bulan::nama((int) $terakhirLalu->bulan) }}: {{ Angka::persen($terakhirLalu->nilai) }}
+                    @endif
+                </p>
+            @endif
         @elseif ($indikator->tipe_input === 'kumulatif_sasaran')
             <x-label :untuk="$id.'-pembilang'" class="sr-only">Jumlah layanan {{ $indikator->kode }}</x-label>
             <input id="{{ $id }}-pembilang" name="{{ $nama }}[pembilang]" type="text"

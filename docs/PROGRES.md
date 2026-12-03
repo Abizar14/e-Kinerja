@@ -187,9 +187,12 @@ target boleh diverifikasi asal analisa dan RTL sudah diisi PJ.
 
 ### E. Rekap setelah ada isian web
 
-- [ ] Di **Rekap indikator mutu**, angka November muncul dengan warna sesuai target.
-- [ ] Indikator yang diisi pembilang dan penyebut untuk November: semester 2 tetap bertanda "ada data impor Excel" karena Juli–Oktober masih dari Excel. Mulai 2027 tanda ini tidak muncul lagi.
-- [ ] Isi SPM November (jumlah orang). Total, % DKK, dan grafik kumulatif ikut bertambah.
+- [ ] **Rekap indikator mutu**: angka November muncul di kolom Nov dengan warna sesuai target (hijau/kuning/merah).
+- [ ] Angka November yang belum diverifikasi diberi tanda **\*** di sebelahnya. Setelah diverifikasi Tim Mutu, tandanya hilang.
+- [ ] Indikator yang semester 2-nya memuat Juli–Oktober dari Excel tetap bertanda "ada data impor Excel". Mulai 2027 tanda ini tidak muncul lagi.
+- [ ] **Rekap SPM**: isi SPM-01 November (jumlah orang). Total, % DKK, dan grafik kumulatif ikut bertambah, mis. 305 + 32 = 337 dari sasaran 483 = 69,77%.
+- [ ] Indikator kumulatif (MUT-K2-04 bila sifatnya sudah diubah ke Kumulatif): halaman input menulis "Kumulatif: isi jumlah sejak Januari" dan angka bulan lalu. Isi angka yang lebih kecil dari bulan lalu: tetap tersimpan, tetapi muncul peringatan, dan halaman Periksa Tim Mutu memberi tanda merah.
+- [ ] Nilai setahun indikator kumulatif mengikuti bulan terakhir yang terisi (bukan rata-rata).
 
 ### F. Peran lain
 

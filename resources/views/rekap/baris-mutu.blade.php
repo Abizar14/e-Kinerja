@@ -50,6 +50,9 @@
             @else
                 <span class="{{ $warna }}">{{ Angka::format($isi['nilai']) }}</span>
             @endif
+            @if ($isi['belum_verifikasi'])
+                <span class="teks-redup" title="Belum diverifikasi Tim Mutu">*</span>
+            @endif
         </td>
     @endforeach
 

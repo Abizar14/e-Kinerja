@@ -17,6 +17,8 @@
     $sebelum = $bulanLalu->first(fn ($c) => $c->nilai !== null);
     $lonjakan = $rasio && $nilai !== null && $sebelum
         && abs($nilai - (float) $sebelum->nilai) >= 30;
+    $turunKumulatif = $rasio && $indikator->sifat === 'kumulatif' && $nilai !== null && $sebelum
+        && $nilai < (float) $sebelum->nilai;
 
     $daftarUrl = route('capaian.index', ['tahun' => $indikator->tahun, 'bulan' => $capaian->bulan, 'status' => 'menunggu']);
 @endphp
@@ -114,7 +116,16 @@
                         <span>{{ $belumLengkap ? 'Analisa atau RTL belum diisi. Angka ini belum bisa diverifikasi.' : 'Analisa dan RTL sudah diisi.' }}</span>
                     </li>
                 @endif
-                @if ($lonjakan)
+                @if ($turunKumulatif)
+                    <li class="flex items-start gap-2 text-kurang">
+                        <x-ikon nama="silang" kelas="h-4 w-4 shrink-0" />
+                        <span>
+                            Indikator ini kumulatif, tetapi angkanya turun dari {{ Bulan::nama((int) $sebelum->bulan) }}
+                            ({{ Angka::persen($sebelum->nilai) }} → {{ Angka::persen($nilai) }}). Kemungkinan PJ mengisi angka
+                            satu bulan saja, bukan sejak Januari.
+                        </span>
+                    </li>
+                @elseif ($lonjakan)
                     <li class="flex items-start gap-2">
                         <x-ikon nama="peringatan" kelas="h-4 w-4 shrink-0" />
                         <span>

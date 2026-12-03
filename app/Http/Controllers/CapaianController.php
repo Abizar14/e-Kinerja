@@ -86,17 +86,25 @@ class CapaianController extends Controller
         }
 
         // Jumlah layanan sampai bulan sebelumnya, untuk indikator kumulatif.
-        $sebelumnya = Capaian::query()
+        $bulanBulanLalu = Capaian::query()
             ->whereIn('indikator_id', $daftar->pluck('id'))
             ->where('bulan', '<', $bulan)
             ->get()
-            ->groupBy('indikator_id')
+            ->groupBy('indikator_id');
+
+        $sebelumnya = $bulanBulanLalu
             ->map(fn ($baris) => (float) $baris->sum(fn (Capaian $c) => (float) $c->pembilang));
+
+        // Angka terakhir sebelum bulan ini, untuk indikator rasio bersifat
+        // kumulatif (mis. imunisasi): angkanya tidak boleh turun.
+        $terakhirLalu = $bulanBulanLalu
+            ->map(fn ($baris) => $baris->filter(fn (Capaian $c) => $c->nilai !== null)->sortByDesc('bulan')->first());
 
         return view('capaian.index', [
             'daftar' => $daftar,
             'capaian' => $capaian,
             'sebelumnya' => $sebelumnya,
+            'terakhirLalu' => $terakhirLalu,
             'tahun' => $tahun,
             'bulan' => $bulan,
             'label' => $request->query('label'),
@@ -134,12 +142,13 @@ class CapaianController extends Controller
 
         $disimpan = 0;
         $dikosongkan = [];
+        $turun = [];
         $salahAngka = [];
         $ditolak = [];
         $wajibAnalisa = [];
         $melebihi = [];
 
-        DB::transaction(function () use ($data, $bulan, $user, &$disimpan, &$dikosongkan, &$salahAngka, &$ditolak, &$wajibAnalisa, &$melebihi) {
+        DB::transaction(function () use ($data, $bulan, $user, &$disimpan, &$dikosongkan, &$turun, &$salahAngka, &$ditolak, &$wajibAnalisa, &$melebihi) {
             foreach ($data['capaian'] as $id => $isi) {
                 $indikator = Indikator::find((int) $id);
 
@@ -228,10 +237,19 @@ class CapaianController extends Controller
                 $baris->diisi_pada = now();
                 $baris->save();
                 $disimpan++;
+
+                if ($this->turunPadahalKumulatif($indikator, $baris)) {
+                    $turun[] = $indikator->kode;
+                }
             }
         });
 
         $peringatan = $this->rangkumPeringatan($salahAngka, $ditolak, $wajibAnalisa, $melebihi);
+
+        if ($turun !== []) {
+            $peringatan = trim(($peringatan ?? '').' Tersimpan, tetapi lebih kecil dari bulan sebelumnya padahal indikatornya '
+                .'kumulatif: '.implode(', ', $turun).'. Pastikan angkanya dihitung sejak Januari.');
+        }
 
         $bagian = [];
         if ($disimpan > 0) {
@@ -250,6 +268,23 @@ class CapaianController extends Controller
         return back()
             ->with('pesan', $pesan)
             ->with('peringatan', $peringatan);
+    }
+
+    /** Indikator rasio kumulatif yang nilainya lebih kecil dari bulan sebelumnya. */
+    private function turunPadahalKumulatif(Indikator $indikator, Capaian $baris): bool
+    {
+        if ($indikator->tipe_input !== 'rasio_bulanan' || $indikator->sifat !== 'kumulatif' || $baris->nilai === null) {
+            return false;
+        }
+
+        $lalu = Capaian::query()
+            ->where('indikator_id', $indikator->id)
+            ->where('bulan', '<', $baris->bulan)
+            ->whereNotNull('nilai')
+            ->orderByDesc('bulan')
+            ->first();
+
+        return $lalu !== null && (float) $baris->nilai < (float) $lalu->nilai;
     }
 
     /** Gabungkan semua hal yang perlu diberitahukan ke pengguna. */
