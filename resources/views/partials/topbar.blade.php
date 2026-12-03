@@ -16,14 +16,14 @@
                 <p class="text-tabel teks-redup">{{ auth()->user()->peranTampil() }}</p>
             </div>
 
-            <div class="relative" x-data="menuAkun" x-on:keydown.escape.window="tutup">
+            <div class="relative" x-data="menuAkun" x-on:keydown.escape.window="tutup" x-on:click.outside="tutup">
                 <button type="button" class="tombol-netral tombol-kecil" x-on:click="ganti"
                         aria-haspopup="true">
                     <span>Akun</span>
                     <x-ikon nama="panah-bawah" kelas="h-3.5 w-3.5" />
                 </button>
 
-                <div x-bind:class="kelasPanel" x-on:click.outside="tutup"
+                <div x-bind:class="kelasPanel"
                      class="absolute right-0 z-30 mt-1 w-56 rounded-kartu border border-garis bg-kartu p-2">
                     <div class="border-b border-garis px-2 pb-2 sm:hidden">
                         <p class="text-isi font-medium">{{ auth()->user()->namaTampil() }}</p>
