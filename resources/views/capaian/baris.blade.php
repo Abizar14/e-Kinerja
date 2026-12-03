@@ -120,15 +120,40 @@
         @endif
     </td>
 
-    <td class="whitespace-nowrap">
+    <td class="min-w-[14rem]">
         @if ($baris === null)
             <span class="badge-netral">Belum diisi</span>
         @elseif ($baris->status === 'terverifikasi')
             <span class="badge-tercapai"><x-ikon nama="centang" kelas="h-3.5 w-3.5" />Terverifikasi</span>
             <p class="mt-1 text-tabel teks-redup">oleh {{ $baris->pemeriksa?->namaTampil() ?? '-' }}</p>
+
+            @if ($bisaVerifikasi ?? false)
+                {{-- Buka kunci wajib beralasan (PRD R8). Formnya di luar tabel,
+                     dihubungkan lewat atribut form karena form tidak boleh bersarang. --}}
+                <details class="mt-2">
+                    <summary class="text-tabel font-medium text-primer hover:underline">Buka kunci</summary>
+                    <x-label :untuk="'alasan-'.$baris->id" class="sr-only">Alasan membuka kunci {{ $indikator->kode }}</x-label>
+                    <input id="alasan-{{ $baris->id }}" name="catatan" form="buka-{{ $baris->id }}" type="text"
+                           class="isian-kecil mt-2 w-full" maxlength="300" required
+                           placeholder="Alasan (wajib), mis. penyebut salah">
+                    <button type="submit" form="buka-{{ $baris->id }}" class="tombol-netral tombol-kecil mt-2">
+                        Buka kunci
+                    </button>
+                </details>
+            @endif
         @else
             <span class="badge-aksen">Terkirim</span>
             <p class="mt-1 text-tabel teks-redup">oleh {{ $baris->pengisi?->namaTampil() ?? '-' }}</p>
+
+            @if ($bisaVerifikasi ?? false)
+                <button type="submit" form="verifikasi-{{ $baris->id }}" class="tombol-netral tombol-kecil mt-2">
+                    <x-ikon nama="centang" kelas="h-3.5 w-3.5" />Verifikasi
+                </button>
+            @endif
+        @endif
+
+        @if ($baris?->catatan_verifikasi)
+            <p class="mt-1 text-tabel teks-redup">Catatan Tim Mutu: {{ $baris->catatan_verifikasi }}</p>
         @endif
     </td>
 </tr>

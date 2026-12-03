@@ -171,9 +171,13 @@ Pilih bulan yang **belum lewat batas**, misalnya November 2026 sebelum 5 Desembe
 
 ### D. Verifikasi (akun Tim Mutu)
 
-- [ ] Verifikasi capaian November. Statusnya harus menjadi **Terverifikasi**.
-- [ ] Sebagai PJ, coba ubah angka yang sudah diverifikasi. Harus ditolak.
-- [ ] Sebagai Tim Mutu, buka kunci dengan alasan, lalu cek alasannya tercatat di **Log aktivitas**.
+- [ ] Di Beranda klik **Verifikasi**. Yang tampil hanya indikator bulan lalu yang berstatus Terkirim (saringan Status: Menunggu verifikasi).
+- [ ] Tekan **Verifikasi** di kolom Status satu indikator. Statusnya menjadi **Terverifikasi oleh Uji Tim Mutu** dan kotak angkanya hilang (terkunci).
+- [ ] Tekan **Verifikasi semua yang menunggu (N)** di bawah tabel. Semua yang tersisa ikut terkunci.
+- [ ] Sebagai PJ, buka bulan yang sama. Angka yang terverifikasi hanya bisa dilihat, tidak bisa diubah.
+- [ ] Sebagai Tim Mutu, klik **Buka kunci** pada satu indikator lalu tekan tombolnya tanpa alasan. Harus ditolak.
+- [ ] Ulangi dengan alasan. Status kembali Terkirim dan muncul "Catatan Tim Mutu: …". PJ bisa memperbaiki angkanya.
+- [ ] Sebagai Admin, buka **Log aktivitas**. Ada baris `buka_kunci_capaian` berisi alasannya.
 - [ ] Tim Mutu mengisi bulan yang sudah lewat batas. Harus berhasil.
 
 ### E. Rekap setelah ada isian web

@@ -99,8 +99,9 @@ class VerifikasiCapaianController extends Controller
             'jumlah' => $baris->count(),
         ]);
 
-        return back()->with('pesan',
-            $baris->count().' baris capaian '.Bulan::nama((int) $data['bulan']).' diverifikasi dan dikunci.'
+        return back()->with('pesan', $baris->isEmpty()
+            ? 'Tidak ada angka bulan '.Bulan::nama((int) $data['bulan']).' yang menunggu verifikasi.'
+            : $baris->count().' indikator bulan '.Bulan::nama((int) $data['bulan']).' diverifikasi dan dikunci.'
         );
     }
 }

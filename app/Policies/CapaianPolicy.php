@@ -76,7 +76,7 @@ class CapaianPolicy
             return $izin;
         }
 
-        if (! $capaian->bolehDiubahPj() && ! $user->punyaPeran('admin', 'tim_mutu')) {
+        if (! $capaian->bolehDiubahPj()) {
             return Response::deny('Angka bulan ini sudah diverifikasi Tim Mutu dan terkunci.');
         }
 

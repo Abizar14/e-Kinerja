@@ -64,6 +64,24 @@ class CapaianController extends Controller
             ->get()
             ->keyBy('indikator_id');
 
+        // Saring menurut status, mis. Tim Mutu hanya ingin melihat yang
+        // menunggu verifikasi.
+        $saringStatus = in_array($request->query('status'), ['belum', 'menunggu', 'terverifikasi'], true)
+            ? $request->query('status')
+            : null;
+
+        if ($saringStatus !== null) {
+            $daftar = $daftar->filter(function (Indikator $indikator) use ($capaian, $saringStatus) {
+                $baris = $capaian->get($indikator->id);
+
+                return match ($saringStatus) {
+                    'belum' => $baris === null,
+                    'menunggu' => $baris?->status === 'terkirim',
+                    'terverifikasi' => $baris?->status === 'terverifikasi',
+                };
+            })->values();
+        }
+
         // Jumlah layanan sampai bulan sebelumnya, untuk indikator kumulatif.
         $sebelumnya = Capaian::query()
             ->whereIn('indikator_id', $daftar->pluck('id'))
@@ -79,6 +97,8 @@ class CapaianController extends Controller
             'tahun' => $tahun,
             'bulan' => $bulan,
             'label' => $request->query('label'),
+            'saringStatus' => $saringStatus,
+            'jumlahMenunggu' => $capaian->where('status', 'terkirim')->count(),
             'daftarTahun' => Indikator::query()->distinct()->orderBy('tahun')->pluck('tahun')->all(),
             'bisaIsi' => Gate::allows('isi-capaian'),
             'bisaVerifikasi' => Gate::allows('verifikasi-capaian'),
@@ -137,8 +157,10 @@ class CapaianController extends Controller
                     'bulan' => $bulan,
                 ]);
 
-                if ($baris->exists && ! $baris->bolehDiubahPj() && ! $user->punyaPeran('admin', 'tim_mutu')) {
-                    $ditolak[] = $indikator->kode.' (terkunci)';
+                // Angka terverifikasi hanya bisa diubah setelah kuncinya dibuka
+                // dengan alasan (PRD R8), juga oleh Admin dan Tim Mutu.
+                if ($baris->exists && ! $baris->bolehDiubahPj()) {
+                    $ditolak[] = $indikator->kode.' (terkunci, buka kunci dulu)';
 
                     continue;
                 }

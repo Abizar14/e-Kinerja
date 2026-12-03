@@ -18,6 +18,17 @@
                     @endforeach
                 </select>
             </div>
+            @if ($pembantu)
+                <div>
+                    <x-label untuk="status">Status</x-label>
+                    <select id="status" name="status" class="isian-kecil">
+                        <option value="">Semua</option>
+                        <option value="menunggu" @selected($saringStatus === 'menunggu')>Menunggu verifikasi</option>
+                        <option value="belum" @selected($saringStatus === 'belum')>Belum diisi</option>
+                        <option value="terverifikasi" @selected($saringStatus === 'terverifikasi')>Terverifikasi</option>
+                    </select>
+                </div>
+            @endif
             <div>
                 <x-label untuk="label">Jenis</x-label>
                 <select id="label" name="label" class="isian-kecil">
@@ -82,7 +93,11 @@
     <x-kartu :judul="($bisaIsi ? 'Isian bulan ' : 'Capaian bulan ').\App\Support\Bulan::nama($bulan).' '.$tahun.' ('.$daftar->count().' indikator)'" :padat="true">
         @if ($daftar->isEmpty())
             <div class="kartu-isi">
-                <x-tanpa-data pesan="Tidak ada indikator yang menjadi tanggung jawab Anda pada tahun ini. Indikator baru muncul setelah ditetapkan Kepala Puskesmas dan PJ-nya diisi." />
+                @if ($saringStatus)
+                    <x-tanpa-data pesan="Tidak ada indikator dengan status ini pada bulan yang dipilih." />
+                @else
+                    <x-tanpa-data pesan="Tidak ada indikator yang menjadi tanggung jawab Anda pada tahun ini. Indikator baru muncul setelah ditetapkan Kepala Puskesmas dan PJ-nya diisi." />
+                @endif
             </div>
         @else
             <form method="POST" action="{{ route('capaian.simpan') }}">
@@ -107,7 +122,7 @@
                             @foreach ($daftar as $indikator)
                                 @php
                                     $baris = $capaian->get($indikator->id);
-                                    $terkunci = $baris && ! $baris->bolehDiubahPj() && ! $pembantu;
+                                    $terkunci = $baris && ! $baris->bolehDiubahPj();
                                     $bolehIsi = $bisaIsi && ! $terkunci && ! $belumBerjalan && ($masihDalamBatas || $pembantu);
                                     $kumulatifLalu = (float) ($sebelumnya[$indikator->id] ?? 0);
                                 @endphp
@@ -136,20 +151,31 @@
         @endif
     </x-kartu>
 
-    @if ($bisaVerifikasi && $daftar->isNotEmpty())
+    @if ($bisaVerifikasi)
+        {{-- Form verifikasi dan buka kunci per baris; tombolnya ada di tabel. --}}
+        @foreach ($capaian as $satu)
+            <form id="verifikasi-{{ $satu->id }}" method="POST" action="{{ route('capaian.verifikasi', $satu) }}" class="hidden">@csrf</form>
+            <form id="buka-{{ $satu->id }}" method="POST" action="{{ route('capaian.buka-kunci', $satu) }}" class="hidden">@csrf</form>
+        @endforeach
+
         <x-kartu judul="Verifikasi Tim Mutu" class="mt-4">
             <p class="mb-3 text-tabel teks-redup">
-                Memverifikasi akan mengunci seluruh angka bulan ini yang sudah dikirim PJ,
-                sehingga tidak dapat diubah lagi tanpa dibuka kembali.
+                Periksa angka dan analisa tiap indikator, lalu tekan <strong>Verifikasi</strong> di kolom Status.
+                Angka yang sudah diverifikasi terkunci dan tidak bisa diubah PJ. Untuk membukanya lagi,
+                klik <strong>Buka kunci</strong> dan tulis alasannya; alasan itu tercatat di Log aktivitas.
             </p>
-            <form method="POST" action="{{ route('capaian.verifikasi-bulan') }}">
-                @csrf
-                <input type="hidden" name="tahun" value="{{ $tahun }}">
-                <input type="hidden" name="bulan" value="{{ $bulan }}">
-                <button type="submit" class="tombol-netral">
-                    Verifikasi dan kunci {{ \App\Support\Bulan::nama($bulan) }}
-                </button>
-            </form>
+            @if ($jumlahMenunggu > 0)
+                <form method="POST" action="{{ route('capaian.verifikasi-bulan') }}">
+                    @csrf
+                    <input type="hidden" name="tahun" value="{{ $tahun }}">
+                    <input type="hidden" name="bulan" value="{{ $bulan }}">
+                    <button type="submit" class="tombol-netral">
+                        Verifikasi semua yang menunggu ({{ $jumlahMenunggu }}) bulan {{ \App\Support\Bulan::nama($bulan) }}
+                    </button>
+                </form>
+            @else
+                <p class="text-isi">Tidak ada angka bulan {{ \App\Support\Bulan::nama($bulan) }} yang menunggu verifikasi.</p>
+            @endif
         </x-kartu>
     @endif
 </x-layouts.app>

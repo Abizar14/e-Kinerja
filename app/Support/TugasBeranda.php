@@ -57,7 +57,7 @@ class TugasBeranda
                     ? "angka bulan {$namaBulan} sudah dikirim PJ dan menunggu verifikasi."
                     : "Belum ada angka bulan {$namaBulan} yang menunggu verifikasi.",
                 'jumlah' => $menunggu > 0 ? $menunggu : null,
-                'tautan' => route('capaian.index', ['tahun' => $tahun, 'bulan' => $bulan]),
+                'tautan' => route('capaian.index', ['tahun' => $tahun, 'bulan' => $bulan, 'status' => 'menunggu']),
                 'tombol' => 'Verifikasi',
                 'penting' => $menunggu > 0,
             ];
