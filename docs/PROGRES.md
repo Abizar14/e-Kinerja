@@ -163,6 +163,8 @@ Pilih bulan yang **belum lewat batas**, misalnya November 2026 sebelum 5 Desembe
 - [ ] Isi angka di bawah target tanpa analisa. Tidak boleh tersimpan sebelum analisa dan RTL diisi.
 - [ ] Coba isi bulan yang sudah lewat batas, misalnya Oktober. PJ harus ditolak.
 - [ ] Pastikan PJ hanya melihat indikator miliknya sendiri.
+- [ ] Isi SPM-01 dengan jumlah orang bulan ini, misalnya 32. Kolom Hasil harus menampilkan "Sampai bulan ini: … dari sasaran 483 (…%)", tanpa tanda "Di bawah target".
+- [ ] Tekan **Simpan** lagi tanpa mengubah angka. Harus muncul "Tidak ada angka yang berubah", dan kolom Status menulis nama pengisinya.
 
 ### D. Verifikasi (akun Tim Mutu)
 

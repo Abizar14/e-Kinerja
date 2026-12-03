@@ -4,7 +4,12 @@
 
     $nama = 'capaian['.$indikator->id.']';
     $id = 'c'.$indikator->id;
-    $status = Rekap::status($indikator, $baris?->nilai === null ? null : (float) $baris->nilai);
+    // SPM: angka satu bulan adalah jumlah orang, jadi dibandingkan dengan
+    // sasaran setahun secara kumulatif, bukan dengan target per bulan.
+    $kumulatif = $indikator->tipe_input === 'kumulatif_sasaran';
+    $sasaran = (float) ($indikator->sasaran_riil ?? $indikator->sasaran_dkk);
+    $sampaiBulanIni = $kumulatif && $baris?->pembilang !== null ? $kumulatifLalu + (float) $baris->pembilang : null;
+    $status = $kumulatif ? null : Rekap::status($indikator, $baris?->nilai === null ? null : (float) $baris->nilai);
     $tercapai = $status === null ? null : $status === 'tercapai';
 @endphp
 
@@ -14,7 +19,7 @@
     <td>
         <p class="font-medium">{{ $indikator->nama }}</p>
         <p class="text-tabel teks-redup">
-            {{ \App\Models\Indikator::TIPE[$indikator->tipe_input] ?? $indikator->tipe_input }}
+            {{ $indikator->tipeNama() }}
             @if ($indikator->satuan)
                 &middot; satuan {{ $indikator->satuan }}
             @endif
@@ -75,6 +80,15 @@
         @if ($indikator->tipe_input === 'rasio_bulanan' && $baris?->penyebut !== null && (float) $baris->penyebut == 0.0)
             {{-- PRD F1.1: penyebut 0 bukan kesalahan, hanya tidak ada sasaran. --}}
             <span class="teks-redup">Tidak ada sasaran bulan ini</span>
+        @elseif ($kumulatif && $sampaiBulanIni !== null)
+            <span class="font-medium">{{ Angka::format($baris->pembilang, 0) }} orang</span>
+            <p class="mt-1 text-tabel teks-redup">
+                Sampai bulan ini: {{ Angka::format($sampaiBulanIni, 0) }}
+                @if ($sasaran > 0)
+                    dari sasaran {{ Angka::format($sasaran, 0) }}
+                    ({{ Angka::persen(round($sampaiBulanIni / $sasaran * 100, 2)) }})
+                @endif
+            </p>
         @elseif ($baris?->nilai === null)
             <span class="teks-redup">Belum ada</span>
         @elseif ($indikator->tipe_input === 'rasio_bulanan')
@@ -97,7 +111,7 @@
             <textarea id="{{ $id }}-rtl" name="{{ $nama }}[rtl]" rows="2"
                       class="isian-kecil mt-1 w-full" placeholder="Rencana tindak lanjut">{{ old($nama.'.rtl', $baris?->rtl) }}</textarea>
 
-            @if ($tercapai === false)
+            @if ($tercapai === false && (! $baris?->analisa || ! $baris?->rtl))
                 <p class="mt-1 text-tabel text-kurang">Wajib diisi karena capaian di bawah target.</p>
             @endif
         @else
@@ -111,10 +125,10 @@
             <span class="badge-netral">Belum diisi</span>
         @elseif ($baris->status === 'terverifikasi')
             <span class="badge-tercapai"><x-ikon nama="centang" kelas="h-3.5 w-3.5" />Terverifikasi</span>
-            <p class="mt-1 text-tabel teks-redup">oleh {{ $baris->pemeriksa?->nama_tampil ?? '-' }}</p>
+            <p class="mt-1 text-tabel teks-redup">oleh {{ $baris->pemeriksa?->namaTampil() ?? '-' }}</p>
         @else
             <span class="badge-aksen">Terkirim</span>
-            <p class="mt-1 text-tabel teks-redup">oleh {{ $baris->pengisi?->nama_tampil ?? '-' }}</p>
+            <p class="mt-1 text-tabel teks-redup">oleh {{ $baris->pengisi?->namaTampil() ?? '-' }}</p>
         @endif
     </td>
 </tr>

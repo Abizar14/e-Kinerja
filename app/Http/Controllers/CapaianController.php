@@ -182,20 +182,31 @@ class CapaianController extends Controller
                     continue;
                 }
 
+                // Baris yang angkanya tidak berubah dibiarkan, supaya status
+                // verifikasinya tidak hilang dan hitungan "tersimpan" jujur.
+                if (! $baris->isDirty()) {
+                    continue;
+                }
+
                 $baris->status = 'terkirim';
                 $baris->diisi_oleh = $user->id;
                 $baris->diisi_pada = now();
-
-                if ($baris->isDirty()) {
-                    $baris->save();
-                    $disimpan++;
-                }
+                $baris->save();
+                $disimpan++;
             }
         });
 
+        $peringatan = $this->rangkumPeringatan($salahAngka, $ditolak, $wajibAnalisa, $melebihi);
+
+        $pesan = match (true) {
+            $disimpan > 0 => $disimpan.' indikator bulan '.Bulan::nama($bulan).' berhasil disimpan.',
+            $peringatan === null => 'Tidak ada angka yang berubah.',
+            default => null,
+        };
+
         return back()
-            ->with('pesan', $disimpan.' baris capaian '.Bulan::nama($bulan).' berhasil disimpan.')
-            ->with('peringatan', $this->rangkumPeringatan($salahAngka, $ditolak, $wajibAnalisa, $melebihi));
+            ->with('pesan', $pesan)
+            ->with('peringatan', $peringatan);
     }
 
     /**

@@ -167,6 +167,41 @@ class InputCapaianTest extends TestCase
         );
     }
 
+    public function test_simpan_ulang_tanpa_perubahan_tidak_menghapus_verifikasi(): void
+    {
+        $this->kirim($this->pj, ['pembilang' => '9', 'penyebut' => '10'])
+            ->assertSessionHas('pesan', '1 indikator bulan Maret berhasil disimpan.');
+
+        $timMutu = $this->buatAkun(['tim_mutu']);
+        $this->actingAs($timMutu)->post(route('capaian.verifikasi', $this->capaian()));
+
+        // Tim Mutu menekan Simpan lagi dengan angka yang sama.
+        $this->kirim($timMutu, ['pembilang' => '9', 'penyebut' => '10'])
+            ->assertSessionHas('pesan', 'Tidak ada angka yang berubah.');
+
+        $this->assertSame('terverifikasi', $this->capaian()->status);
+    }
+
+    public function test_halaman_input_menampilkan_nama_pengisi(): void
+    {
+        $this->kirim($this->pj, ['pembilang' => '9', 'penyebut' => '10']);
+
+        $this->actingAs($this->pj)->get(route('capaian.index', ['tahun' => 2026, 'bulan' => 3]))
+            ->assertSee('oleh '.$this->pj->namaTampil());
+    }
+
+    public function test_spm_bulanan_dibandingkan_dengan_sasaran_kumulatif(): void
+    {
+        $this->indikator->update(['tipe_input' => 'kumulatif_sasaran', 'satuan' => 'orang', 'target' => 100, 'sasaran_dkk' => 100]);
+        Capaian::create(['indikator_id' => $this->indikator->id, 'bulan' => 2, 'pembilang' => 40, 'status' => 'terkirim']);
+
+        $this->kirim($this->pj, ['pembilang' => '10'])->assertSessionHasNoErrors();
+
+        $this->actingAs($this->pj)->get(route('capaian.index', ['tahun' => 2026, 'bulan' => 3]))
+            ->assertSeeInOrder(['Sampai bulan ini: 50', 'dari sasaran 100', '(50%)'])
+            ->assertDontSee('Di bawah target');
+    }
+
     public function test_target_semakin_kecil_ditulis_sebagai_batas_maksimal(): void
     {
         $this->indikator->update(['operator' => '<=', 'target' => 2]);
