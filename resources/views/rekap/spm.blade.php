@@ -51,7 +51,7 @@
                                 $rasio = $indikator->tipe_input === 'rasio_bulanan';
                                 // Sasaran riil sering kosong; Excel SPM memakai "Capaian (%) DKK".
                                 $pembanding = $rasio ? $satu['total'] : ($satu['persen_riil'] ?? $satu['persen_dkk']);
-                                $tercapai = Rekap::tercapai($indikator, $pembanding);
+                                $status = Rekap::status($indikator, $pembanding);
                             @endphp
                             <tr>
                                 <td class="whitespace-nowrap font-medium">{{ $indikator->kode }}</td>
@@ -59,10 +59,12 @@
                                     <p class="font-medium">{{ $indikator->nama }}</p>
                                     <p class="text-tabel teks-redup">
                                         Target {{ $indikator->operator }} {{ Angka::format($indikator->target) }}
-                                        @if ($tercapai === true)
-                                            &middot; <span class="text-tercapai">tercapai</span>
-                                        @elseif ($tercapai === false)
-                                            &middot; <span class="text-kurang">di bawah target</span>
+                                        @if ($status === 'tercapai')
+                                            &middot; <span class="text-tercapai">&#10003; tercapai</span>
+                                        @elseif ($status === 'mendekati')
+                                            &middot; <span class="text-mendekati">! mendekati target</span>
+                                        @elseif ($status === 'kurang')
+                                            &middot; <span class="text-kurang">&#10005; di bawah target</span>
                                         @endif
                                     </p>
                                 </td>
@@ -146,8 +148,9 @@
                     <x-kartu :judul="$satu['indikator']->kode.' - capaian kumulatif'">
                         <x-grafik-kumulatif
                             :titik="$satu['kumulatif']"
-                            :target="$satu['indikator']->sasaran_riil"
-                            :judul="'Kumulatif '.$satu['indikator']->nama.' terhadap sasaran riil'" />
+                            :target="$satu['indikator']->sasaran_riil ?? $satu['indikator']->sasaran_dkk"
+                            :label-target="$satu['indikator']->sasaran_riil !== null ? 'Sasaran riil (100%)' : 'Sasaran DKK (100%)'"
+                            :judul="'Kumulatif '.$satu['indikator']->nama.' terhadap '.($satu['indikator']->sasaran_riil !== null ? 'sasaran riil' : 'sasaran DKK')" />
                     </x-kartu>
                 @endforeach
             </div>

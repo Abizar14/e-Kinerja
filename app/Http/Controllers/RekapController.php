@@ -50,18 +50,23 @@ class RekapController extends Controller
 
         $baris = $this->susun($tahun, 'MUTU');
 
-        // Kelompokkan: indikator tingkat program dipisah per kelompok,
-        // indikator tingkat puskesmas dikumpulkan sendiri.
+        // Kelompokkan per kelompok (Klaster 1-5, PPI, Keselamatan Pasien,
+        // K3), diurutkan seperti di Excel dan PRD F1.3.
         $kelompok = [];
+        $urutan = [];
         foreach ($baris as $satu) {
             $indikator = $satu['indikator'];
+            $judul = $indikator->kelompok->nama ?? 'Tanpa kelompok';
 
-            $judul = $indikator->tingkat_mutu === 'puskesmas'
-                ? 'Tingkat puskesmas'
-                : ($indikator->kelompok->nama ?? 'Tanpa kelompok');
+            if ($indikator->tingkat_mutu === 'puskesmas') {
+                $judul .= ' (tingkat puskesmas)';
+            }
 
             $kelompok[$judul][] = $satu;
+            $urutan[$judul] = $indikator->kelompok->urutan ?? PHP_INT_MAX;
         }
+
+        uksort($kelompok, fn ($a, $b) => [$urutan[$a], $a] <=> [$urutan[$b], $b]);
 
         return view('rekap.mutu', [
             'kelompok' => $kelompok,

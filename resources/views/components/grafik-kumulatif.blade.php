@@ -1,4 +1,4 @@
-@props(['titik', 'target' => null, 'judul' => 'Grafik kumulatif'])
+@props(['titik', 'target' => null, 'labelTarget' => null, 'judul' => 'Grafik kumulatif'])
 
 @php
     use App\Support\Angka;
@@ -53,7 +53,7 @@
                   x2="{{ $lebar - 10 }}" y2="{{ round($y((float) $target), 1) }}"
                   stroke="#E0A526" stroke-width="2" stroke-dasharray="6 4"/>
             <text x="{{ $lebar - 12 }}" y="{{ round($y((float) $target) - 6, 1) }}"
-                  text-anchor="end" font-size="11" fill="#B07D14">Target {{ Angka::format($target) }}</text>
+                  text-anchor="end" font-size="11" fill="#B07D14">{{ $labelTarget ? $labelTarget.': ' : 'Target ' }}{{ Angka::format($target) }}</text>
         @endif
 
         {{-- Garis capaian kumulatif. --}}

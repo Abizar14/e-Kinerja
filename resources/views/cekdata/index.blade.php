@@ -124,6 +124,47 @@
             @endif
         </x-kartu>
 
+        {{-- Capaian persen di luar 0-100% --}}
+        <x-kartu :judul="'Capaian di atas 100% tahun '.$tahun.' ('.$capaianJanggal->count().')'" :padat="true">
+            @if ($capaianJanggal->isEmpty())
+                <div class="kartu-isi">
+                    <x-tanpa-data pesan="Tidak ada capaian persen yang melebihi 100%." />
+                </div>
+            @else
+                <div class="kartu-isi border-b border-garis text-tabel teks-redup">
+                    Biasanya salah ketik di Excel (mis. 1,5 yang maksudnya 15%). Minta PJ memeriksa
+                    lalu mengisi ulang pembilang dan penyebutnya di halaman input capaian.
+                </div>
+                <div class="bungkus-tabel">
+                    <table class="tabel">
+                        <thead>
+                            <tr>
+                                <th scope="col">Kode</th>
+                                <th scope="col">Nama indikator</th>
+                                <th scope="col">Bulan</th>
+                                <th scope="col" class="text-right">Capaian</th>
+                                <th scope="col"><span class="sr-only">Aksi</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($capaianJanggal as $baris)
+                                <tr>
+                                    <td class="whitespace-nowrap font-medium">{{ $baris->indikator->kode }}</td>
+                                    <td>{{ $baris->indikator->nama }}</td>
+                                    <td class="whitespace-nowrap">{{ $baris->namaBulan() }}</td>
+                                    <td class="whitespace-nowrap text-right text-kurang">{{ \App\Support\Angka::persen($baris->nilai) }}</td>
+                                    <td>
+                                        <a href="{{ route('capaian.index', ['tahun' => $tahun, 'bulan' => $baris->bulan]) }}"
+                                           class="font-medium text-primer hover:underline">Periksa</a>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </x-kartu>
+
         {{-- Riwayat --}}
         <x-kartu judul="Riwayat yang sudah diselesaikan" :padat="true">
             @if ($sudahSelesai->isEmpty())

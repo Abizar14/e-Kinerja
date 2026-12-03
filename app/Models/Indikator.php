@@ -22,11 +22,13 @@ class Indikator extends Model
     public const STATUS = ['draf', 'diusulkan', 'ditetapkan'];
 
     /** Kolom yang bila diubah membuat indikator yang sudah ditetapkan perlu ditetapkan lagi. */
-    public const KOLOM_PENTING = ['kode', 'nama', 'tipe_input', 'target', 'operator'];
+    public const KOLOM_PENTING = ['kode', 'nama', 'tipe_input', 'target', 'operator', 'sifat'];
+
+    public const SIFAT = ['bulanan', 'kumulatif'];
 
     protected $fillable = [
         'tahun', 'kode', 'nama', 'definisi', 'kelompok_id', 'jenis_pelayanan',
-        'tipe_input', 'satuan', 'pembilang_ket', 'penyebut_ket', 'target', 'operator',
+        'tipe_input', 'satuan', 'pembilang_ket', 'penyebut_ket', 'target', 'operator', 'sifat',
         'sasaran_riil', 'sasaran_dkk', 'profil', 'tingkat_mutu',
         'status', 'ditetapkan_oleh', 'ditetapkan_pada', 'catatan_status',
         'urutan', 'aktif',

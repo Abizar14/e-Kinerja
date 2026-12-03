@@ -100,4 +100,69 @@ class RekapSamaDenganExcelTest extends TestCase
         // (9 + 1) / (10 + 90) = 10%, bukan rata-rata (90% + 1,11%) / 2.
         $this->assertSame(10.0, Rekap::indikator($mutu)['total']);
     }
+
+    private function indikatorRasio(array $atribut = []): Indikator
+    {
+        $this->seedDari(['mutu' => [array_merge([
+            'kode' => 'MUT-K2-04',
+            'kelompok' => 'K2',
+            'nama' => 'Imunisasi dasar lengkap',
+            'target' => 95,
+            'operator' => '>=',
+        ], $atribut)]]);
+
+        return Indikator::query()->where(['tahun' => 2026, 'kode' => 'MUT-K2-04'])->firstOrFail();
+    }
+
+    public function test_indikator_kumulatif_memakai_nilai_bulan_terakhir(): void
+    {
+        $imunisasi = $this->indikatorRasio([
+            'bulanan' => [7.6, 17.12, 24.32, 36.26, 42.12, 52.48, 63.29, 75.23, 82.43, null, null, null],
+        ]);
+        $imunisasi->update(['sifat' => 'kumulatif']);
+
+        $rekap = Rekap::indikator($imunisasi->fresh());
+
+        $this->assertSame(52.48, $rekap['semester'][1]['persen']);
+        $this->assertSame(82.43, $rekap['semester'][2]['persen']);
+        $this->assertSame(82.43, $rekap['total']);
+        $this->assertSame('mendekati', Rekap::status($imunisasi, $rekap['total']));
+    }
+
+    public function test_bulan_impor_dan_bulan_isian_web_dalam_satu_tahun(): void
+    {
+        // Jan-Jun impor Excel (persen saja), Jul-Agu diisi di web (pembilang/penyebut).
+        $mutu = $this->indikatorRasio([
+            'target' => 80,
+            'bulanan' => [80, 90, 70, 80, 90, 70, null, null, null, null, null, null],
+        ]);
+
+        foreach ([7 => [9, 10], 8 => [1, 90]] as $bulan => [$pb, $py]) {
+            $c = new Capaian(['indikator_id' => $mutu->id, 'bulan' => $bulan, 'pembilang' => $pb, 'penyebut' => $py]);
+            $c->hitungNilai($mutu);
+            $c->save();
+        }
+
+        $rekap = Rekap::indikator($mutu);
+
+        $this->assertSame(80.0, $rekap['semester'][1]['persen'], 'Semester impor: rata-rata persen.');
+        $this->assertTrue($rekap['semester'][1]['rata_rata']);
+        $this->assertSame(10.0, $rekap['semester'][2]['persen'], 'Semester isian web: (9+1)/(10+90).');
+        $this->assertFalse($rekap['semester'][2]['rata_rata']);
+        $this->assertTrue($rekap['rata_rata_persen']);
+    }
+
+    public function test_status_warna_mengikuti_prd_r4(): void
+    {
+        $naik = new Indikator(['target' => 100, 'operator' => '>=']);
+        $this->assertSame('tercapai', Rekap::status($naik, 100));
+        $this->assertSame('mendekati', Rekap::status($naik, 80));
+        $this->assertSame('kurang', Rekap::status($naik, 79.99));
+
+        $turun = new Indikator(['target' => 2, 'operator' => '<=']);
+        $this->assertSame('tercapai', Rekap::status($turun, 2));
+        $this->assertSame('mendekati', Rekap::status($turun, 2.5));
+        $this->assertSame('kurang', Rekap::status($turun, 2.6));
+        $this->assertNull(Rekap::status($turun, null));
+    }
 }

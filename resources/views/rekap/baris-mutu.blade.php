@@ -5,7 +5,7 @@
 
     $indikator = $satu['indikator'];
     $rasio = $indikator->tipe_input === 'rasio_bulanan';
-    $tercapai = Rekap::tercapai($indikator, $satu['total']);
+    $status = Rekap::status($indikator, $satu['total']);
 @endphp
 
 <tr>
@@ -41,10 +41,11 @@
         <span class="font-semibold">
             {{ $rasio ? Angka::persen($satu['total']) : Angka::format($satu['total']) }}
         </span>
-        @if ($tercapai === true)
-            <span class="badge-tercapai mt-1"><x-ikon nama="centang" kelas="h-3.5 w-3.5" />Tercapai</span>
-        @elseif ($tercapai === false)
-            <span class="badge-kurang mt-1"><x-ikon nama="silang" kelas="h-3.5 w-3.5" />Kurang</span>
+        <x-badge-capaian :status="$status" class="mt-1" />
+        @if ($satu['rata_rata_persen'])
+            <p class="mt-1 text-tabel teks-redup" title="Bulan hasil impor Excel hanya berisi persen, jadi dihitung rata-rata seperti di Excel.">
+                ada data impor Excel
+            </p>
         @endif
     </td>
 

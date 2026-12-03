@@ -100,6 +100,16 @@ class ImporExcel extends Command
             $this->line('  Pakai --timpa bila angka dari Excel memang harus menggantikannya.');
         }
 
+        $kumulatif = $this->calonKumulatif($mutu);
+        if ($kumulatif !== []) {
+            $this->line('');
+            $this->warn('Kemungkinan bersifat kumulatif (angkanya terus naik), tetapi masih diatur "bulanan":');
+            foreach ($kumulatif as $kode => $nama) {
+                $this->line('  - '.$kode.' '.mb_strimwidth($nama, 0, 70, '...'));
+            }
+            $this->line('  Bila benar, ubah "Sifat data" menjadi Kumulatif di menu Indikator & target.');
+        }
+
         if ($pembaca->catatan !== []) {
             $this->line('');
             $this->warn('Angka yang perlu dicek di Excel ('.count($pembaca->catatan).'):');
@@ -112,6 +122,51 @@ class ImporExcel extends Command
         $this->line('Selesai. Buka menu Rekap SPM dan Rekap indikator mutu untuk melihat hasilnya.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Indikator yang angka bulanannya tidak pernah turun dan naik jauh
+     * (mis. imunisasi 7% -> 82%) kemungkinan besar kumulatif. Hanya
+     * disarankan; Admin yang memutuskan.
+     *
+     * @return array<string, string> kode => nama
+     */
+    private function calonKumulatif(array $mutu): array
+    {
+        $hasil = [];
+
+        foreach ($mutu as $baris) {
+            $nilai = array_values(array_filter($baris['bulanan'], fn ($n) => $n !== null));
+
+            if (count($nilai) < 4 || end($nilai) - $nilai[0] < 30) {
+                continue;
+            }
+
+            // Tidak pernah turun, dan naik di sebagian besar bulan (bukan
+            // sekadar sekali melompat dari 0 ke 100).
+            $naikTerus = true;
+            $naik = 0;
+            for ($i = 1; $i < count($nilai); $i++) {
+                if ($nilai[$i] < $nilai[$i - 1]) {
+                    $naikTerus = false;
+                    break;
+                }
+                if ($nilai[$i] > $nilai[$i - 1]) {
+                    $naik++;
+                }
+            }
+            $naikTerus = $naikTerus && $naik >= (count($nilai) - 1) / 2;
+
+            $sudahKumulatif = Indikator::query()
+                ->where(['tahun' => $baris['tahun'], 'kode' => $baris['kode'], 'sifat' => 'kumulatif'])
+                ->exists();
+
+            if ($naikTerus && ! $sudahKumulatif) {
+                $hasil[$baris['kode']] = $baris['nama'];
+            }
+        }
+
+        return $hasil;
     }
 
     /**

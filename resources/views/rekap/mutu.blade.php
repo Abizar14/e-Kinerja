@@ -22,10 +22,10 @@
         <div class="mb-4 kabar-info">
             <x-ikon nama="info" />
             <span>
-                Total semester dihitung dari jumlah pembilang dibagi jumlah penyebut seluruh bulan
-                dalam semester itu. Indikator yang angkanya diimpor dari Excel (hanya persen per
-                bulan, tanpa pembilang dan penyebut) dihitung seperti di Excel: rata-rata persen
-                bulan yang terisi.
+                Total semester dan setahun dihitung dari jumlah pembilang dibagi jumlah penyebut.
+                Indikator bersifat kumulatif (mis. imunisasi) memakai capaian bulan terakhir.
+                Bulan hasil impor Excel hanya berisi persen, jadi periode yang memuatnya dihitung
+                rata-rata persen seperti di Excel dan diberi keterangan "ada data impor Excel".
             </span>
         </div>
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Capaian;
 use App\Models\Indikator;
 use App\Models\NamaBelumCocok;
 use App\Models\Pegawai;
@@ -16,7 +17,7 @@ use Illuminate\View\View;
 
 /**
  * Halaman "Data perlu dicek": nama yang belum dikenali, indikator tanpa PJ,
- * dan indikator tanpa target.
+ * indikator tanpa target, dan capaian persen yang melebihi 100%.
  */
 class CekDataController extends Controller
 {
@@ -40,8 +41,25 @@ class CekDataController extends Controller
                 ->tahun($tahun)->where('aktif', true)->tanpaPj()->urut()->get(),
             'indikatorTanpaTarget' => Indikator::query()->with('kelompok')
                 ->tahun($tahun)->where('aktif', true)->tanpaTarget()->urut()->get(),
+            'capaianJanggal' => $this->capaianJanggal($tahun),
             'bisaUbah' => Gate::allows('kelola-cek-data'),
         ]);
+    }
+
+    /**
+     * Capaian indikator persen yang di atas 100% atau di bawah 0%. Biasanya
+     * salah ketik saat di Excel (mis. 1,5 yang maksudnya 15%), jadi perlu
+     * dicek PJ-nya.
+     */
+    private function capaianJanggal(int $tahun)
+    {
+        return Capaian::query()
+            ->with('indikator')
+            ->whereHas('indikator', fn ($q) => $q->tahun($tahun)->where('aktif', true)->where('tipe_input', 'rasio_bulanan'))
+            ->where(fn ($q) => $q->where('nilai', '>', 100)->orWhere('nilai', '<', 0))
+            ->orderBy('indikator_id')
+            ->orderBy('bulan')
+            ->get();
     }
 
     /** Cocokkan sebuah nama dengan pegawai; alias ikut ditambahkan. */

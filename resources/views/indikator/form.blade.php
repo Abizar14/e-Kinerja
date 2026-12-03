@@ -162,6 +162,23 @@
                             </select>
                             <x-salah untuk="operator" />
                         </div>
+
+                        <div class="sm:col-span-2">
+                            <x-label untuk="sifat">Sifat data</x-label>
+                            <select id="sifat" name="sifat" class="isian" @disabled(! $bisaUbah)>
+                                <option value="bulanan" @selected(old('sifat', $indikator->sifat ?? 'bulanan') === 'bulanan')>
+                                    Bulanan: total periode = jumlah pembilang ÷ jumlah penyebut
+                                </option>
+                                <option value="kumulatif" @selected(old('sifat', $indikator->sifat) === 'kumulatif')>
+                                    Kumulatif: total periode = capaian bulan terakhir (mis. imunisasi)
+                                </option>
+                            </select>
+                            <p class="bantuan">
+                                Pilih kumulatif bila angka tiap bulan sudah berupa capaian sejak awal tahun
+                                dan terus bertambah. Hanya berlaku untuk tipe rasio.
+                            </p>
+                            <x-salah untuk="sifat" />
+                        </div>
                     </div>
 
                     {{-- Sasaran: hanya untuk tipe kumulatif --}}

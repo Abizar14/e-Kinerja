@@ -4,7 +4,8 @@
 
     $nama = 'capaian['.$indikator->id.']';
     $id = 'c'.$indikator->id;
-    $tercapai = Rekap::tercapai($indikator, $baris?->nilai === null ? null : (float) $baris->nilai);
+    $status = Rekap::status($indikator, $baris?->nilai === null ? null : (float) $baris->nilai);
+    $tercapai = $status === null ? null : $status === 'tercapai';
 @endphp
 
 <tr>
@@ -79,11 +80,7 @@
             <span class="font-medium">{{ Angka::format($baris->nilai) }}</span>
         @endif
 
-        @if ($tercapai === true)
-            <span class="badge-tercapai mt-1"><x-ikon nama="centang" kelas="h-3.5 w-3.5" />Tercapai</span>
-        @elseif ($tercapai === false)
-            <span class="badge-kurang mt-1"><x-ikon nama="silang" kelas="h-3.5 w-3.5" />Di bawah target</span>
-        @endif
+        <x-badge-capaian :status="$status" class="mt-1" teks-kurang="Di bawah target" />
     </td>
 
     {{-- Analisa dan rencana tindak lanjut. --}}

@@ -42,6 +42,7 @@ class IndikatorRequest extends FormRequest
             'penyebut_ket' => ['nullable', 'string', 'max:255'],
             'target' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
             'operator' => ['required', Rule::in(['>=', '<='])],
+            'sifat' => ['nullable', Rule::in(Indikator::SIFAT)],
             'sasaran_riil' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
             'sasaran_dkk' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
             'profil' => ['boolean'],
@@ -134,6 +135,9 @@ class IndikatorRequest extends FormRequest
     /** Hanya kolom milik tabel indikator. */
     public function kolomIndikator(): array
     {
-        return collect($this->validated())->except(['label', 'pj'])->all();
+        $kolom = collect($this->validated())->except(['label', 'pj'])->all();
+        $kolom['sifat'] = $kolom['sifat'] ?? 'bulanan';
+
+        return $kolom;
     }
 }

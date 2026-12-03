@@ -41,6 +41,39 @@ class IndikatorTest extends TestCase
         $this->assertSame(['MUTU'], $indikator->daftarLabel());
     }
 
+    public function test_sifat_data_kumulatif_tersimpan_dan_bawaannya_bulanan(): void
+    {
+        $this->seedDataUji();
+        $admin = $this->buatAdmin();
+
+        $this->actingAs($admin)->post(route('indikator.store'), $this->isiForm())->assertSessionHasNoErrors();
+        $this->actingAs($admin)
+            ->post(route('indikator.store'), $this->isiForm(['kode' => 'UJI-02', 'sifat' => 'kumulatif']))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('bulanan', Indikator::query()->where('kode', 'UJI-01')->value('sifat'));
+        $this->assertSame('kumulatif', Indikator::query()->where('kode', 'UJI-02')->value('sifat'));
+
+        $this->actingAs($admin)
+            ->post(route('indikator.store'), $this->isiForm(['kode' => 'UJI-03', 'sifat' => 'acak']))
+            ->assertSessionHasErrors('sifat');
+    }
+
+    public function test_capaian_di_atas_seratus_persen_muncul_di_data_perlu_dicek(): void
+    {
+        $this->seedDataUji();
+        $admin = $this->buatAdmin();
+
+        $this->actingAs($admin)->post(route('indikator.store'), $this->isiForm())->assertSessionHasNoErrors();
+        $indikator = Indikator::query()->where('kode', 'UJI-01')->firstOrFail();
+        \App\Models\Capaian::create(['indikator_id' => $indikator->id, 'bulan' => 2, 'nilai' => 166, 'status' => 'terkirim']);
+
+        $this->actingAs($admin)->get(route('cekdata.index'))
+            ->assertOk()
+            ->assertSee('Capaian di atas 100%')
+            ->assertSee('UJI-01');
+    }
+
     public function test_kode_indikator_ganda_dalam_satu_tahun_ditolak(): void
     {
         $this->seedDataUji();
