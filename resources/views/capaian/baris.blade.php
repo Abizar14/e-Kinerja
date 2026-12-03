@@ -141,18 +141,20 @@
                     </button>
                 </details>
             @endif
+        @elseif ($baris->dikembalikan())
+            <span class="badge-kurang"><x-ikon nama="silang" kelas="h-3.5 w-3.5" />Dikembalikan</span>
+            <p class="mt-1 text-tabel text-kurang">Alasan: {{ $baris->catatan_verifikasi }}</p>
+            <p class="mt-1 text-tabel teks-redup">Perbaiki lalu simpan ulang.</p>
         @else
             <span class="badge-aksen">Terkirim</span>
             <p class="mt-1 text-tabel teks-redup">oleh {{ $baris->pengisi?->namaTampil() ?? '-' }}</p>
 
             @if ($bisaVerifikasi ?? false)
-                <button type="submit" form="verifikasi-{{ $baris->id }}" class="tombol-netral tombol-kecil mt-2">
-                    <x-ikon nama="centang" kelas="h-3.5 w-3.5" />Verifikasi
-                </button>
+                <a href="{{ route('capaian.periksa', $baris) }}" class="tombol-netral tombol-kecil mt-2">Periksa</a>
             @endif
         @endif
 
-        @if ($baris?->catatan_verifikasi)
+        @if ($baris?->catatan_verifikasi && ! $baris->dikembalikan())
             <p class="mt-1 text-tabel teks-redup">Catatan Tim Mutu: {{ $baris->catatan_verifikasi }}</p>
         @endif
     </td>

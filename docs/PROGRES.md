@@ -171,14 +171,19 @@ Pilih bulan yang **belum lewat batas**, misalnya November 2026 sebelum 5 Desembe
 
 ### D. Verifikasi (akun Tim Mutu)
 
-- [ ] Di Beranda klik **Verifikasi**. Yang tampil hanya indikator bulan lalu yang berstatus Terkirim (saringan Status: Menunggu verifikasi).
-- [ ] Tekan **Verifikasi** di kolom Status satu indikator. Statusnya menjadi **Terverifikasi oleh Uji Tim Mutu** dan kotak angkanya hilang (terkunci).
-- [ ] Tekan **Verifikasi semua yang menunggu (N)** di bawah tabel. Semua yang tersisa ikut terkunci.
-- [ ] Sebagai PJ, buka bulan yang sama. Angka yang terverifikasi hanya bisa dilihat, tidak bisa diubah.
-- [ ] Sebagai Tim Mutu, klik **Buka kunci** pada satu indikator lalu tekan tombolnya tanpa alasan. Harus ditolak.
-- [ ] Ulangi dengan alasan. Status kembali Terkirim dan muncul "Catatan Tim Mutu: …". PJ bisa memperbaiki angkanya.
-- [ ] Sebagai Admin, buka **Log aktivitas**. Ada baris `buka_kunci_capaian` berisi alasannya.
-- [ ] Tim Mutu mengisi bulan yang sudah lewat batas. Harus berhasil.
+Verifikasi artinya **angkanya benar**, bukan targetnya tercapai. Angka di bawah
+target boleh diverifikasi asal analisa dan RTL sudah diisi PJ.
+
+- [ ] Di Beranda klik **Verifikasi**. Halaman terbuka dalam mode **Periksa**: hanya indikator yang menunggu, tanpa kotak isian.
+- [ ] Tekan **Periksa** pada satu indikator. Halaman pemeriksaan menampilkan target, hasil, analisa, RTL, bulan sebelumnya, dan hasil cek otomatis.
+- [ ] Tekan **Ya, verifikasi dan kunci**. Kembali ke daftar, indikator itu hilang dari daftar "menunggu".
+- [ ] Periksa indikator lain, isi alasan di **Kembalikan ke PJ**, lalu kirim. Tanpa alasan harus ditolak.
+- [ ] Sebagai PJ: status indikator itu **Dikembalikan** beserta alasannya, dan Beranda menampilkan tugas "Perbaiki". Ubah angka atau analisanya lalu simpan; status kembali Terkirim.
+- [ ] Angka di bawah target tanpa analisa (mis. data lama): tombol verifikasi tidak ada, hanya bisa dikembalikan.
+- [ ] Tekan **Verifikasi semua yang menunggu**. Muncul halaman konfirmasi berisi daftar yang akan dikunci dan yang tidak ikut. Tekan **Ya, verifikasi N angka**.
+- [ ] Sebagai PJ, angka yang terverifikasi hanya bisa dilihat.
+- [ ] Tim Mutu klik **Buka kunci** pada indikator terverifikasi. Tanpa alasan ditolak; dengan alasan, status kembali Terkirim dan alasannya tercatat di **Log aktivitas** (akun Admin).
+- [ ] Tim Mutu pilih mode **Isi atas nama PJ**, pilih bulan yang sudah lewat batas, lalu isi satu angka. Harus berhasil.
 
 ### E. Rekap setelah ada isian web
 

@@ -95,6 +95,31 @@ class Capaian extends Model
         return $this->status === 'terverifikasi';
     }
 
+    /**
+     * Wajib analisa dan rencana tindak lanjut: angkanya ada dan belum
+     * mencapai target. Indikator kumulatif (SPM) tidak dinilai per bulan.
+     */
+    public function wajibAnalisa(Indikator $indikator): bool
+    {
+        if ($indikator->tipe_input === 'kumulatif_sasaran' || $this->nilai === null) {
+            return false;
+        }
+
+        return \App\Support\Rekap::tercapai($indikator, (float) $this->nilai) === false;
+    }
+
+    /** Di bawah target tetapi analisa atau RTL belum diisi. */
+    public function analisaBelumLengkap(Indikator $indikator): bool
+    {
+        return $this->wajibAnalisa($indikator) && (blank($this->analisa) || blank($this->rtl));
+    }
+
+    /** Dikembalikan Tim Mutu ke PJ untuk diperbaiki. */
+    public function dikembalikan(): bool
+    {
+        return $this->status === 'draf' && filled($this->catatan_verifikasi);
+    }
+
     /** Baris yang sudah diverifikasi atau dikunci tidak boleh diubah PJ. */
     public function bolehDiubahPj(): bool
     {

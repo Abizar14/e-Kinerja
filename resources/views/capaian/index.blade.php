@@ -38,9 +38,29 @@
                     @endforeach
                 </select>
             </div>
+            @if ($pembantu)
+                <input type="hidden" name="mode" value="{{ $mode }}">
+            @endif
             <button type="submit" class="tombol-netral tombol-kecil">Tampilkan</button>
         </form>
     </x-slot:aksi>
+
+    @if ($pembantu)
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+            <span class="text-tabel teks-redup">Mode:</span>
+            <a href="{{ request()->fullUrlWithQuery(['mode' => 'periksa']) }}"
+               class="{{ $mode === 'periksa' ? 'tombol-primer' : 'tombol-netral' }} tombol-kecil">Periksa</a>
+            <a href="{{ request()->fullUrlWithQuery(['mode' => 'isi']) }}"
+               class="{{ $mode === 'isi' ? 'tombol-primer' : 'tombol-netral' }} tombol-kecil">Isi atas nama PJ</a>
+            <span class="text-tabel teks-redup">
+                @if ($mode === 'periksa')
+                    Angka dan analisa diisi PJ; Anda memeriksa lalu memverifikasi atau mengembalikannya.
+                @else
+                    Hanya untuk membantu, mis. PJ berhalangan atau bulan sudah lewat batas. Nama Anda tercatat sebagai pengisi.
+                @endif
+            </span>
+        </div>
+    @endif
 
     @unless ($bisaIsi)
         <div class="mb-4 kabar-info">
@@ -123,7 +143,9 @@
                                 @php
                                     $baris = $capaian->get($indikator->id);
                                     $terkunci = $baris && ! $baris->bolehDiubahPj();
-                                    $bolehIsi = $bisaIsi && ! $terkunci && ! $belumBerjalan && ($masihDalamBatas || $pembantu);
+                                    $milikSaya = $indikator->pj->contains('id', auth()->user()->pegawai_id);
+                                    $bolehIsi = $bisaIsi && ! $terkunci && ! $belumBerjalan
+                                        && ($pembantu ? ($mode === 'isi' || $milikSaya) : $masihDalamBatas);
                                     $kumulatifLalu = (float) ($sebelumnya[$indikator->id] ?? 0);
                                 @endphp
                                 @include('capaian.baris', [
@@ -138,7 +160,8 @@
                     </table>
                 </div>
 
-                @if ($bisaIsi && ! $belumBerjalan)
+                @if ($bisaIsi && ! $belumBerjalan && (! $pembantu || $mode === 'isi'
+                        || $daftar->contains(fn ($i) => $i->pj->contains('id', auth()->user()->pegawai_id))))
                     <div class="kartu-isi flex flex-wrap items-center justify-between gap-3 border-t border-garis">
                         <p class="text-tabel teks-redup">
                             Semua baris disimpan sekaligus. Angka boleh ditulis gaya Indonesia, mis. <strong>1.250</strong>.
@@ -152,27 +175,21 @@
     </x-kartu>
 
     @if ($bisaVerifikasi)
-        {{-- Form verifikasi dan buka kunci per baris; tombolnya ada di tabel. --}}
+        {{-- Form buka kunci per baris; tombolnya ada di tabel (form tidak boleh bersarang). --}}
         @foreach ($capaian as $satu)
-            <form id="verifikasi-{{ $satu->id }}" method="POST" action="{{ route('capaian.verifikasi', $satu) }}" class="hidden">@csrf</form>
             <form id="buka-{{ $satu->id }}" method="POST" action="{{ route('capaian.buka-kunci', $satu) }}" class="hidden">@csrf</form>
         @endforeach
 
         <x-kartu judul="Verifikasi Tim Mutu" class="mt-4">
             <p class="mb-3 text-tabel teks-redup">
-                Periksa angka dan analisa tiap indikator, lalu tekan <strong>Verifikasi</strong> di kolom Status.
-                Angka yang sudah diverifikasi terkunci dan tidak bisa diubah PJ. Untuk membukanya lagi,
-                klik <strong>Buka kunci</strong> dan tulis alasannya; alasan itu tercatat di Log aktivitas.
+                Tekan <strong>Periksa</strong> di kolom Status untuk melihat angka, target, dan analisa PJ, lalu pilih
+                <strong>verifikasi</strong> (angkanya benar) atau <strong>kembalikan ke PJ</strong> dengan alasan.
+                Angka di bawah target boleh diverifikasi asal analisa dan RTL-nya sudah diisi.
             </p>
             @if ($jumlahMenunggu > 0)
-                <form method="POST" action="{{ route('capaian.verifikasi-bulan') }}">
-                    @csrf
-                    <input type="hidden" name="tahun" value="{{ $tahun }}">
-                    <input type="hidden" name="bulan" value="{{ $bulan }}">
-                    <button type="submit" class="tombol-netral">
-                        Verifikasi semua yang menunggu ({{ $jumlahMenunggu }}) bulan {{ \App\Support\Bulan::nama($bulan) }}
-                    </button>
-                </form>
+                <a href="{{ route('capaian.verifikasi-bulan.konfirmasi', ['tahun' => $tahun, 'bulan' => $bulan]) }}" class="tombol-netral">
+                    Verifikasi semua yang menunggu ({{ $jumlahMenunggu }}) bulan {{ \App\Support\Bulan::nama($bulan) }}
+                </a>
             @else
                 <p class="text-isi">Tidak ada angka bulan {{ \App\Support\Bulan::nama($bulan) }} yang menunggu verifikasi.</p>
             @endif

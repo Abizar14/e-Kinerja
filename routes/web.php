@@ -94,8 +94,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/capaian', [CapaianController::class, 'index'])->name('capaian.index');
     Route::post('/capaian', [CapaianController::class, 'simpan'])->name('capaian.simpan');
 
+    Route::get('/capaian/verifikasi-bulan', [VerifikasiCapaianController::class, 'konfirmasiBulan'])
+        ->name('capaian.verifikasi-bulan.konfirmasi');
     Route::post('/capaian/verifikasi-bulan', [VerifikasiCapaianController::class, 'verifikasiBulan'])
         ->name('capaian.verifikasi-bulan');
+    Route::get('/capaian/{capaian}/periksa', [VerifikasiCapaianController::class, 'periksa'])
+        ->name('capaian.periksa');
+    Route::post('/capaian/{capaian}/kembalikan', [VerifikasiCapaianController::class, 'kembalikan'])
+        ->name('capaian.kembalikan');
     Route::post('/capaian/{capaian}/verifikasi', [VerifikasiCapaianController::class, 'verifikasi'])
         ->name('capaian.verifikasi');
     Route::post('/capaian/{capaian}/buka-kunci', [VerifikasiCapaianController::class, 'bukaKunci'])

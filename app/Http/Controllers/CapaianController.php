@@ -8,7 +8,6 @@ use App\Models\Setting;
 use App\Policies\CapaianPolicy;
 use App\Support\Angka;
 use App\Support\Bulan;
-use App\Support\Rekap;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -35,6 +34,10 @@ class CapaianController extends Controller
             : CapaianPolicy::bulanLapor($tahun);
 
         $pembantu = $user->punyaPeran('admin', 'tim_mutu');
+
+        // Admin dan Tim Mutu membuka halaman ini dalam mode "periksa": angka
+        // PJ hanya dilihat. Mengisi atas nama PJ harus dipilih dengan sengaja.
+        $mode = $pembantu && $request->query('mode') !== 'isi' ? 'periksa' : 'isi';
 
         // Kepala Puskesmas dan Dinkes melihat semua indikator, tanpa mengisi.
         $lihatSemua = $pembantu || $user->punyaPeran('kapus', 'dinkes');
@@ -98,6 +101,7 @@ class CapaianController extends Controller
             'bulan' => $bulan,
             'label' => $request->query('label'),
             'saringStatus' => $saringStatus,
+            'mode' => $mode,
             'jumlahMenunggu' => $capaian->where('status', 'terkirim')->count(),
             'daftarTahun' => Indikator::query()->distinct()->orderBy('tahun')->pluck('tahun')->all(),
             'bisaIsi' => Gate::allows('isi-capaian'),
@@ -207,7 +211,7 @@ class CapaianController extends Controller
                 }
 
                 // Analisa dan rencana tindak lanjut wajib bila di bawah target.
-                if ($this->perluAnalisa($indikator, $baris) && ($baris->analisa === null || $baris->rtl === null)) {
+                if ($baris->analisaBelumLengkap($indikator)) {
                     $wajibAnalisa[] = $indikator->kode;
 
                     continue;
@@ -246,24 +250,6 @@ class CapaianController extends Controller
         return back()
             ->with('pesan', $pesan)
             ->with('peringatan', $peringatan);
-    }
-
-    /**
-     * Apakah baris ini wajib diisi analisa dan rencana tindak lanjut.
-     *
-     * Wajib bila angkanya ada dan belum memenuhi target. Untuk indikator
-     * kumulatif, angka satu bulan belum bisa dibandingkan dengan target
-     * tahunan, sehingga analisa tidak dipaksakan di halaman input bulanan.
-     */
-    private function perluAnalisa(Indikator $indikator, Capaian $baris): bool
-    {
-        if ($indikator->tipe_input === 'kumulatif_sasaran') {
-            return false;
-        }
-
-        $tercapai = Rekap::tercapai($indikator, $baris->nilai === null ? null : (float) $baris->nilai);
-
-        return $tercapai === false;
     }
 
     /** Gabungkan semua hal yang perlu diberitahukan ke pengguna. */

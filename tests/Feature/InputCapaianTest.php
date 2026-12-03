@@ -245,37 +245,105 @@ class InputCapaianTest extends TestCase
         $this->assertNotNull($this->capaian());
     }
 
-    public function test_tim_mutu_melihat_tombol_verifikasi_dan_buka_kunci_per_indikator(): void
+    public function test_tim_mutu_memeriksa_dulu_sebelum_verifikasi(): void
     {
         $this->kirim($this->pj, ['pembilang' => '9', 'penyebut' => '10']);
         $timMutu = $this->buatAkun(['tim_mutu']);
-        $id = $this->capaian()->id;
+        $capaian = $this->capaian();
 
+        // Mode periksa: angka PJ tidak bisa diubah Tim Mutu, ada tombol Periksa.
         $this->actingAs($timMutu)->get(route('capaian.index', ['tahun' => 2026, 'bulan' => 3, 'status' => 'menunggu']))
             ->assertOk()
-            ->assertSee('MUT-UJI-01')
-            ->assertSee('form="verifikasi-'.$id.'"', false)
+            ->assertSee(route('capaian.periksa', $capaian), false)
+            ->assertDontSee('name="capaian['.$this->indikator->id.'][analisa]"', false)
             ->assertSee('Verifikasi semua yang menunggu (1)');
 
-        // PJ tidak melihat tombol verifikasi.
-        $this->actingAs($this->pj)->get(route('capaian.index', ['tahun' => 2026, 'bulan' => 3]))
-            ->assertDontSee('form="verifikasi-'.$id.'"', false);
+        // Mode isi atas nama PJ: kolom muncul.
+        $this->actingAs($timMutu)->get(route('capaian.index', ['tahun' => 2026, 'bulan' => 3, 'mode' => 'isi']))
+            ->assertSee('name="capaian['.$this->indikator->id.'][analisa]"', false);
 
-        $this->actingAs($timMutu)->post(route('capaian.verifikasi', $this->capaian()));
+        // PJ tidak melihat tombol Periksa.
+        $this->actingAs($this->pj)->get(route('capaian.index', ['tahun' => 2026, 'bulan' => 3]))
+            ->assertDontSee(route('capaian.periksa', $capaian), false);
+
+        $this->actingAs($timMutu)->get(route('capaian.periksa', $capaian))
+            ->assertOk()
+            ->assertSee('Memenuhi target')
+            ->assertSee('Ya, verifikasi dan kunci')
+            ->assertSee('Kembalikan ke PJ');
+
+        $this->actingAs($this->pj)->get(route('capaian.periksa', $capaian))->assertForbidden();
+
+        $this->actingAs($timMutu)->post(route('capaian.verifikasi', $capaian))
+            ->assertRedirect(route('capaian.index', ['tahun' => 2026, 'bulan' => 3, 'status' => 'menunggu']));
+        $this->assertSame('terverifikasi', $this->capaian()->status);
 
         $this->actingAs($timMutu)->get(route('capaian.index', ['tahun' => 2026, 'bulan' => 3]))
-            ->assertSee('form="buka-'.$id.'"', false)
-            ->assertSee('Tidak ada angka bulan Maret yang menunggu verifikasi')
-            ->assertDontSee('name="capaian['.$this->indikator->id.'][pembilang]"', false);
+            ->assertSee('form="buka-'.$capaian->id.'"', false)
+            ->assertSee('Tidak ada angka bulan Maret yang menunggu verifikasi');
 
-        $this->actingAs($timMutu)->get(route('capaian.index', ['tahun' => 2026, 'bulan' => 3, 'status' => 'menunggu']))
-            ->assertSee('Tidak ada indikator dengan status ini');
-
-        $this->actingAs($timMutu)->post(route('capaian.buka-kunci', $this->capaian()), ['catatan' => 'Penyebut salah']);
+        $this->actingAs($timMutu)->post(route('capaian.buka-kunci', $capaian), ['catatan' => 'Penyebut salah']);
 
         $this->actingAs($this->pj)->get(route('capaian.index', ['tahun' => 2026, 'bulan' => 3]))
             ->assertSee('Catatan Tim Mutu: Penyebut salah')
             ->assertSee('name="capaian['.$this->indikator->id.'][pembilang]"', false);
+    }
+
+    public function test_di_bawah_target_tanpa_analisa_tidak_bisa_diverifikasi(): void
+    {
+        // Data impor atau isian lama: di bawah target tanpa analisa.
+        $capaian = Capaian::create([
+            'indikator_id' => $this->indikator->id, 'bulan' => 3,
+            'pembilang' => 5, 'penyebut' => 10, 'nilai' => 50, 'status' => 'terkirim',
+        ]);
+        $timMutu = $this->buatAkun(['tim_mutu']);
+
+        $this->actingAs($timMutu)->get(route('capaian.periksa', $capaian))
+            ->assertSee('Analisa atau RTL belum diisi')
+            ->assertDontSee('Ya, verifikasi dan kunci');
+
+        $this->actingAs($timMutu)->post(route('capaian.verifikasi', $capaian))
+            ->assertSessionHas('peringatan', fn ($t) => str_contains($t, 'Belum bisa diverifikasi'));
+        $this->assertSame('terkirim', $capaian->fresh()->status);
+
+        // Verifikasi sebulan melewati baris ini.
+        $this->actingAs($timMutu)->get(route('capaian.verifikasi-bulan.konfirmasi', ['tahun' => 2026, 'bulan' => 3]))
+            ->assertSee('Tidak ikut diverifikasi (1)');
+        $this->actingAs($timMutu)->post(route('capaian.verifikasi-bulan'), ['tahun' => 2026, 'bulan' => 3])
+            ->assertSessionHas('peringatan', fn ($t) => str_contains($t, 'MUT-UJI-01'));
+        $this->assertSame('terkirim', $capaian->fresh()->status);
+    }
+
+    public function test_di_bawah_target_dengan_analisa_boleh_diverifikasi(): void
+    {
+        $this->kirim($this->pj, ['pembilang' => '5', 'penyebut' => '10', 'analisa' => 'Alat rusak', 'rtl' => 'Ajukan perbaikan']);
+
+        $this->actingAs($this->buatAkun(['tim_mutu']))->post(route('capaian.verifikasi', $this->capaian()));
+
+        $this->assertSame('terverifikasi', $this->capaian()->status);
+    }
+
+    public function test_tim_mutu_mengembalikan_ke_pj_dengan_alasan(): void
+    {
+        $this->kirim($this->pj, ['pembilang' => '5', 'penyebut' => '10', 'analisa' => 'x', 'rtl' => 'y']);
+        $timMutu = $this->buatAkun(['tim_mutu']);
+
+        $this->actingAs($timMutu)->post(route('capaian.kembalikan', $this->capaian()), ['catatan' => ''])
+            ->assertSessionHasErrors('catatan');
+
+        $this->actingAs($timMutu)->post(route('capaian.kembalikan', $this->capaian()), ['catatan' => 'Analisa terlalu singkat']);
+        $this->assertSame('draf', $this->capaian()->status);
+        $this->assertTrue(\App\Models\LogAktivitas::query()->where('aksi', 'kembalikan_capaian')->exists());
+
+        $this->actingAs($this->pj)->get(route('capaian.index', ['tahun' => 2026, 'bulan' => 3]))
+            ->assertSee('Dikembalikan')
+            ->assertSee('Alasan: Analisa terlalu singkat');
+        $this->actingAs($this->pj)->get(route('beranda'))
+            ->assertSee('dikembalikan Tim Mutu untuk diperbaiki');
+
+        // PJ memperbaiki: status kembali Terkirim.
+        $this->kirim($this->pj, ['pembilang' => '5', 'penyebut' => '10', 'analisa' => 'Alat rusak sejak Februari', 'rtl' => 'y']);
+        $this->assertSame('terkirim', $this->capaian()->status);
     }
 
     public function test_target_semakin_kecil_ditulis_sebagai_batas_maksimal(): void

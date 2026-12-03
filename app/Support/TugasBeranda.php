@@ -76,6 +76,21 @@ class TugasBeranda
                 ->where('bulan', $bulan)
                 ->count();
             $belum = $milik->count() - $sudah;
+            $dikembalikan = Capaian::query()
+                ->whereIn('indikator_id', $milik)
+                ->where('status', 'draf')
+                ->whereNotNull('catatan_verifikasi')
+                ->get();
+
+            foreach ($dikembalikan->groupBy('bulan') as $bulanKembali => $baris) {
+                $tugas[] = [
+                    'teks' => 'angka bulan '.Bulan::nama((int) $bulanKembali).' dikembalikan Tim Mutu untuk diperbaiki. Lihat alasannya di kolom Status.',
+                    'jumlah' => $baris->count(),
+                    'tautan' => route('capaian.index', ['tahun' => $tahun, 'bulan' => $bulanKembali]),
+                    'tombol' => 'Perbaiki',
+                    'penting' => true,
+                ];
+            }
             $batas = CapaianPolicy::keteranganBatas($tahun, $bulan);
 
             $tugas[] = [
