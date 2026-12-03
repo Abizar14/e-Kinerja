@@ -104,8 +104,29 @@ Aturan hitung (sesuai PRD):
 ## 3. Yang perlu dicoba setelah Fase 1 (uji terima)
 
 Lakukan di laptop setelah `git pull`, `php artisan migrate`, dan
-`php artisan optimize:clear`. Siapkan minimal empat akun: **Admin**, **Kepala
-Puskesmas**, **Tim Mutu**, dan satu **PJ Program** yang menjadi PJ sebuah indikator.
+`php artisan optimize:clear`.
+
+**Akun uji.** Jalankan impor Excel dulu (langkah A pertama), lalu:
+
+```
+php artisan ekinerja:akun-uji
+```
+
+Perintah ini membuat lima akun dengan kata sandi `Uji12345`:
+
+| Username | Peran | Dipakai di langkah |
+|---|---|---|
+| `uji.admin` | Admin | A, B: impor, pengaturan indikator, Data perlu dicek, Log aktivitas |
+| `uji.kapus` | Kepala Puskesmas | B: menetapkan indikator yang diubah |
+| `uji.mutu` | Tim Mutu | B, D: ubah indikator, verifikasi, buka kunci, isi bulan lewat batas |
+| `uji.pj` | PJ Program | C: isi capaian. Menjadi PJ SPM-01, MUT-K1-02, MUT-K2-04, MUT-K5-07 (PJ asli tetap ada) |
+| `uji.dinkes` | Dinkes | F: hanya melihat |
+
+Pakai jendela penyamaran (incognito) atau browser lain supaya bisa masuk dengan
+dua akun sekaligus, mis. PJ di Chrome dan Tim Mutu di jendela penyamaran.
+Setelah uji selesai dan sebelum aplikasi dipakai sungguhan, hapus akunnya dengan
+`php artisan ekinerja:akun-uji --hapus`. Angka capaian yang diisi saat uji tidak
+ikut terhapus.
 
 ### A. Persiapan data
 
@@ -182,6 +203,8 @@ git pull origin main          # ambil kode terbaru
 php artisan migrate           # tambah tabel/kolom baru (aman, tidak menghapus data)
 php artisan optimize:clear    # bersihkan cache setelah update
 php artisan ekinerja:impor-excel --spm="SPM_TC_2026.xlsx" --mutu="REKAP_Indikator_Mutu_2026.xlsx"
+php artisan ekinerja:akun-uji          # buat akun uji (sandi Uji12345)
+php artisan ekinerja:akun-uji --hapus  # hapus akun uji
 php artisan test              # jalankan tes otomatis
 ```
 
