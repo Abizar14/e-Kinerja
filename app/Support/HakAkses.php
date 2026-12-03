@@ -30,6 +30,7 @@ class HakAkses
         // Data master lain
         'kelola-lokasi' => ['admin'],
         'kelola-kelompok' => ['admin'],
+        'kelola-tautan' => ['admin', 'tim_mutu'],
 
         // Menu admin
         'lihat-cek-data' => ['admin', 'kapus'],

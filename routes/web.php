@@ -17,6 +17,7 @@ use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\RekapController;
 use App\Http\Controllers\SalinTahunController;
 use App\Http\Controllers\SasaranController;
+use App\Http\Controllers\TautanController;
 use App\Http\Controllers\VerifikasiCapaianController;
 use Illuminate\Support\Facades\Route;
 
@@ -116,6 +117,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/lokasi', [LokasiController::class, 'store'])->name('lokasi.store');
     Route::get('/lokasi/{lokasi}', [LokasiController::class, 'edit'])->name('lokasi.edit');
     Route::put('/lokasi/{lokasi}', [LokasiController::class, 'update'])->name('lokasi.update');
+
+    // ------------------------------------------------ Tautan pelaporan
+    Route::get('/tautan', [TautanController::class, 'index'])->name('tautan.index');
+    Route::get('/tautan/tambah', [TautanController::class, 'create'])->name('tautan.create');
+    Route::post('/tautan', [TautanController::class, 'store'])->name('tautan.store');
+    Route::get('/tautan/{tautan}/ubah', [TautanController::class, 'edit'])->name('tautan.edit');
+    Route::put('/tautan/{tautan}', [TautanController::class, 'update'])->name('tautan.update');
+    Route::delete('/tautan/{tautan}', [TautanController::class, 'destroy'])->name('tautan.destroy');
 
     // ------------------------------------------------ Klaster & kelompok
     Route::get('/kelompok', [KelompokController::class, 'index'])->name('kelompok.index');

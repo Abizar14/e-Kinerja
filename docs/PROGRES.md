@@ -57,6 +57,7 @@ Aturan hitung (sesuai PRD):
 - [x] Log aktivitas (siapa, kapan, data sebelum dan sesudah)
 - [x] Halaman tidak diindeks mesin pencari dan dipaksa HTTPS di server
 - [x] Halaman galat berbahasa Indonesia (403, 404, 419, 429, 500, 503); sesi habis saat menekan Simpan diarahkan ke halaman masuk dengan pesan, bukan "Page Expired"
+- [x] Tautan pelaporan: daftar web pelaporan pusat, provinsi, dan kota per klaster, tampil di Beranda; dikelola Admin dan Tim Mutu, bisa diimpor dari JSON
 - [x] Tampilan bertema kesehatan dengan grafik beranimasi (Beranda, Rekap SPM, Rekap mutu, halaman masuk)
 
 ### Fase 1: Indikator Mutu dan SPM
@@ -196,6 +197,13 @@ target boleh diverifikasi asal analisa dan RTL sudah diisi PJ.
 - [ ] Indikator kumulatif (MUT-K2-04 bila sifatnya sudah diubah ke Kumulatif): halaman input menulis "Kumulatif: isi jumlah sejak Januari" dan angka bulan lalu. Isi angka yang lebih kecil dari bulan lalu: tetap tersimpan, tetapi muncul peringatan, dan halaman Periksa Tim Mutu memberi tanda merah.
 - [ ] Nilai setahun indikator kumulatif mengikuti bulan terakhir yang terisi (bukan rata-rata).
 
+### G. Tautan pelaporan
+
+- [ ] Jalankan `php artisan migrate`, lalu `php artisan ekinerja:impor-tautan`. Harus tertulis "25 tautan baru".
+- [ ] Beranda menampilkan kartu **Tautan pelaporan** per klaster; klik satu tautan, harus terbuka di tab baru.
+- [ ] Sebagai Tim Mutu, buka menu **Tautan pelaporan**, tambah tautan yang belum ada (mis. ASIK), lalu ubah dan sembunyikan satu tautan.
+- [ ] Sebagai PJ, tombol **Tambah tautan** dan ikon ubah tidak muncul.
+
 ### F. Peran lain
 
 - [ ] Akun **Dinkes** hanya bisa melihat rekap, tanpa tombol isi atau ubah.
@@ -235,6 +243,7 @@ git pull origin main          # ambil kode terbaru
 php artisan migrate           # tambah tabel/kolom baru (aman, tidak menghapus data)
 php artisan optimize:clear    # bersihkan cache setelah update
 php artisan ekinerja:impor-excel --spm="SPM_TC_2026.xlsx" --mutu="REKAP_Indikator_Mutu_2026.xlsx"
+php artisan ekinerja:impor-tautan      # impor database/seed/tautan.json (aman diulang)
 php artisan ekinerja:akun-uji          # buat akun uji (sandi Uji12345)
 php artisan ekinerja:akun-uji --hapus  # hapus akun uji
 php artisan test              # jalankan tes otomatis
@@ -242,3 +251,7 @@ php artisan test              # jalankan tes otomatis
 
 Simpan file Excel di folder aplikasi, tetapi **jangan di-commit**: repo ini
 publik dan file Excel memuat nama pegawai.
+
+Hal yang sama berlaku untuk `database/seed/tautan.json` (daftar tautan
+pelaporan): berkas ini sudah masuk `.gitignore` karena memuat alamat web
+khusus daerah. Contoh bentuknya ada di `database/seed/contoh-tautan.json`.

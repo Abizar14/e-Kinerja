@@ -138,6 +138,54 @@
         </div>
     </x-kartu>
 
+    {{-- Akses cepat ke web pelaporan pusat, provinsi, dan kota. --}}
+    <x-kartu judul="Tautan pelaporan"
+             keterangan="Web pelaporan yang perlu diisi puskesmas. Dibuka di tab baru."
+             class="mt-5">
+        <x-slot:aksi>
+            <a href="{{ route('tautan.index') }}" class="tombol-netral tombol-kecil">
+                {{ $bisaKelolaTautan ? 'Kelola' : 'Lihat semua' }}
+                <x-ikon nama="panah-kanan" kelas="h-3.5 w-3.5" />
+            </a>
+        </x-slot:aksi>
+
+        @if ($tautan === [])
+            <p class="text-isi teks-redup">
+                Belum ada tautan.
+                @if ($bisaKelolaTautan)
+                    <a href="{{ route('tautan.create') }}" class="font-semibold text-primer hover:underline">Tambah tautan pertama</a>.
+                @endif
+            </p>
+        @else
+            <div class="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
+                @foreach ($tautan as $judul => $daftar)
+                    <section class="anim-muncul tunda-{{ min($loop->iteration, 12) }}">
+                        <h3 class="mb-2 flex items-center gap-2 text-[12px] font-bold uppercase tracking-wide text-primer-tua">
+                            <x-ikon nama="tautan" kelas="h-3.5 w-3.5" />
+                            {{ $judul }}
+                        </h3>
+                        <ul class="space-y-1">
+                            @foreach ($daftar as $satu)
+                                <li>
+                                    <a href="{{ $satu->url }}" target="_blank" rel="noopener noreferrer"
+                                       class="group flex items-center gap-2 rounded-lg px-2 py-1.5 transition hover:bg-primer-muda/60"
+                                       title="{{ $satu->keterangan ?? $satu->domain() }}">
+                                        <span class="min-w-0 flex-1">
+                                            <span class="block truncate text-isi font-medium text-teks group-hover:text-primer-tua">{{ $satu->nama }}</span>
+                                            <span class="block truncate text-[11.5px] teks-redup">{{ $satu->bagian ? $satu->bagian.' · ' : '' }}{{ $satu->domain() }}</span>
+                                        </span>
+                                        <x-ikon nama="keluar" kelas="h-3.5 w-3.5 shrink-0 text-redup group-hover:text-primer" />
+                                        <span class="sr-only">(buka di tab baru)</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endforeach
+            </div>
+        @endif
+    </x-kartu>
+
     {{-- Grafik capaian indikator mutu --}}
     <div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-5">
         <x-kartu :judul="'Indikator mutu bulan '.$namaBulan"

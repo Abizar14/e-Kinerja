@@ -6,10 +6,12 @@ use App\Models\Indikator;
 use App\Models\LogAktivitas;
 use App\Models\Pegawai;
 use App\Models\Setting;
+use App\Models\Tautan;
 use App\Support\Dasbor;
 use App\Support\Kesiapan;
 use App\Support\TugasBeranda;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /** Halaman Beranda: ringkasan singkat dan kesiapan data master. */
@@ -45,6 +47,8 @@ class BerandaController extends Controller
             'pegawaiAktif' => $pegawaiAktif,
             'pegawaiBerakun' => $pegawaiBerakun,
             'kesiapan' => Kesiapan::baris($tahun),
+            'tautan' => Tautan::perKelompok(),
+            'bisaKelolaTautan' => Gate::allows('kelola-tautan'),
             'aktivitas' => LogAktivitas::query()->with('user')->orderByDesc('id')->limit(8)->get(),
         ]);
     }

@@ -39,6 +39,12 @@
             <span>@can('isi-capaian') Input capaian bulanan @else Capaian bulanan @endcan</span>
         </a>
 
+        <a href="{{ route('tautan.index') }}"
+           class="menu-tautan {{ request()->routeIs('tautan.*') ? 'menu-aktif' : '' }}">
+            <x-ikon nama="tautan" kelas="h-[18px] w-[18px]" />
+            <span>Tautan pelaporan</span>
+        </a>
+
         <p class="menu-judul">Kinerja</p>
 
         <a href="{{ route('rekap.spm') }}"

@@ -1,0 +1,19 @@
+[
+  {
+    "klaster": "K1",
+    "bagian": "Manajemen SDM",
+    "nama": "ASN Digital (BKN)",
+    "url": "https://asndigital.bkn.go.id/",
+    "tingkat": "pusat",
+    "urutan": 1
+  },
+  {
+    "klaster": "K4",
+    "bagian": "Kesehatan lingkungan",
+    "nama": "Monev STBM",
+    "url": "https://monev-stbm.kemkes.go.id/",
+    "keterangan": "Sanitasi total berbasis masyarakat",
+    "tingkat": "pusat",
+    "urutan": 2
+  }
+]

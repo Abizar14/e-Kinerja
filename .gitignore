@@ -25,3 +25,5 @@ Thumbs.db
 
 # Berkas data asli puskesmas (memuat nama pegawai)
 /database/seed/data_awal.json
+# Daftar tautan pelaporan (memuat alamat web khusus daerah)
+/database/seed/tautan.json
