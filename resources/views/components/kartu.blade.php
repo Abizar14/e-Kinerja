@@ -1,6 +1,6 @@
 @props(['judul' => null, 'keterangan' => null, 'padat' => false])
 
-{{-- Kartu putih dengan garis tipis. Tanpa gradient dan tanpa bayangan tebal. --}}
+{{-- Kartu putih membulat dengan bayangan lembut; muncul pelan saat halaman dibuka. --}}
 <section {{ $attributes->merge(['class' => 'kartu']) }}>
     @if ($judul)
         <header class="kartu-kepala">

@@ -56,6 +56,8 @@ Aturan hitung (sesuai PRD):
 - [x] Menu "Data perlu dicek": nama belum cocok, indikator tanpa PJ atau target, capaian di atas 100%
 - [x] Log aktivitas (siapa, kapan, data sebelum dan sesudah)
 - [x] Halaman tidak diindeks mesin pencari dan dipaksa HTTPS di server
+- [x] Halaman galat berbahasa Indonesia (403, 404, 419, 429, 500, 503); sesi habis saat menekan Simpan diarahkan ke halaman masuk dengan pesan, bukan "Page Expired"
+- [x] Tampilan bertema kesehatan dengan grafik beranimasi (Beranda, Rekap SPM, Rekap mutu, halaman masuk)
 
 ### Fase 1: Indikator Mutu dan SPM
 
@@ -198,6 +200,8 @@ target boleh diverifikasi asal analisa dan RTL sudah diisi PJ.
 
 - [ ] Akun **Dinkes** hanya bisa melihat rekap, tanpa tombol isi atau ubah.
 - [ ] Biarkan aplikasi tidak dipakai lebih dari 30 menit, lalu klik menu. Harus diminta masuk lagi.
+- [ ] Buka halaman Input capaian, ketik angka, tunggu lebih dari 30 menit, lalu tekan Simpan. Harus diarahkan ke halaman masuk dengan pesan "Sesi Anda berakhir…", bukan halaman "Page Expired".
+- [ ] Buka alamat yang salah, mis. `/abc`. Harus muncul halaman "Halaman tidak ditemukan" berbahasa Indonesia.
 
 Catat temuan atau bug di bagian 5 di bawah.
 

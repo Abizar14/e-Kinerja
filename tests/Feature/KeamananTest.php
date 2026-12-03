@@ -95,7 +95,10 @@ class KeamananTest extends TestCase
 
         $this->actingAs($admin)
             ->post(route('pegawai.alias.tambah', $pegawai), ['alias' => 'Tanpa Token'])
-            ->assertStatus(419);
+            // Token CSRF salah tidak lagi menampilkan halaman 419, tetapi
+            // dikembalikan dengan peringatan; datanya tetap tidak tersimpan.
+            ->assertRedirect()
+            ->assertSessionHas('peringatan');
 
         $this->app['env'] = 'testing';
 

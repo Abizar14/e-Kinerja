@@ -6,7 +6,7 @@
                 <div>
                     <h2 class="judul-kartu">Dibangun di Fase {{ $modul['fase'] }}</h2>
                     <p class="mt-1 text-isi teks-redup">
-                        Halaman ini belum aktif. Fase 0 baru menyiapkan fondasi dan data master.
+                        Halaman ini belum aktif. Fase 0 dan Fase 1 (indikator mutu dan SPM) sudah selesai; modul ini menyusul.
                     </p>
                 </div>
             </div>

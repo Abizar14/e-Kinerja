@@ -653,14 +653,15 @@ langsung di Blade:
 
 | Peran | Warna |
 |---|---|
-| Primer (tombol, menu aktif) | `#0F766E` |
-| Sidebar | `#134E48` |
-| Primer muda | `#E6F4F1` |
+| Primer (tombol, menu aktif) | `#0E8F7E` |
+| Primer terang / tua (gradien) | `#14B8A6` / `#0A6B5F` |
+| Primer muda | `#E4F6F2` |
+| Sidebar (gradien gelap) | `#0B3D3A` → `#072B29` |
 | Aksen | `#E0A526` |
-| Latar halaman | `#F4F6F5` |
-| Garis | `#DDE3E1` |
-| Teks | `#1A2B28` |
-| Teks redup | `#5D6D69` |
+| Latar halaman | `#F1F6F5` |
+| Garis | `#E2EBE9` |
+| Teks | `#14302C` |
+| Teks redup | `#5A6E6A` |
 
 Status capaian: tercapai `#1E8A4C`, mendekati `#B7791F`, kurang `#C53030`,
 info `#2B6CB0`. Warna modul: SPM biru, PKP ungu, Mutu hijau, BOK oranye.
@@ -670,7 +671,12 @@ tetap terbaca oleh pengguna yang sulit membedakan warna. Tombol dan isian
 minimal setinggi 40px, setiap isian punya `<label>`, dan fokus papan tuts
 selalu terlihat.
 
-Menu samping lebarnya tetap 248px. Di layar di bawah 820px, menu berubah
+Grafik (cincin, donat, batang, garis kumulatif) digambar dengan SVG di
+`resources/views/components/grafik/` dan dianimasikan dengan CSS murni lewat
+atribut SVG, jadi tetap aman untuk CSP. Animasi mati otomatis bila perangkat
+memakai pengaturan "kurangi gerakan" (`prefers-reduced-motion`).
+
+Menu samping lebarnya tetap 256px. Di layar di bawah 820px, menu berubah
 menjadi laci geser dengan latar gelap, dan ditutup dengan tombol Esc atau
 dengan mengeklik di luarnya.
 
