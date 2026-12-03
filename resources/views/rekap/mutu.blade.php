@@ -26,6 +26,8 @@
                 Indikator bersifat kumulatif (mis. imunisasi) memakai capaian bulan terakhir.
                 Bulan hasil impor Excel hanya berisi persen, jadi periode yang memuatnya dihitung
                 rata-rata persen seperti di Excel dan diberi keterangan "ada data impor Excel".
+                Angka bulanan berwarna hijau, kuning, atau merah mengikuti target; tanda &ndash;
+                berarti belum diisi, dan &ldquo;TS&rdquo; berarti tidak ada sasaran bulan itu.
             </span>
         </div>
 
@@ -35,9 +37,12 @@
                     <table class="tabel">
                         <thead>
                             <tr>
-                                <th scope="col">Kode</th>
+                                <th scope="col" class="sticky left-0 bg-kartu">Kode</th>
                                 <th scope="col">Indikator</th>
                                 <th scope="col">Target</th>
+                                @foreach (\App\Support\Bulan::SINGKAT as $namaBulan)
+                                    <th scope="col" class="text-right">{{ $namaBulan }}</th>
+                                @endforeach
                                 <th scope="col" class="text-right">Semester 1</th>
                                 <th scope="col" class="text-right">Semester 2</th>
                                 <th scope="col" class="text-right">Setahun</th>

@@ -55,6 +55,13 @@ class VerifikasiCapaianController extends Controller
             'catatan_verifikasi' => $data['catatan'],
         ])->save();
 
+        // PRD R8: data terkunci hanya dibuka dengan alasan dan tercatat di log.
+        Catat::tulis('buka_kunci_capaian', 'capaian', $capaian->id, [
+            'indikator' => $capaian->indikator->kode,
+            'bulan' => (int) $capaian->bulan,
+            'alasan' => $data['catatan'],
+        ]);
+
         return back()->with('pesan',
             'Kunci capaian '.$capaian->indikator->kode.' bulan '
             .Bulan::nama((int) $capaian->bulan).' sudah dibuka. PJ dapat memperbaiki angkanya.'

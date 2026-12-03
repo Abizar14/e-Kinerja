@@ -1,0 +1,189 @@
+# Progres e-Kinerja Puskesmas
+
+Dokumen ini mencatat apa yang **sudah jadi**, apa yang **belum**, apa yang
+**perlu dicoba** setelah Fase 1, dan **langkah berikutnya**. Acuan utamanya
+adalah PRD *Web Kinerja Puskesmas* versi 1.0 (1 Desember 2026). Kode di dalam
+kurung, misalnya (F1.1) atau (R2), menunjuk ke nomor bagian di PRD.
+
+Centang `[x]` berarti sudah ada di aplikasi dan sudah diuji dengan tes otomatis.
+
+Terakhir diperbarui: 3 Desember 2026.
+
+---
+
+## 1. Gambaran singkat: Excel dan web
+
+| | Peran | Kapan dipakai |
+|---|---|---|
+| **File Excel** | Data awal dan patokan | Diimpor sekali dengan `php artisan ekinerja:impor-excel`. Boleh diulang kalau Excel dibetulkan; isian dari web tidak akan tertimpa. |
+| **Aplikasi web** | Tempat kerja rutin | Mulai **November 2026**, capaian diisi lewat menu **Input capaian bulanan**, bukan lagi di Excel. |
+
+Alur rutin di web:
+
+1. **Admin / Tim Mutu** menyusun indikator, target, dan sifat datanya (menu *Indikator & target*).
+2. **Tim Mutu** mengusulkan, lalu **Kepala Puskesmas** menetapkan indikator.
+3. **PJ Program** mengisi pembilang dan penyebut setiap bulan, paling lambat tanggal batas (bawaan: tanggal 5 bulan berikutnya).
+4. **Tim Mutu** memverifikasi dan mengunci angka bulanan.
+5. Rekap SPM dan mutu terhitung otomatis.
+
+Aturan hitung (sesuai PRD):
+
+- Persen selalu dihitung sistem dari pembilang ÷ penyebut (R1).
+- Total triwulan, semester, dan setahun = Σ pembilang ÷ Σ penyebut (R2).
+- Indikator bersifat **kumulatif** (misalnya imunisasi) memakai capaian bulan terakhir (R2).
+- **Pengecualian data impor 2026:** bulan Januari–Oktober 2026 dari Excel hanya berisi persen, jadi periode yang memuatnya dihitung rata-rata persen seperti di Excel dan diberi keterangan "ada data impor Excel".
+- Status warna: ✓ Tercapai (≥ target), ! Mendekati (≥ 80% target), ✕ Kurang (< 80% target). Untuk "semakin kecil semakin baik", aturannya dibalik (R4).
+
+---
+
+## 2. Checklist
+
+### Fase 0: Fondasi
+
+- [x] Login, wajib ganti sandi saat login pertama, reset sandi oleh Admin (F0.1)
+- [x] Akun terkunci 15 menit setelah 5 kali salah sandi
+- [x] Keluar otomatis setelah 30 menit tidak aktif (F0.1; atur lewat `SESSION_LIFETIME` di `.env`)
+- [x] 8 peran: Admin, Kepala Puskesmas, Tim Mutu, PJ Klaster, PJ Program, PJ Keuangan, Petugas, Dinkes (bagian 3)
+- [x] Master pegawai, nama alias, dan pembuatan akun massal (F0.2)
+- [x] Master klaster dan kelompok: K1–K5, PPI, KP, K3, UKMP (F0.3)
+- [x] Master indikator dengan label SPM, PKP, MUTU, dan INM, PJ lebih dari satu, salin dari tahun lalu (F0.4)
+- [x] Sifat data indikator: bulanan atau kumulatif (F0.4, R2)
+- [x] Target "semakin kecil semakin baik" ditampilkan sebagai batas maksimal, misalnya "maks. 2%" (F0.4 `batas_maks`)
+- [x] Penanda indikator yang boleh di atas 100% (F1.1)
+- [x] Alur penetapan: Draf → Diusulkan → Ditetapkan oleh Kepala Puskesmas
+- [x] Master sasaran riil dan DKK (F0.5)
+- [x] Master posyandu dan lokasi (F0.6)
+- [x] Menu "Data perlu dicek": nama belum cocok, indikator tanpa PJ atau target, capaian di atas 100%
+- [x] Log aktivitas (siapa, kapan, data sebelum dan sesudah)
+- [x] Halaman tidak diindeks mesin pencari dan dipaksa HTTPS di server
+
+### Fase 1: Indikator Mutu dan SPM
+
+- [x] Input capaian bulanan berupa pembilang dan penyebut, persen dihitung sistem (F1.1)
+- [x] Pembilang tidak boleh melebihi penyebut, kecuali indikator bertanda "boleh di atas 100%" (F1.1)
+- [x] Penyebut 0 ditampilkan sebagai "Tidak ada sasaran bulan ini", bukan error (F1.1)
+- [x] Analisa dan RTL wajib diisi bila capaian di bawah target (F1.1)
+- [x] Batas tanggal input: PJ ditolak setelah lewat batas, Admin dan Tim Mutu tetap boleh mengisi (F1.2)
+- [x] Verifikasi dan kunci oleh Tim Mutu; buka kunci wajib alasan dan tercatat di log (F1.2, R8)
+- [x] Rekap mutu per kelompok (K1–K5, PPI, KP, K3) dengan kolom Januari–Desember, semester 1 dan 2, dan setahun (F1.3)
+- [x] Angka bulanan diberi warna hijau, kuning, atau merah; kolom Kode tetap di kiri saat tabel digeser (F1.3, bagian 9.1)
+- [x] Status tiga warna: Tercapai, Mendekati, Kurang (R4)
+- [x] Input SPM berupa jumlah orang per bulan; SPM berlabel PKP cukup diinput sekali (F1.4)
+- [x] Rekap SPM: per bulan, TW1–TW4, total, sasaran riil dan DKK, % riil, % DKK (F1.5)
+- [x] Grafik kumulatif SPM dengan garis sasaran 100% (F1.5)
+- [x] Perbandingan SPM dengan tahun 2025 (F1.5)
+- [x] Impor Excel SPM dan mutu cukup dengan PHP, aman diulang, tidak menimpa isian web
+- [x] Impor menyarankan indikator yang kemungkinan kumulatif dan mencetak angka Excel yang meragukan
+
+### Fase 2: PKP, Dashboard, Minilokakarya, Ekspor (belum)
+
+- [ ] Penilaian manajemen Klaster 1 dengan skor 0/4/7/10 dan unggah bukti (F2.1)
+- [ ] Penilaian cakupan Klaster 2–5 dan UKM Pengembangan, termasuk rumus sub-variabel dan variabel PKP (F2.2)
+- [ ] Grafik PKP dan kategori Baik, Cukup, atau Kurang (F2.3)
+- [ ] Dashboard: rata-rata % SPM, jumlah indikator merah, nilai PKP, filter, dan daftar "perlu perhatian" termasuk input terlambat (F2.4)
+- [ ] Bahan minilokakarya bulanan yang bisa dicetak atau diekspor PDF (F2.5)
+- [ ] Ekspor Excel dengan format seperti file lama (F2.6)
+
+### Fase 3: BOK (belum)
+
+- [ ] Usulan dan pagu BOK beserta riwayat revisi (F3.1)
+- [ ] Kegiatan harian dengan aturan anti-double: 1 petugas, 1 kegiatan per tanggal (F3.2, R6)
+- [ ] Unggah SPJ, batas tanggal 10, dan pengingat H-3 (F3.3, R7)
+- [ ] Verifikasi keuangan (F3.4)
+- [ ] Serapan dan evaluasi triwulan (F3.5)
+- [ ] Pendapatan BOK, BLUD, dan JKN (F3.6)
+- [ ] Impor data BOK 2027 yang sudah berjalan (F3.7)
+
+### Catatan yang masih terbuka
+
+- [ ] Isi Excel berupa teks seperti `<2 %` (MUT-K5-07) tidak bisa dijadikan angka. Isi ulang lewat web dengan pembilang dan penyebut.
+- [ ] Salah ketik yang masih di bawah 100%, misalnya `10.01` di MUT-KP-03 bulan Februari, tidak terdeteksi otomatis. Perlu dibetulkan manual.
+
+---
+
+## 3. Yang perlu dicoba setelah Fase 1 (uji terima)
+
+Lakukan di laptop setelah `git pull`, `php artisan migrate`, dan
+`php artisan optimize:clear`. Siapkan minimal empat akun: **Admin**, **Kepala
+Puskesmas**, **Tim Mutu**, dan satu **PJ Program** yang menjadi PJ sebuah indikator.
+
+### A. Persiapan data
+
+- [ ] Jalankan `php artisan ekinerja:impor-excel --spm="SPM_TC_2026.xlsx" --mutu="REKAP_Indikator_Mutu_2026.xlsx"`. Hasilnya harus 24 indikator SPM dan 63 indikator mutu.
+- [ ] Buka **Rekap SPM 2026** dan bandingkan dengan Excel. SPM-01 harus 63,15% DKK, SPM-06 harus 52,17%.
+- [ ] Buka **Rekap indikator mutu 2026**. Urutannya harus Klaster 1–5, PPI, Keselamatan Pasien, K3, dan kolom Januari–Desember harus terisi.
+
+### B. Pengaturan indikator (akun Admin atau Tim Mutu)
+
+- [ ] Buka MUT-K2-04 (imunisasi), ubah **Sifat data** menjadi **Kumulatif**, lalu simpan. Statusnya harus kembali "diusulkan".
+- [ ] Masuk sebagai **Kepala Puskesmas** dan tetapkan MUT-K2-04. Di rekap, nilai setahunnya harus 82,43% dengan status **Mendekati**.
+- [ ] Buka MUT-K5-07 (rujukan). Targetnya harus tampil "maks. 2%".
+- [ ] Buka **Data perlu dicek**. Bagian "Capaian di atas 100%" harus berisi antara lain MUT-K5-01 (166%) dan MUT-K3-01 (200%).
+- [ ] Cocokkan beberapa nama PJ yang belum dikenali dengan pegawai.
+
+### C. Input capaian (akun PJ Program)
+
+Pilih bulan yang **belum lewat batas**, misalnya November 2026 sebelum 5 Desember.
+
+- [ ] Isi pembilang 9, penyebut 10. Hasilnya harus 90%.
+- [ ] Isi pembilang 12, penyebut 10. Harus muncul peringatan "pembilang lebih besar dari penyebut" dan angkanya tidak tersimpan.
+- [ ] Isi pembilang 0, penyebut 0. Harus tampil "Tidak ada sasaran bulan ini".
+- [ ] Isi angka di bawah target tanpa analisa. Tidak boleh tersimpan sebelum analisa dan RTL diisi.
+- [ ] Coba isi bulan yang sudah lewat batas, misalnya Oktober. PJ harus ditolak.
+- [ ] Pastikan PJ hanya melihat indikator miliknya sendiri.
+
+### D. Verifikasi (akun Tim Mutu)
+
+- [ ] Verifikasi capaian November. Statusnya harus menjadi **Terverifikasi**.
+- [ ] Sebagai PJ, coba ubah angka yang sudah diverifikasi. Harus ditolak.
+- [ ] Sebagai Tim Mutu, buka kunci dengan alasan, lalu cek alasannya tercatat di **Log aktivitas**.
+- [ ] Tim Mutu mengisi bulan yang sudah lewat batas. Harus berhasil.
+
+### E. Rekap setelah ada isian web
+
+- [ ] Di **Rekap indikator mutu**, angka November muncul dengan warna sesuai target.
+- [ ] Indikator yang diisi pembilang dan penyebut untuk November: semester 2 tetap bertanda "ada data impor Excel" karena Juli–Oktober masih dari Excel. Mulai 2027 tanda ini tidak muncul lagi.
+- [ ] Isi SPM November (jumlah orang). Total, % DKK, dan grafik kumulatif ikut bertambah.
+
+### F. Peran lain
+
+- [ ] Akun **Dinkes** hanya bisa melihat rekap, tanpa tombol isi atau ubah.
+- [ ] Biarkan aplikasi tidak dipakai lebih dari 30 menit, lalu klik menu. Harus diminta masuk lagi.
+
+Catat temuan atau bug di bagian 5 di bawah.
+
+---
+
+## 4. Langkah berikutnya
+
+| Urutan | Pekerjaan | Yang dibutuhkan dari puskesmas |
+|---|---|---|
+| 1 | **Uji terima Fase 1** (bagian 3), lalu perbaiki temuan | Waktu PJ dan Tim Mutu untuk mencoba |
+| 2 | **Bahan minilokakarya dan Ekspor Excel** (F2.5, F2.6), karena paling cepat terasa manfaatnya | Contoh bahan minlok yang biasa dipakai |
+| 3 | **Dashboard** (F2.4) | Daftar angka yang ingin dilihat Kepala Puskesmas |
+| 4 | **PKP** (F2.1–F2.3) | `PKP_2026_TC.xlsx` dan pedoman rumus PKP dari Dinkes |
+| 5 | **BOK** (Fase 3) | Jawaban pertanyaan terbuka PRD: ambang serapan optimal, format SPJ, menu BOK 2027 |
+| 6 | **Pasang di server Pemda** (subdomain `.go.id`) dan backup harian | Persetujuan Dinkes dan Diskominfo; panduan ada di README bagian 2 dan 5 |
+
+---
+
+## 5. Catatan temuan uji
+
+| Tanggal | Yang dicoba | Hasil yang diharapkan | Hasil sebenarnya | Status |
+|---|---|---|---|---|
+| | | | | |
+
+---
+
+## 6. Perintah yang sering dipakai
+
+```bash
+git pull origin main          # ambil kode terbaru
+php artisan migrate           # tambah tabel/kolom baru (aman, tidak menghapus data)
+php artisan optimize:clear    # bersihkan cache setelah update
+php artisan ekinerja:impor-excel --spm="SPM_TC_2026.xlsx" --mutu="REKAP_Indikator_Mutu_2026.xlsx"
+php artisan test              # jalankan tes otomatis
+```
+
+Simpan file Excel di folder aplikasi, tetapi **jangan di-commit**: repo ini
+publik dan file Excel memuat nama pegawai.

@@ -58,7 +58,9 @@ class HalamanDapatDibukaTest extends TestCase
         $this->seedDataUji();
         $admin = $this->buatAdmin();
 
-        foreach (['capaian', 'spm', 'mutu', 'pkp', 'lokmin', 'bok', 'pendapatan'] as $modul) {
+        // Capaian, SPM, dan mutu sudah dibangun di Fase 1, jadi tidak lagi
+        // memakai halaman penanda.
+        foreach (['pkp', 'lokmin', 'bok', 'pendapatan'] as $modul) {
             $this->actingAs($admin)
                 ->get(route('fase', $modul))
                 ->assertOk()

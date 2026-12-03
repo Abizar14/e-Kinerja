@@ -32,7 +32,7 @@ return [
     |
     */
 
-    'lifetime' => (int) env('SESSION_LIFETIME', 120),
+    'lifetime' => (int) env('SESSION_LIFETIME', 30), // PRD F0.1: keluar otomatis setelah 30 menit tidak aktif
 
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 

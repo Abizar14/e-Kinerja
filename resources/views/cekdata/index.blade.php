@@ -152,7 +152,7 @@
                                     <td class="whitespace-nowrap font-medium">{{ $baris->indikator->kode }}</td>
                                     <td>{{ $baris->indikator->nama }}</td>
                                     <td class="whitespace-nowrap">{{ $baris->namaBulan() }}</td>
-                                    <td class="whitespace-nowrap text-right text-kurang">{{ \App\Support\Angka::persen($baris->nilai) }}</td>
+                                    <td class="whitespace-nowrap text-right"><span class="text-kurang">{{ \App\Support\Angka::persen($baris->nilai) }}</span></td>
                                     <td>
                                         <a href="{{ route('capaian.index', ['tahun' => $tahun, 'bulan' => $baris->bulan]) }}"
                                            class="font-medium text-primer hover:underline">Periksa</a>

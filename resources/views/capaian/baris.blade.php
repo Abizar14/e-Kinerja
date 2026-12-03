@@ -22,7 +22,7 @@
     </td>
 
     <td class="whitespace-nowrap">
-        {{ $indikator->operator }} {{ Angka::format($indikator->target) }}
+        {{ $indikator->teksTarget() }}
     </td>
 
     {{-- Kolom isian, bentuknya mengikuti tipe indikator. --}}
@@ -72,7 +72,10 @@
 
     {{-- Hasil hitung terakhir yang tersimpan. --}}
     <td class="whitespace-nowrap">
-        @if ($baris?->nilai === null)
+        @if ($indikator->tipe_input === 'rasio_bulanan' && $baris?->penyebut !== null && (float) $baris->penyebut == 0.0)
+            {{-- PRD F1.1: penyebut 0 bukan kesalahan, hanya tidak ada sasaran. --}}
+            <span class="teks-redup">Tidak ada sasaran bulan ini</span>
+        @elseif ($baris?->nilai === null)
             <span class="teks-redup">Belum ada</span>
         @elseif ($indikator->tipe_input === 'rasio_bulanan')
             <span class="font-medium">{{ Angka::persen($baris->nilai) }}</span>

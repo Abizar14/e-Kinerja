@@ -28,7 +28,7 @@ class Indikator extends Model
 
     protected $fillable = [
         'tahun', 'kode', 'nama', 'definisi', 'kelompok_id', 'jenis_pelayanan',
-        'tipe_input', 'satuan', 'pembilang_ket', 'penyebut_ket', 'target', 'operator', 'sifat',
+        'tipe_input', 'satuan', 'pembilang_ket', 'penyebut_ket', 'target', 'operator', 'sifat', 'boleh_lebih_100',
         'sasaran_riil', 'sasaran_dkk', 'profil', 'tingkat_mutu',
         'status', 'ditetapkan_oleh', 'ditetapkan_pada', 'catatan_status',
         'urutan', 'aktif',
@@ -40,6 +40,7 @@ class Indikator extends Model
         'sasaran_riil' => AngkaIndonesia::class,
         'sasaran_dkk' => AngkaIndonesia::class,
         'profil' => 'boolean',
+        'boleh_lebih_100' => 'boolean',
         'aktif' => 'boolean',
         'urutan' => 'integer',
         'ditetapkan_pada' => 'datetime',
@@ -100,6 +101,21 @@ class Indikator extends Model
     // ------------------------------------------------------------------
     // Tampilan
     // ------------------------------------------------------------------
+
+    /**
+     * Target yang mudah dibaca. Arah "semakin kecil semakin baik" ditulis
+     * sebagai batas maksimal (PRD F0.4 jenis "batas_maks"), mis. "maks. 2%".
+     */
+    public function teksTarget(): string
+    {
+        if ($this->target === null) {
+            return '-';
+        }
+
+        $angka = \App\Support\Angka::format($this->target).(($this->satuan === '%' || $this->tipe_input === 'kumulatif_sasaran') ? '%' : '');
+
+        return $this->operator === '<=' ? 'maks. '.$angka : '≥ '.$angka;
+    }
 
     public function tipeNama(): string
     {

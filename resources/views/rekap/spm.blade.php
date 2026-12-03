@@ -58,7 +58,7 @@
                                 <td class="min-w-[14rem]">
                                     <p class="font-medium">{{ $indikator->nama }}</p>
                                     <p class="text-tabel teks-redup">
-                                        Target {{ $indikator->operator }} {{ Angka::format($indikator->target) }}
+                                        Target {{ $indikator->teksTarget() }}
                                         @if ($status === 'tercapai')
                                             &middot; <span class="text-tercapai">&#10003; tercapai</span>
                                         @elseif ($status === 'mendekati')

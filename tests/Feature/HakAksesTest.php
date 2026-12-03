@@ -253,6 +253,8 @@ class HakAksesTest extends TestCase
             $tautan = array_unique(array_filter(
                 array_map(fn (string $t) => html_entity_decode($t), $cocok[1]),
                 fn (string $t) => $t !== '' && ! str_contains($t, '/build/') && ! str_starts_with($t, '#')
+                    // Berkas statis (favicon dan sejenisnya) dilayani web server, bukan Laravel.
+                    && ! preg_match('/\.(svg|ico|png|jpg|css|js|txt)$/i', parse_url($t, PHP_URL_PATH) ?? '')
             ));
 
             $this->assertNotEmpty($tautan, "Beranda peran {$nama} tidak punya tautan sama sekali.");

@@ -55,7 +55,7 @@ class CekDataController extends Controller
     {
         return Capaian::query()
             ->with('indikator')
-            ->whereHas('indikator', fn ($q) => $q->tahun($tahun)->where('aktif', true)->where('tipe_input', 'rasio_bulanan'))
+            ->whereHas('indikator', fn ($q) => $q->tahun($tahun)->where('aktif', true)->where('tipe_input', 'rasio_bulanan')->where('boleh_lebih_100', false))
             ->where(fn ($q) => $q->where('nilai', '>', 100)->orWhere('nilai', '<', 0))
             ->orderBy('indikator_id')
             ->orderBy('bulan')

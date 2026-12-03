@@ -157,7 +157,7 @@
                                     Semakin besar semakin baik
                                 </option>
                                 <option value="<=" @selected(old('operator', $indikator->operator) === '<=')>
-                                    Semakin kecil semakin baik
+                                    Semakin kecil semakin baik (target = batas maksimal, mis. rujukan &lt; 2%)
                                 </option>
                             </select>
                             <x-salah untuk="operator" />
@@ -255,6 +255,13 @@
                             <input type="checkbox" name="profil" value="1" class="kotak-centang"
                                    @checked(old('profil', $indikator->profil)) @disabled(! $bisaUbah)>
                             <span>Indikator profil</span>
+                        </label>
+
+                        <label class="flex items-center gap-2 text-isi">
+                            <input type="hidden" name="boleh_lebih_100" value="0">
+                            <input type="checkbox" name="boleh_lebih_100" value="1" class="kotak-centang"
+                                   @checked(old('boleh_lebih_100', $indikator->boleh_lebih_100)) @disabled(! $bisaUbah)>
+                            <span>Capaian boleh di atas 100% (pembilang boleh melebihi penyebut)</span>
                         </label>
 
                         <label class="flex items-center gap-2 text-isi">

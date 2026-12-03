@@ -4,10 +4,11 @@ Aplikasi web internal untuk mengelola **SPM**, **PKP**, **Indikator Mutu**, dan 
 di satu puskesmas. Dipakai oleh pegawai puskesmas, Kepala Puskesmas, dan Dinkes
 (hanya melihat).
 
-> **Status: Fase 0 selesai.** Fase ini membangun fondasi dan seluruh data master.
-> Pengisian capaian bulanan, rekap SPM/PKP/Mutu, bahan minilokakarya, dan modul BOK
-> dibangun pada Fase 1–3. Menu untuk modul tersebut sudah ada dan membuka halaman
-> penjelasan "Dibangun di Fase x".
+> **Status: Fase 0 dan Fase 1 selesai.** Data master, pengisian capaian bulanan,
+> verifikasi, rekap SPM dan indikator mutu, serta impor angka dari Excel sudah jalan.
+> PKP, minilokakarya, BOK, dan pendapatan dibangun pada Fase 2–3 (menunya masih
+> membuka halaman "Dibangun di Fase x"). Checklist lengkap dan daftar uji ada di
+> [`docs/PROGRES.md`](docs/PROGRES.md).
 
 Aplikasi ini **tidak menyimpan data pasien perorangan**. Tidak ada kolom nama
 pasien maupun NIK; seluruh angka bersifat agregat.

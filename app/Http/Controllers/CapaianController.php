@@ -107,8 +107,9 @@ class CapaianController extends Controller
         $salahAngka = [];
         $ditolak = [];
         $wajibAnalisa = [];
+        $melebihi = [];
 
-        DB::transaction(function () use ($data, $bulan, $user, &$disimpan, &$salahAngka, &$ditolak, &$wajibAnalisa) {
+        DB::transaction(function () use ($data, $bulan, $user, &$disimpan, &$salahAngka, &$ditolak, &$wajibAnalisa, &$melebihi) {
             foreach ($data['capaian'] as $id => $isi) {
                 $indikator = Indikator::find((int) $id);
 
@@ -153,6 +154,17 @@ class CapaianController extends Controller
                 $baris->analisa = trim((string) ($isi['analisa'] ?? '')) ?: null;
                 $baris->rtl = trim((string) ($isi['rtl'] ?? '')) ?: null;
 
+                // PRD F1.1: pembilang tidak boleh melebihi penyebut, kecuali
+                // indikator yang ditandai boleh di atas 100%.
+                if ($indikator->tipe_input === 'rasio_bulanan'
+                    && ! $indikator->boleh_lebih_100
+                    && $baris->pembilang !== null && $baris->penyebut !== null
+                    && (float) $baris->pembilang > (float) $baris->penyebut) {
+                    $melebihi[] = $indikator->kode;
+
+                    continue;
+                }
+
                 $baris->hitungNilai($indikator);
 
                 // Baris yang sama sekali kosong tidak perlu disimpan.
@@ -180,7 +192,7 @@ class CapaianController extends Controller
 
         return back()
             ->with('pesan', $disimpan.' baris capaian '.Bulan::nama($bulan).' berhasil disimpan.')
-            ->with('peringatan', $this->rangkumPeringatan($salahAngka, $ditolak, $wajibAnalisa));
+            ->with('peringatan', $this->rangkumPeringatan($salahAngka, $ditolak, $wajibAnalisa, $melebihi));
     }
 
     /**
@@ -202,9 +214,14 @@ class CapaianController extends Controller
     }
 
     /** Gabungkan semua hal yang perlu diberitahukan ke pengguna. */
-    private function rangkumPeringatan(array $salahAngka, array $ditolak, array $wajibAnalisa): ?string
+    private function rangkumPeringatan(array $salahAngka, array $ditolak, array $wajibAnalisa, array $melebihi = []): ?string
     {
         $bagian = [];
+
+        if ($melebihi !== []) {
+            $bagian[] = 'Belum tersimpan karena pembilang lebih besar dari penyebut: '.implode(', ', $melebihi)
+                .'. Periksa lagi angkanya, atau minta Admin menandai indikator ini "boleh di atas 100%".';
+        }
 
         if ($salahAngka !== []) {
             $bagian[] = 'Tidak terbaca sebagai angka: '.implode(', ', $salahAngka).'.';

@@ -9,7 +9,7 @@
 @endphp
 
 <tr>
-    <td class="whitespace-nowrap font-medium">{{ $indikator->kode }}</td>
+    <td class="sticky left-0 whitespace-nowrap bg-kartu font-medium">{{ $indikator->kode }}</td>
 
     <td class="min-w-[14rem]">
         <p class="font-medium">{{ $indikator->nama }}</p>
@@ -23,7 +23,35 @@
         </p>
     </td>
 
-    <td class="whitespace-nowrap">{{ $indikator->operator }} {{ Angka::format($indikator->target) }}</td>
+    <td class="whitespace-nowrap">{{ $indikator->teksTarget() }}</td>
+
+    {{-- Angka tiap bulan, seperti kolom JAN-DEC di Excel (PRD F1.3). --}}
+    @foreach ($satu['bulanan'] as $isi)
+        @php
+            $tanpaSasaran = $rasio && $isi['ada'] && $isi['penyebut'] !== null && (float) $isi['penyebut'] == 0.0;
+            $statusBulan = $isi['ada'] && ! $tanpaSasaran && $rasio
+                ? Rekap::status($indikator, $isi['nilai'] === null ? null : (float) $isi['nilai'])
+                : null;
+            $warna = match ($statusBulan) {
+                'tercapai' => 'text-tercapai',
+                'mendekati' => 'text-mendekati',
+                'kurang' => 'text-kurang',
+                default => '',
+            };
+        @endphp
+        {{-- Warna dipasang pada span: gaya .tabel tbody td menimpa warna pada td. --}}
+        <td class="whitespace-nowrap text-right">
+            @if (! $isi['ada'])
+                <span class="teks-redup">&ndash;</span>
+            @elseif ($tanpaSasaran)
+                <span class="teks-redup" title="Tidak ada sasaran bulan ini">TS</span>
+            @elseif ($rasio)
+                <span class="{{ $warna }}">{{ Angka::persen($isi['nilai']) }}</span>
+            @else
+                <span class="{{ $warna }}">{{ Angka::format($isi['nilai']) }}</span>
+            @endif
+        </td>
+    @endforeach
 
     @foreach ([1, 2] as $nomor)
         <td class="whitespace-nowrap text-right">
