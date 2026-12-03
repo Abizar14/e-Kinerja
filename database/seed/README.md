@@ -113,15 +113,11 @@ besar/kecil. Buka menu Data perlu dicek untuk melihat yang bertabrakan.
 
 ## Mengambil angka SPM dan mutu langsung dari Excel
 
-Supaya rekap di aplikasi sama dengan Excel, bagian `spm` dan `mutu` dapat
-dibuat ulang dari file Excel aslinya (bagian pegawai, alias, dan posyandu
-tidak disentuh; PJ indikator mutu yang sudah ada tetap dipakai):
+Angka SPM dan indikator mutu **tidak perlu** ditulis di `data_awal.json`.
+Impor langsung dari file Excel aslinya (cukup PHP, tanpa Python):
 
 ```bash
-pip install openpyxl
-python3 tools/excel_ke_data_awal.py --spm SPM_TC_2026.xlsx --mutu REKAP_Indikator_Mutu_2026.xlsx
-php artisan migrate:fresh --seed
+php artisan ekinerja:impor-excel --spm="SPM_TC_2026.xlsx" --mutu="REKAP_Indikator_Mutu_2026.xlsx"
 ```
 
-Skrip mencetak daftar angka Excel yang meragukan (misalnya di atas 100% atau
-berupa teks seperti `<2 %`) supaya bisa dibetulkan di Excel lalu diimpor ulang.
+Lihat bagian "Impor angka SPM dan mutu dari Excel" di README utama.

@@ -172,6 +172,25 @@ php artisan ekinerja:install --tanpa-migrasi   # tabel sudah dibuat sebelumnya
 php artisan ekinerja:install --tanpa-seed      # tanpa mengisi data awal
 ```
 
+### 2.7a. Impor angka SPM dan mutu dari Excel
+
+Angka bulanan SPM dan indikator mutu diambil langsung dari file Excel
+puskesmas. Cukup PHP; tidak perlu Python atau paket tambahan (hanya
+ekstensi `zip` dan `simplexml`, yang sudah aktif di XAMPP dan Linux).
+
+```bash
+php artisan ekinerja:impor-excel --spm="SPM_TC_2026.xlsx" --mutu="REKAP_Indikator_Mutu_2026.xlsx"
+```
+
+- Tidak menghapus apa pun: akun, pegawai, dan posyandu tetap aman.
+- Aman dijalankan ulang setelah Excel dibetulkan; indikator dicocokkan lewat kode.
+- Angka yang sudah diisi atau diverifikasi lewat aplikasi tidak ditimpa,
+  kecuali ditambah `--timpa`.
+- PJ indikator mutu yang belum diatur dicocokkan dari kolom PENANGGUNG JAWAB;
+  nama yang tidak dikenali masuk menu **Data perlu dicek**.
+- Di akhir, perintah ini mencetak angka Excel yang meragukan (di atas 100%,
+  atau teks seperti `<2 %`) supaya bisa dibetulkan.
+
 ### 2.8. Simpan konfigurasi ke cache
 
 ```bash

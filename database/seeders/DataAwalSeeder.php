@@ -38,6 +38,30 @@ class DataAwalSeeder extends Seeder
     /** Catatan jumlah untuk ditampilkan di akhir. */
     private array $hitung = [];
 
+    /**
+     * Bila false, angka bulan yang sudah diisi atau diverifikasi lewat
+     * aplikasi tidak ditimpa oleh angka impor.
+     */
+    private bool $timpaIsianAplikasi = false;
+
+    /**
+     * Impor bagian SPM dan mutu saja (dipakai perintah ekinerja:impor-excel).
+     * Data pegawai, akun, dan posyandu tidak disentuh.
+     *
+     * @return array<string, int> jumlah yang disimpan
+     */
+    public function imporSpmMutu(array $spm, array $mutu, bool $timpaIsianAplikasi = false): array
+    {
+        $this->petaKelompok = Kelompok::query()->pluck('id', 'kode')->all();
+        $this->timpaIsianAplikasi = $timpaIsianAplikasi;
+        $this->hitung = [];
+
+        $this->isiMutu($mutu);
+        $this->isiSpm($spm);
+
+        return $this->hitung;
+    }
+
     public function run(): void
     {
         $berkas = (string) config('ekinerja.berkas_data_awal');
@@ -226,7 +250,7 @@ class DataAwalSeeder extends Seeder
             $pjTeks = trim((string) ($baris['pj_teks'] ?? ''));
 
             $indikator = Indikator::updateOrCreate(
-                ['tahun' => 2026, 'kode' => $kode],
+                ['tahun' => (int) ($baris['tahun'] ?? 2026), 'kode' => $kode],
                 [
                     'nama' => (string) ($baris['nama'] ?? $kode),
                     'kelompok_id' => $this->petaKelompok[$kodeKelompok] ?? null,
@@ -244,14 +268,17 @@ class DataAwalSeeder extends Seeder
                         ? 'program'
                         : 'puskesmas',
                     'status' => 'ditetapkan',
-                    'catatan_status' => 'Diimpor dari REKAP Indikator Mutu 2026. PJ tertulis: '.$pjTeks,
+                    'catatan_status' => 'Diimpor dari REKAP Indikator Mutu '.($baris['tahun'] ?? 2026).'. PJ tertulis: '.$pjTeks,
                     'urutan' => $urutan + 1,
                     'aktif' => true,
                 ]
             );
 
             $indikator->aturLabel(['MUTU']);
-            $indikator->pj()->sync($this->idPegawai((array) ($baris['pj'] ?? []), 'PJ indikator mutu '.$kode));
+            // Tanpa kunci "pj", PJ yang sudah diatur di aplikasi dibiarkan.
+            if (array_key_exists('pj', $baris)) {
+                $indikator->pj()->sync($this->idPegawai((array) $baris['pj'], 'PJ indikator mutu '.$kode));
+            }
 
             if (isset($baris['bulanan'])) {
                 $this->simpanPersenMutu($indikator, (array) $baris['bulanan'], $baris['analisa'] ?? null, $baris['rtl'] ?? null);
@@ -345,11 +372,20 @@ class DataAwalSeeder extends Seeder
 
             $this->tambah('capaian_awal');
 
-            if ($angka === null) {
+            $capaian = Capaian::firstOrNew(['indikator_id' => $indikator->id, 'bulan' => $urutan + 1]);
+
+            if ($this->sudahDiisiLewatAplikasi($capaian)) {
+                $this->tambah('dilewati_isian_aplikasi');
+
                 continue;
             }
 
-            $capaian = Capaian::firstOrNew(['indikator_id' => $indikator->id, 'bulan' => $urutan + 1]);
+            if ($angka === null) {
+                $this->hapusAngkaImporLama($capaian);
+
+                continue;
+            }
+
             $capaian->pembilang = $angka;
             $capaian->hitungNilai($indikator);
             $capaian->status = 'terkirim';
@@ -370,12 +406,20 @@ class DataAwalSeeder extends Seeder
 
         foreach (array_slice(array_values($bulanan), 0, 12) as $urutan => $nilai) {
             $angka = Angka::parse($nilai);
+            $capaian = Capaian::firstOrNew(['indikator_id' => $indikator->id, 'bulan' => $urutan + 1]);
 
-            if ($angka === null) {
+            if ($this->sudahDiisiLewatAplikasi($capaian)) {
+                $this->tambah('dilewati_isian_aplikasi');
+
                 continue;
             }
 
-            $capaian = Capaian::firstOrNew(['indikator_id' => $indikator->id, 'bulan' => $urutan + 1]);
+            if ($angka === null) {
+                $this->hapusAngkaImporLama($capaian);
+
+                continue;
+            }
+
             $capaian->pembilang = null;
             $capaian->penyebut = null;
             $capaian->nilai = round($angka, 2);
@@ -390,6 +434,26 @@ class DataAwalSeeder extends Seeder
             $terakhir->analisa = $analisa;
             $terakhir->rtl = $rtl;
             $terakhir->save();
+        }
+    }
+
+    /** Angka yang diisi PJ atau sudah diverifikasi lewat aplikasi tidak ditimpa impor. */
+    private function sudahDiisiLewatAplikasi(Capaian $capaian): bool
+    {
+        if (! $capaian->exists || $this->timpaIsianAplikasi) {
+            return false;
+        }
+
+        return $capaian->diisi_oleh !== null
+            || $capaian->terkunci
+            || $capaian->status === 'terverifikasi';
+    }
+
+    /** Bulan yang kini kosong di Excel tidak boleh menyisakan angka impor sebelumnya. */
+    private function hapusAngkaImporLama(Capaian $capaian): void
+    {
+        if ($capaian->exists) {
+            $capaian->delete();
         }
     }
 
