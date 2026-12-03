@@ -51,12 +51,26 @@
                 <span aria-hidden="true" class="teks-redup">/</span>
                 <div>
                     <x-label :untuk="$id.'-penyebut'" class="sr-only">Penyebut {{ $indikator->kode }}</x-label>
-                    <input id="{{ $id }}-penyebut" name="{{ $nama }}[penyebut]" type="text"
-                           class="isian-kecil w-24" inputmode="decimal"
-                           value="{{ old($nama.'.penyebut', Angka::format($baris?->penyebut, null, '')) }}"
-                           placeholder="{{ $indikator->penyebut_ket ?: 'penyebut' }}">
+                    @if ($indikator->penyebut_tetap !== null)
+                        {{-- Penyebut sudah ditentukan Tim Mutu; tidak dikirim, diisi di server. --}}
+                        <input id="{{ $id }}-penyebut" type="text" readonly tabindex="-1"
+                               class="isian-kecil w-24 cursor-not-allowed bg-latar font-semibold text-redup"
+                               value="{{ Angka::format($baris?->penyebut ?? $indikator->penyebut_tetap) }}"
+                               title="Penyebut tetap, ditentukan Tim Mutu" aria-describedby="{{ $id }}-tetap">
+                    @else
+                        <input id="{{ $id }}-penyebut" name="{{ $nama }}[penyebut]" type="text"
+                               class="isian-kecil w-24" inputmode="decimal"
+                               value="{{ old($nama.'.penyebut', Angka::format($baris?->penyebut, null, '')) }}"
+                               placeholder="{{ $indikator->penyebut_ket ?: 'penyebut' }}">
+                    @endif
                 </div>
             </div>
+            @if ($indikator->penyebut_tetap !== null)
+                <p id="{{ $id }}-tetap" class="mt-1 flex items-center gap-1 text-tabel teks-redup">
+                    <x-ikon nama="kunci" kelas="h-3 w-3" />
+                    Penyebut tetap {{ Angka::format($indikator->penyebut_tetap) }}{{ $indikator->penyebut_ket ? ' ('.$indikator->penyebut_ket.')' : '' }}, cukup isi pembilang.
+                </p>
+            @endif
             @if ($indikator->sifat === 'kumulatif')
                 <p class="mt-1 text-tabel teks-redup">
                     Kumulatif: isi jumlah sejak Januari sampai bulan ini.

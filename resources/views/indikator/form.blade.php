@@ -140,6 +140,19 @@
                             <x-salah untuk="penyebut_ket" />
                         </div>
 
+                        <div class="sm:col-span-2">
+                            <x-label untuk="penyebut_tetap">Penyebut tetap</x-label>
+                            <input id="penyebut_tetap" name="penyebut_tetap" type="text" class="isian sm:w-1/2" inputmode="decimal"
+                                   placeholder="Kosongkan bila penyebut diisi PJ tiap bulan"
+                                   value="{{ old('penyebut_tetap', $indikator->penyebut_tetap !== null ? \App\Support\Angka::format($indikator->penyebut_tetap) : '') }}"
+                                   @disabled(! $bisaUbah)>
+                            <p class="bantuan">
+                                Khusus indikator rasio. Bila diisi (mis. jumlah pegawai 45), penyebut di halaman input
+                                terisi otomatis dan terkunci; PJ cukup mengisi pembilang.
+                            </p>
+                            <x-salah untuk="penyebut_tetap" />
+                        </div>
+
                         <div>
                             <x-label untuk="target">Target</x-label>
                             <input id="target" name="target" type="text" class="isian" inputmode="decimal"

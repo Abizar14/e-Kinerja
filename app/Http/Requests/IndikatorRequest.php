@@ -40,6 +40,7 @@ class IndikatorRequest extends FormRequest
             'satuan' => ['nullable', 'string', 'max:30'],
             'pembilang_ket' => ['nullable', 'string', 'max:255'],
             'penyebut_ket' => ['nullable', 'string', 'max:255'],
+            'penyebut_tetap' => ['nullable', 'numeric', 'gt:0', 'max:999999999'],
             'target' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
             'operator' => ['required', Rule::in(['>=', '<='])],
             'sifat' => ['nullable', Rule::in(Indikator::SIFAT)],
@@ -65,6 +66,7 @@ class IndikatorRequest extends FormRequest
             'kelompok_id' => 'klaster/kelompok',
             'sasaran_riil' => 'sasaran riil',
             'sasaran_dkk' => 'sasaran DKK',
+            'penyebut_tetap' => 'penyebut tetap',
             'tingkat_mutu' => 'tingkat mutu',
             'label' => 'label',
         ];
@@ -88,7 +90,7 @@ class IndikatorRequest extends FormRequest
     /** Angka gaya Indonesia dibaca dulu sebelum divalidasi. */
     protected function prepareForValidation(): void
     {
-        foreach (['target', 'sasaran_riil', 'sasaran_dkk'] as $kolom) {
+        foreach (['target', 'sasaran_riil', 'sasaran_dkk', 'penyebut_tetap'] as $kolom) {
             $this->tulisanAngka[$kolom] = trim((string) $this->input($kolom));
         }
 
@@ -99,6 +101,8 @@ class IndikatorRequest extends FormRequest
             'target' => Angka::parse($this->input('target')),
             'sasaran_riil' => Angka::parse($this->input('sasaran_riil')),
             'sasaran_dkk' => Angka::parse($this->input('sasaran_dkk')),
+            // Penyebut tetap hanya berlaku untuk indikator rasio.
+            'penyebut_tetap' => $this->input('tipe_input') === 'rasio_bulanan' ? Angka::parse($this->input('penyebut_tetap')) : null,
             'tingkat_mutu' => $this->input('tingkat_mutu') ?: null,
             'profil' => $this->boolean('profil'),
             'boleh_lebih_100' => $this->boolean('boleh_lebih_100'),
@@ -120,6 +124,7 @@ class IndikatorRequest extends FormRequest
                     'target' => 'Target',
                     'sasaran_riil' => 'Sasaran riil',
                     'sasaran_dkk' => 'Sasaran DKK',
+                    'penyebut_tetap' => 'Penyebut tetap',
                 ];
 
                 foreach ($this->tulisanAngka as $kolom => $tulisan) {

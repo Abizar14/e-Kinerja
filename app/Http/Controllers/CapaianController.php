@@ -178,8 +178,13 @@ class CapaianController extends Controller
                     continue;
                 }
 
+                $tetap = $indikator->tipe_input === 'rasio_bulanan' ? $indikator->penyebut_tetap : null;
+
                 $pembilang = $this->bacaAngka($isi['pembilang'] ?? null, $salahAngka, $indikator->kode.' (pembilang)');
-                $penyebut = $this->bacaAngka($isi['penyebut'] ?? null, $salahAngka, $indikator->kode.' (penyebut)');
+                // Penyebut tetap dari Tim Mutu: isian penyebut dari formulir diabaikan.
+                $penyebut = $tetap !== null
+                    ? ['terbaca' => false, 'nilai' => null]
+                    : $this->bacaAngka($isi['penyebut'] ?? null, $salahAngka, $indikator->kode.' (penyebut)');
                 $nilai = $this->bacaAngka($isi['nilai'] ?? null, $salahAngka, $indikator->kode.' (nilai)');
 
                 if ($pembilang['terbaca']) {
@@ -187,6 +192,15 @@ class CapaianController extends Controller
                 }
                 if ($penyebut['terbaca']) {
                     $baris->penyebut = $penyebut['nilai'];
+                }
+                if ($tetap !== null) {
+                    // Penyebut ikut terisi bila pembilang diisi. Angka lama yang
+                    // pembilangnya tidak berubah dibiarkan dengan penyebut lamanya.
+                    if ($baris->pembilang === null) {
+                        $baris->penyebut = null;
+                    } elseif (! $baris->exists || $baris->isDirty('pembilang') || $baris->penyebut === null) {
+                        $baris->penyebut = $tetap;
+                    }
                 }
                 if ($indikator->tipe_input === 'skor' && $nilai['terbaca']) {
                     $baris->nilai = $nilai['nilai'];

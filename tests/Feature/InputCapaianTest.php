@@ -75,6 +75,58 @@ class InputCapaianTest extends TestCase
         $this->assertSame('terkirim', $this->capaian()->status);
     }
 
+    public function test_penyebut_tetap_diisi_sistem_pj_cukup_isi_pembilang(): void
+    {
+        $this->indikator->update(['penyebut_tetap' => 45]);
+
+        // Penyebut yang dikirim (mis. diubah lewat alat pengembang) diabaikan.
+        $this->kirim($this->pj, ['pembilang' => '40', 'penyebut' => '999'])->assertSessionHasNoErrors();
+        $this->assertSame(45.0, (float) $this->capaian()->penyebut);
+        $this->assertSame(88.89, round((float) $this->capaian()->nilai, 2));
+
+        // Pembilang tetap tidak boleh melebihi penyebut tetap.
+        $this->kirim($this->pj, ['pembilang' => '50']);
+        $this->assertSame(40.0, (float) $this->capaian()->pembilang);
+
+        // Mengosongkan pembilang menghapus angka bulan itu.
+        $this->kirim($this->pj, ['pembilang' => '']);
+        $this->assertNull($this->capaian());
+
+        $this->actingAs($this->pj)->get(route('capaian.index', ['tahun' => 2026, 'bulan' => 3]))
+            ->assertSee('Penyebut tetap 45')
+            ->assertDontSee('name="capaian['.$this->indikator->id.'][penyebut]"', false);
+    }
+
+    public function test_penyebut_tetap_tidak_mengubah_angka_lama_yang_pembilangnya_sama(): void
+    {
+        $this->kirim($this->pj, ['pembilang' => '36', 'penyebut' => '40']);
+        $this->assertSame(40.0, (float) $this->capaian()->penyebut);
+
+        $this->indikator->update(['penyebut_tetap' => 45]);
+
+        $this->kirim($this->pj, ['pembilang' => '36'])->assertSessionHas('pesan', fn ($p) => str_contains($p, 'Tidak ada angka yang berubah'));
+        $this->assertSame(40.0, (float) $this->capaian()->penyebut);
+
+        $this->kirim($this->pj, ['pembilang' => '40']);
+        $this->assertSame(45.0, (float) $this->capaian()->penyebut);
+    }
+
+    public function test_mengubah_penyebut_tetap_membuat_indikator_perlu_ditetapkan_ulang(): void
+    {
+        $mutu = $this->buatAkun(['tim_mutu']);
+
+        $this->actingAs($mutu)->put(route('indikator.update', $this->indikator), [
+            'tahun' => 2026, 'kode' => 'MUT-UJI-01', 'nama' => 'Kepatuhan uji',
+            'tipe_input' => 'rasio_bulanan', 'satuan' => '%', 'target' => '80',
+            'operator' => '>=', 'sifat' => 'bulanan', 'penyebut_tetap' => '1.250',
+            'label' => ['MUTU'], 'aktif' => '1',
+        ])->assertSessionHasNoErrors();
+
+        $this->indikator->refresh();
+        $this->assertSame(1250.0, $this->indikator->penyebut_tetap);
+        $this->assertSame('diusulkan', $this->indikator->status);
+    }
+
     public function test_pembilang_lebih_besar_dari_penyebut_ditolak(): void
     {
         $this->kirim($this->pj, ['pembilang' => '12', 'penyebut' => '10'])

@@ -65,7 +65,8 @@ Aturan hitung (sesuai PRD):
 - [x] Input capaian bulanan berupa pembilang dan penyebut, persen dihitung sistem (F1.1)
 - [x] Pembilang tidak boleh melebihi penyebut, kecuali indikator bertanda "boleh di atas 100%" (F1.1)
 - [x] Penyebut 0 ditampilkan sebagai "Tidak ada sasaran bulan ini", bukan error (F1.1)
-- [x] Analisa dan RTL wajib diisi bila capaian di bawah target (F1.1)
+- [x] Analisa dan RTL wajib diisi bila capaian di bawah target (F1.1); bila sudah diisi, angka di bawah target tetap terkirim ke Tim Mutu
+- [x] Penyebut tetap per indikator: diisi Tim Mutu di data indikator, di halaman input terisi otomatis dan terkunci, PJ cukup mengisi pembilang
 - [x] Batas tanggal input: PJ ditolak setelah lewat batas, Admin dan Tim Mutu tetap boleh mengisi (F1.2)
 - [x] Verifikasi dan kunci oleh Tim Mutu; buka kunci wajib alasan dan tercatat di log (F1.2, R8)
 - [x] Rekap mutu per kelompok (K1–K5, PPI, KP, K3) dengan kolom Januari–Desember, semester 1 dan 2, dan setahun (F1.3)
@@ -153,6 +154,7 @@ ikut terhapus.
 - [ ] Buka MUT-K2-04 (imunisasi), ubah **Sifat data** menjadi **Kumulatif**, lalu simpan. Statusnya harus kembali "diusulkan".
 - [ ] Masuk sebagai **Kepala Puskesmas** dan tetapkan MUT-K2-04. Di rekap, nilai setahunnya harus 82,43% dengan status **Mendekati**.
 - [ ] Buka MUT-K5-07 (rujukan). Targetnya harus tampil "maks. 2%".
+- [ ] Buka satu indikator rasio, isi **Penyebut tetap** (mis. 45), lalu simpan. Status kembali "Diusulkan" dan perlu ditetapkan Kepala Puskesmas. Di halaman input, kolom penyebut indikator itu terkunci berisi 45.
 - [ ] Buka **Data perlu dicek**. Bagian "Capaian di atas 100%" harus berisi antara lain MUT-K5-01 (166%) dan MUT-K3-01 (200%).
 - [ ] Cocokkan beberapa nama PJ yang belum dikenali dengan pegawai.
 
