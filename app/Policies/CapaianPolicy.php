@@ -46,6 +46,10 @@ class CapaianPolicy
             return Response::deny('Indikator ini sudah tidak aktif.');
         }
 
+        if (self::belumBerjalan((int) $indikator->tahun, $bulan)) {
+            return Response::deny('Bulan '.Bulan::nama($bulan).' '.$indikator->tahun.' belum berjalan, jadi angkanya belum bisa diisi.');
+        }
+
         // Admin dan Tim Mutu boleh membantu mengisi indikator mana pun,
         // termasuk setelah batas tanggal, karena merekalah yang memperbaiki.
         $pembantu = $user->punyaPeran('admin', 'tim_mutu');
@@ -104,6 +108,36 @@ class CapaianPolicy
             ->endOfDay();
 
         return now()->lessThanOrEqualTo($tutup);
+    }
+
+    /** Bulan yang belum dimulai (mis. Januari tahun depan) tidak bisa diisi. */
+    public static function belumBerjalan(int $tahun, int $bulan): bool
+    {
+        return now()->setDate($tahun, $bulan, 1)->startOfDay()->isAfter(now()->startOfMonth());
+    }
+
+    /** Bulan yang sedang berjalan dan belum selesai. */
+    public static function bulanBerjalan(int $tahun, int $bulan): bool
+    {
+        return $tahun === now()->year && $bulan === now()->month;
+    }
+
+    /**
+     * Bulan yang sedang dilaporkan: bulan lalu untuk tahun berjalan,
+     * Desember untuk tahun yang sudah lewat. Dipakai sebagai bulan bawaan
+     * halaman input, karena angka sebulan diisi setelah bulannya selesai.
+     */
+    public static function bulanLapor(int $tahun): int
+    {
+        if ($tahun < now()->year) {
+            return 12;
+        }
+
+        if ($tahun > now()->year) {
+            return 1;
+        }
+
+        return max(1, now()->month - 1);
     }
 
     /** Keterangan singkat batas waktu, untuk ditampilkan di halaman. */

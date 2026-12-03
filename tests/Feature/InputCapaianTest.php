@@ -202,6 +202,49 @@ class InputCapaianTest extends TestCase
             ->assertDontSee('Di bawah target');
     }
 
+    public function test_halaman_input_membuka_bulan_lalu_secara_bawaan(): void
+    {
+        // Sekarang 2 April: bulan yang dilaporkan Maret.
+        $this->actingAs($this->pj)->get(route('capaian.index'))
+            ->assertOk()
+            ->assertSee('Isian bulan Maret 2026')
+            ->assertSee('Simpan capaian Maret');
+    }
+
+    public function test_bulan_berjalan_diberi_peringatan_dan_bulan_depan_ditolak(): void
+    {
+        $this->actingAs($this->pj)->get(route('capaian.index', ['tahun' => 2026, 'bulan' => 4]))
+            ->assertSee('masih berjalan');
+
+        $this->actingAs($this->pj)->get(route('capaian.index', ['tahun' => 2026, 'bulan' => 5]))
+            ->assertSee('belum berjalan')
+            ->assertDontSee('Simpan capaian Mei');
+
+        $this->kirim($this->buatAkun(['tim_mutu']), ['pembilang' => '9', 'penyebut' => '10'], 5);
+        $this->assertNull($this->capaian(5), 'Bulan yang belum berjalan tidak boleh terisi, oleh siapa pun.');
+    }
+
+    public function test_mengosongkan_kolom_menghapus_angka_yang_salah_bulan(): void
+    {
+        $this->kirim($this->pj, ['pembilang' => '9', 'penyebut' => '10'], 4);
+        $this->assertNotNull($this->capaian(4));
+
+        $this->kirim($this->pj, ['pembilang' => '', 'penyebut' => '', 'analisa' => '', 'rtl' => ''], 4)
+            ->assertSessionHas('pesan', fn ($teks) => str_contains($teks, 'dihapus karena kolomnya dikosongkan: MUT-UJI-01'));
+
+        $this->assertNull($this->capaian(4));
+    }
+
+    public function test_angka_terverifikasi_tidak_bisa_dihapus_pj(): void
+    {
+        $this->kirim($this->pj, ['pembilang' => '9', 'penyebut' => '10']);
+        $this->actingAs($this->buatAkun(['tim_mutu']))->post(route('capaian.verifikasi', $this->capaian()));
+
+        $this->kirim($this->pj, ['pembilang' => '', 'penyebut' => '']);
+
+        $this->assertNotNull($this->capaian());
+    }
+
     public function test_target_semakin_kecil_ditulis_sebagai_batas_maksimal(): void
     {
         $this->indikator->update(['operator' => '<=', 'target' => 2]);

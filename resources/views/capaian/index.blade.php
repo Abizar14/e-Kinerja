@@ -42,7 +42,25 @@
     @endunless
 
     {{-- Keterangan batas waktu: jelas, bukan sekadar warna. --}}
-    @if ($bisaIsi && $masihDalamBatas)
+    @if ($bisaIsi && $belumBerjalan)
+        <div class="mb-4 kabar-peringatan">
+            <x-ikon nama="peringatan" />
+            <span>
+                Bulan {{ \App\Support\Bulan::nama($bulan) }} {{ $tahun }} belum berjalan, jadi angkanya belum bisa diisi.
+                Pilih bulan lain di kanan atas lalu tekan <strong>Tampilkan</strong>.
+            </span>
+        </div>
+    @elseif ($bisaIsi && $bulanBerjalan)
+        <div class="mb-4 kabar-peringatan">
+            <x-ikon nama="peringatan" />
+            <span>
+                Ini bulan {{ \App\Support\Bulan::nama($bulan) }} yang <strong>masih berjalan</strong>. Angka bulan ini
+                biasanya baru diisi setelah bulannya selesai. Untuk mengisi bulan
+                {{ \App\Support\Bulan::nama(\App\Policies\CapaianPolicy::bulanLapor($tahun)) }}, pilih bulannya di kanan atas lalu tekan <strong>Tampilkan</strong>.
+                {{ $keteranganBatas }}.
+            </span>
+        </div>
+    @elseif ($bisaIsi && $masihDalamBatas)
         <div class="mb-4 kabar-info">
             <x-ikon nama="info" />
             <span>{{ $keteranganBatas }}. Angka masih dapat diubah sampai tanggal tersebut.</span>
@@ -61,7 +79,7 @@
         </div>
     @endif
 
-    <x-kartu :judul="($bisaIsi ? 'Indikator yang perlu diisi (' : 'Indikator (').$daftar->count().')'" :padat="true">
+    <x-kartu :judul="($bisaIsi ? 'Isian bulan ' : 'Capaian bulan ').\App\Support\Bulan::nama($bulan).' '.$tahun.' ('.$daftar->count().' indikator)'" :padat="true">
         @if ($daftar->isEmpty())
             <div class="kartu-isi">
                 <x-tanpa-data pesan="Tidak ada indikator yang menjadi tanggung jawab Anda pada tahun ini. Indikator baru muncul setelah ditetapkan Kepala Puskesmas dan PJ-nya diisi." />
@@ -90,7 +108,7 @@
                                 @php
                                     $baris = $capaian->get($indikator->id);
                                     $terkunci = $baris && ! $baris->bolehDiubahPj() && ! $pembantu;
-                                    $bolehIsi = $bisaIsi && ! $terkunci && ($masihDalamBatas || $pembantu);
+                                    $bolehIsi = $bisaIsi && ! $terkunci && ! $belumBerjalan && ($masihDalamBatas || $pembantu);
                                     $kumulatifLalu = (float) ($sebelumnya[$indikator->id] ?? 0);
                                 @endphp
                                 @include('capaian.baris', [
@@ -105,10 +123,11 @@
                     </table>
                 </div>
 
-                @if ($bisaIsi)
+                @if ($bisaIsi && ! $belumBerjalan)
                     <div class="kartu-isi flex flex-wrap items-center justify-between gap-3 border-t border-garis">
                         <p class="text-tabel teks-redup">
                             Semua baris disimpan sekaligus. Angka boleh ditulis gaya Indonesia, mis. <strong>1.250</strong>.
+                            Salah isi bulan? Kosongkan kolom angkanya lalu simpan, angka itu akan dihapus.
                         </p>
                         <button type="submit" class="tombol-primer">Simpan capaian {{ \App\Support\Bulan::nama($bulan) }}</button>
                     </div>

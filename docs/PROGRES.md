@@ -163,6 +163,9 @@ Pilih bulan yang **belum lewat batas**, misalnya November 2026 sebelum 5 Desembe
 - [ ] Isi angka di bawah target tanpa analisa. Tidak boleh tersimpan sebelum analisa dan RTL diisi.
 - [ ] Coba isi bulan yang sudah lewat batas, misalnya Oktober. PJ harus ditolak.
 - [ ] Pastikan PJ hanya melihat indikator miliknya sendiri.
+- [ ] Buka menu **Input capaian bulanan** tanpa memilih bulan. Yang terbuka harus bulan lalu (bulan yang sedang dilaporkan), bukan bulan berjalan.
+- [ ] Pilih bulan berjalan. Harus ada peringatan kuning "masih berjalan". Pilih bulan depan: kotak isian tidak muncul.
+- [ ] Isi angka di bulan yang salah, lalu kosongkan lagi semua kolomnya dan simpan. Angka itu harus terhapus.
 - [ ] Isi SPM-01 dengan jumlah orang bulan ini, misalnya 32. Kolom Hasil harus menampilkan "Sampai bulan ini: … dari sasaran 483 (…%)", tanpa tanda "Di bawah target".
 - [ ] Tekan **Simpan** lagi tanpa mengubah angka. Harus muncul "Tidak ada angka yang berubah", dan kolom Status menulis nama pengisinya.
 

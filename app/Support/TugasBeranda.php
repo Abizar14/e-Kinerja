@@ -21,11 +21,7 @@ class TugasBeranda
      */
     public static function bulanLapor(int $tahun): int
     {
-        if ($tahun < now()->year) {
-            return 12;
-        }
-
-        return max(1, now()->month - 1);
+        return CapaianPolicy::bulanLapor($tahun);
     }
 
     /**

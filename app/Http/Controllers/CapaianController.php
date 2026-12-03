@@ -32,7 +32,7 @@ class CapaianController extends Controller
         $tahun = (int) ($request->query('tahun') ?: Setting::tahunAktif());
         $bulan = Bulan::sah($request->query('bulan'))
             ? (int) $request->query('bulan')
-            : (int) now()->month;
+            : CapaianPolicy::bulanLapor($tahun);
 
         $pembantu = $user->punyaPeran('admin', 'tim_mutu');
 
@@ -83,6 +83,8 @@ class CapaianController extends Controller
             'bisaIsi' => Gate::allows('isi-capaian'),
             'bisaVerifikasi' => Gate::allows('verifikasi-capaian'),
             'masihDalamBatas' => CapaianPolicy::masihDalamBatas($tahun, $bulan),
+            'belumBerjalan' => CapaianPolicy::belumBerjalan($tahun, $bulan),
+            'bulanBerjalan' => CapaianPolicy::bulanBerjalan($tahun, $bulan),
             'keteranganBatas' => CapaianPolicy::keteranganBatas($tahun, $bulan),
             'pembantu' => $pembantu,
         ]);
@@ -107,12 +109,13 @@ class CapaianController extends Controller
         $user = Auth::user();
 
         $disimpan = 0;
+        $dikosongkan = [];
         $salahAngka = [];
         $ditolak = [];
         $wajibAnalisa = [];
         $melebihi = [];
 
-        DB::transaction(function () use ($data, $bulan, $user, &$disimpan, &$salahAngka, &$ditolak, &$wajibAnalisa, &$melebihi) {
+        DB::transaction(function () use ($data, $bulan, $user, &$disimpan, &$dikosongkan, &$salahAngka, &$ditolak, &$wajibAnalisa, &$melebihi) {
             foreach ($data['capaian'] as $id => $isi) {
                 $indikator = Indikator::find((int) $id);
 
@@ -170,8 +173,14 @@ class CapaianController extends Controller
 
                 $baris->hitungNilai($indikator);
 
-                // Baris yang sama sekali kosong tidak perlu disimpan.
+                // Semua kolom dikosongkan: angka yang terlanjur salah dihapus.
+                // Baris yang memang belum pernah diisi cukup dilewati.
                 if (! $baris->terisi() && $baris->analisa === null && $baris->rtl === null) {
+                    if ($baris->exists) {
+                        $baris->delete();
+                        $dikosongkan[] = $indikator->kode;
+                    }
+
                     continue;
                 }
 
@@ -198,8 +207,16 @@ class CapaianController extends Controller
 
         $peringatan = $this->rangkumPeringatan($salahAngka, $ditolak, $wajibAnalisa, $melebihi);
 
+        $bagian = [];
+        if ($disimpan > 0) {
+            $bagian[] = $disimpan.' indikator bulan '.Bulan::nama($bulan).' berhasil disimpan.';
+        }
+        if ($dikosongkan !== []) {
+            $bagian[] = 'Angka bulan '.Bulan::nama($bulan).' dihapus karena kolomnya dikosongkan: '.implode(', ', $dikosongkan).'.';
+        }
+
         $pesan = match (true) {
-            $disimpan > 0 => $disimpan.' indikator bulan '.Bulan::nama($bulan).' berhasil disimpan.',
+            $bagian !== [] => implode(' ', $bagian),
             $peringatan === null => 'Tidak ada angka yang berubah.',
             default => null,
         };
