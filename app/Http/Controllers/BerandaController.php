@@ -7,6 +7,7 @@ use App\Models\LogAktivitas;
 use App\Models\Pegawai;
 use App\Models\Setting;
 use App\Support\Kesiapan;
+use App\Support\TugasBeranda;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
@@ -28,6 +29,8 @@ class BerandaController extends Controller
 
         return view('beranda.index', [
             'tahun' => $tahun,
+            'tugas' => TugasBeranda::untuk(auth()->user(), $tahun),
+            'hak' => TugasBeranda::hak(auth()->user()),
             'jumlahSpm' => $spm->count(),
             'jumlahSpmPkp' => $spmJuga->count(),
             'jumlahMutu' => Indikator::query()->tahun($tahun)->label('MUTU')->count(),

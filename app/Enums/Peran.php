@@ -38,12 +38,12 @@ enum Peran: string
         return match ($this) {
             self::Admin => 'Semua data master, akun, pengaturan, dan log.',
             self::Kapus => 'Melihat semua data dan satu-satunya peran yang dapat menetapkan indikator.',
-            self::TimMutu => 'Menambah atau mengubah indikator dan mengusulkan penetapan.',
+            self::TimMutu => 'Mengubah indikator, memverifikasi dan membuka kunci capaian, mengisi bulan yang lewat batas.',
             self::PjKlaster => 'Melihat data dan mengubah sasaran.',
-            self::PjProgram => 'Melihat data; mengisi capaian pada Fase 1.',
+            self::PjProgram => 'Mengisi capaian bulanan indikator miliknya sebelum batas tanggal.',
             self::PjKeuangan => 'Melihat data; mengelola BOK pada Fase 3.',
             self::Petugas => 'Melihat data master.',
-            self::Dinkes => 'Hanya melihat.',
+            self::Dinkes => 'Hanya melihat capaian dan rekap.',
         };
     }
 

@@ -30,7 +30,7 @@
 
     <a href="{{ route('capaian.index') }}"
        class="menu-tautan {{ request()->routeIs('capaian.*') ? 'menu-aktif' : '' }}">
-        <span>Input capaian bulanan</span>
+        <span>@can('isi-capaian') Input capaian bulanan @else Capaian bulanan @endcan</span>
     </a>
 
     <p class="menu-judul">Kinerja</p>

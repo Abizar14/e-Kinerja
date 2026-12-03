@@ -122,6 +122,17 @@ Perintah ini membuat lima akun dengan kata sandi `Uji12345`:
 | `uji.pj` | PJ Program | C: isi capaian. Menjadi PJ SPM-01, MUT-K1-02, MUT-K2-04, MUT-K5-07 (PJ asli tetap ada) |
 | `uji.dinkes` | Dinkes | F: hanya melihat |
 
+Setelah masuk, lihat kotak **Tugas Anda** di Beranda. Isinya berbeda untuk tiap
+akun dan langsung menunjuk halaman yang perlu dibuka:
+
+| Akun | Yang tampil di "Tugas Anda" | Yang tidak bisa dilakukan |
+|---|---|---|
+| Admin | Angka yang menunggu verifikasi, Data perlu dicek | Menetapkan indikator |
+| Kepala Puskesmas | Indikator yang menunggu penetapan, Data perlu dicek, Rekap | Mengisi atau memverifikasi capaian, mengubah indikator, Pengaturan |
+| Tim Mutu | Angka bulan lalu yang menunggu verifikasi | Menetapkan indikator, Data perlu dicek, Log |
+| PJ Program | Indikator miliknya yang belum diisi dan batas tanggalnya | Melihat indikator orang lain, mengisi setelah batas |
+| Dinkes | Rekap | Mengisi atau mengubah apa pun |
+
 Pakai jendela penyamaran (incognito) atau browser lain supaya bisa masuk dengan
 dua akun sekaligus, mis. PJ di Chrome dan Tim Mutu di jendela penyamaran.
 Setelah uji selesai dan sebelum aplikasi dipakai sungguhan, hapus akunnya dengan

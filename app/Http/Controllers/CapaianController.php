@@ -36,6 +36,9 @@ class CapaianController extends Controller
 
         $pembantu = $user->punyaPeran('admin', 'tim_mutu');
 
+        // Kepala Puskesmas dan Dinkes melihat semua indikator, tanpa mengisi.
+        $lihatSemua = $pembantu || $user->punyaPeran('kapus', 'dinkes');
+
         $pertanyaan = Indikator::query()
             ->with(['kelompok', 'pj'])
             ->tahun($tahun)
@@ -44,7 +47,7 @@ class CapaianController extends Controller
 
         // PJ hanya melihat indikatornya sendiri. Pengguna tanpa data pegawai
         // (misalnya akun admin pertama) tidak punya indikator apa pun.
-        if (! $pembantu) {
+        if (! $lihatSemua) {
             $pertanyaan->whereHas('pj', fn ($q) => $q->where('pegawai.id', $user->pegawai_id ?? 0));
         }
 

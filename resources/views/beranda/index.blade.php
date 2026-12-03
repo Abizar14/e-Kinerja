@@ -1,5 +1,29 @@
 <x-layouts.app judul="Beranda" :keterangan="'Ringkasan data master tahun '.$tahun.'.'">
 
+    {{-- Tugas sesuai peran akun yang sedang masuk. --}}
+    <x-kartu :judul="'Tugas Anda sebagai '.auth()->user()->peranTampil()" class="mb-4">
+        <ul class="space-y-3">
+            @foreach ($tugas as $satu)
+                <li class="flex flex-wrap items-center justify-between gap-2 border-b border-garis pb-3 last:border-0 last:pb-0">
+                    <p class="min-w-0 text-isi">
+                        @if ($satu['jumlah'] !== null)
+                            <span class="font-semibold {{ $satu['penting'] ? 'text-kurang' : '' }}">{{ \App\Support\Angka::format($satu['jumlah'], 0) }}</span>
+                        @endif
+                        {{ $satu['teks'] }}
+                    </p>
+                    <a href="{{ $satu['tautan'] }}"
+                       class="{{ $satu['penting'] ? 'tombol-primer' : 'tombol-netral' }} tombol-kecil shrink-0">{{ $satu['tombol'] }}</a>
+                </li>
+            @endforeach
+        </ul>
+
+        <div class="mt-3 border-t border-garis pt-3 text-tabel teks-redup">
+            @foreach ($hak as $nama => $keterangan)
+                <p><span class="font-medium">{{ $nama }}:</span> {{ $keterangan }}</p>
+            @endforeach
+        </div>
+    </x-kartu>
+
     {{-- Kartu ringkas --}}
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <x-kartu>

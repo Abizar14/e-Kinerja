@@ -1,4 +1,4 @@
-<x-layouts.app judul="Input capaian bulanan"
+<x-layouts.app :judul="$bisaIsi ? 'Input capaian bulanan' : 'Capaian bulanan'"
                :keterangan="'Angka capaian bulan '.\App\Support\Bulan::nama($bulan).' '.$tahun.'.'">
     <x-slot:aksi>
         <form method="GET" action="{{ route('capaian.index') }}" class="flex flex-wrap items-end gap-2">
@@ -31,13 +31,23 @@
         </form>
     </x-slot:aksi>
 
+    @unless ($bisaIsi)
+        <div class="mb-4 kabar-info">
+            <x-ikon nama="info" />
+            <span>
+                Akun Anda hanya untuk melihat. Angka diisi oleh PJ masing-masing indikator
+                dan diverifikasi Tim Mutu.
+            </span>
+        </div>
+    @endunless
+
     {{-- Keterangan batas waktu: jelas, bukan sekadar warna. --}}
-    @if ($masihDalamBatas)
+    @if ($bisaIsi && $masihDalamBatas)
         <div class="mb-4 kabar-info">
             <x-ikon nama="info" />
             <span>{{ $keteranganBatas }}. Angka masih dapat diubah sampai tanggal tersebut.</span>
         </div>
-    @else
+    @elseif ($bisaIsi)
         <div class="mb-4 kabar-peringatan">
             <x-ikon nama="peringatan" />
             <span>
@@ -51,7 +61,7 @@
         </div>
     @endif
 
-    <x-kartu :judul="'Indikator yang perlu diisi ('.$daftar->count().')'" :padat="true">
+    <x-kartu :judul="($bisaIsi ? 'Indikator yang perlu diisi (' : 'Indikator (').$daftar->count().')'" :padat="true">
         @if ($daftar->isEmpty())
             <div class="kartu-isi">
                 <x-tanpa-data pesan="Tidak ada indikator yang menjadi tanggung jawab Anda pada tahun ini. Indikator baru muncul setelah ditetapkan Kepala Puskesmas dan PJ-nya diisi." />
