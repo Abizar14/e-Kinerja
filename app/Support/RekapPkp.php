@@ -225,6 +225,8 @@ class RekapPkp
             'nilai' => $cakupan === null ? null : min(100.0, $cakupan),
             'kategori' => self::kategori($cakupan === null ? null : min(100.0, $cakupan)),
             'bulan_terisi' => $rekap['bulan_terisi'],
+            'bulanan' => $rekap['bulanan'],
+            'analisa_terakhir' => $rekap['analisa_terakhir'],
             'alasan' => $alasan,
             'spm' => $indikator->kode !== null && str_starts_with($indikator->kode, 'SPM-'),
         ];

@@ -81,6 +81,11 @@
             <x-ikon nama="dokumen" kelas="h-[18px] w-[18px]" />
             <span>Bahan minilokakarya</span>
         </a>
+        <a href="{{ route('ekspor.index') }}"
+           class="menu-tautan {{ request()->routeIs('ekspor.*') ? 'menu-aktif' : '' }}">
+            <x-ikon nama="unduh" kelas="h-[18px] w-[18px]" />
+            <span>Ekspor Excel</span>
+        </a>
 
         @can('lihat-data')
             <p class="menu-judul">Data master</p>

@@ -21,6 +21,9 @@
             </div>
             <button type="submit" class="tombol-netral tombol-kecil">Tampilkan</button>
         </form>
+        <a href="{{ route('ekspor.unduh', ['jenis' => 'pkp', 'tahun' => $tahun]) }}" class="tombol-netral tombol-kecil">
+            <x-ikon nama="unduh" kelas="h-4 w-4" /> Unduh Excel
+        </a>
     </x-slot:aksi>
 
     @if ($rekap['klaster'] === [])

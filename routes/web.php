@@ -117,6 +117,9 @@ Route::middleware('auth')->group(function () {
     // ----------------------------------------------------------- Laporan
     Route::get('/laporan/minilokakarya', [\App\Http\Controllers\MinilokakaryaController::class, 'index'])->name('minilokakarya.index');
     Route::post('/laporan/minilokakarya', [\App\Http\Controllers\MinilokakaryaController::class, 'simpan'])->name('minilokakarya.simpan');
+    Route::get('/laporan/ekspor', [\App\Http\Controllers\EksporController::class, 'index'])->name('ekspor.index');
+    Route::get('/laporan/ekspor/{jenis}', [\App\Http\Controllers\EksporController::class, 'unduh'])
+        ->whereIn('jenis', ['spm', 'mutu', 'pkp'])->name('ekspor.unduh');
 
     // --------------------------------------------------- Posyandu/lokasi
     Route::get('/lokasi', [LokasiController::class, 'index'])->name('lokasi.index');
