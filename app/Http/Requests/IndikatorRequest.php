@@ -48,6 +48,7 @@ class IndikatorRequest extends FormRequest
             'sasaran_dkk' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
             'profil' => ['boolean'],
             'boleh_lebih_100' => ['boolean'],
+            'ya_tidak' => ['boolean'],
             'tingkat_mutu' => ['nullable', Rule::in(['program', 'puskesmas'])],
             'urutan' => ['nullable', 'integer', 'min:0', 'max:99999'],
             'aktif' => ['boolean'],
@@ -106,6 +107,8 @@ class IndikatorRequest extends FormRequest
             'tingkat_mutu' => $this->input('tingkat_mutu') ?: null,
             'profil' => $this->boolean('profil'),
             'boleh_lebih_100' => $this->boolean('boleh_lebih_100'),
+            // Jawaban Ya/Tidak hanya untuk indikator rasio.
+            'ya_tidak' => $this->input('tipe_input') === 'rasio_bulanan' && $this->boolean('ya_tidak'),
             'aktif' => $this->boolean('aktif'),
             'label' => array_values(array_filter((array) $this->input('label', []))),
             'pj' => array_values(array_filter((array) $this->input('pj', []))),

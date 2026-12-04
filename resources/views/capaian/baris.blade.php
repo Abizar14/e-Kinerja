@@ -11,6 +11,19 @@
     $sampaiBulanIni = $kumulatif && $baris?->pembilang !== null ? $kumulatifLalu + (float) $baris->pembilang : null;
     $status = $kumulatif ? null : Rekap::status($indikator, $baris?->nilai === null ? null : (float) $baris->nilai);
     $tercapai = $status === null ? null : $status === 'tercapai';
+    // Jawaban Ya/Tidak dari angka tersimpan (angka impor Excel hanya punya persen).
+    $jawabanYaTidak = null;
+    if ($indikator->ya_tidak && $baris !== null) {
+        $angkaYt = $baris->pembilang !== null && (float) $baris->penyebut > 0
+            ? (float) $baris->pembilang / (float) $baris->penyebut * 100
+            : ($baris->nilai === null ? null : (float) $baris->nilai);
+        $jawabanYaTidak = match (true) {
+            $angkaYt === null => null,
+            $angkaYt >= 100 => 'ya',
+            $angkaYt <= 0 => 'tidak',
+            default => null,
+        };
+    }
 @endphp
 
 <tr>
@@ -19,8 +32,8 @@
     <td>
         <p class="font-medium">{{ $indikator->nama }}</p>
         <p class="text-tabel teks-redup">
-            {{ $indikator->tipeNama() }}
-            @if ($indikator->satuan)
+            {{ $indikator->ya_tidak ? 'Jawaban Ya/Tidak' : $indikator->tipeNama() }}
+            @if ($indikator->satuan && ! $indikator->ya_tidak)
                 &middot; satuan {{ $indikator->satuan }}
             @endif
         </p>
@@ -34,11 +47,23 @@
     <td>
         @if (! $bolehIsi)
             {{-- Hanya menampilkan angka yang sudah ada. --}}
-            @if ($indikator->tipe_input === 'rasio_bulanan')
+            @if ($indikator->ya_tidak)
+                <p>{{ ['ya' => 'Ya, terlaksana', 'tidak' => 'Tidak terlaksana'][$jawabanYaTidak] ?? '-' }}</p>
+            @elseif ($indikator->tipe_input === 'rasio_bulanan')
                 <p>{{ Angka::format($baris?->pembilang) }} / {{ Angka::format($baris?->penyebut) }}</p>
             @else
                 <p>{{ Angka::format($baris?->nilai) }}</p>
             @endif
+        @elseif ($indikator->ya_tidak)
+            {{-- Terlaksana atau tidak: disimpan sebagai 1/1 atau 0/1. --}}
+            @php $terpilihYt = old($nama.'.ya_tidak', $jawabanYaTidak ?? ''); @endphp
+            <x-label :untuk="$id.'-ya-tidak'" class="sr-only">Terlaksana {{ $indikator->kode }}</x-label>
+            <select id="{{ $id }}-ya-tidak" name="{{ $nama }}[ya_tidak]" class="isian-kecil w-48">
+                <option value="">Belum diisi</option>
+                <option value="ya" @selected($terpilihYt === 'ya')>Ya, terlaksana</option>
+                <option value="tidak" @selected($terpilihYt === 'tidak')>Tidak terlaksana</option>
+            </select>
+            <p class="mt-1 text-tabel teks-redup">Ya = 100%, Tidak = 0%.{{ $indikator->pembilang_ket ? ' '.$indikator->pembilang_ket.'.' : '' }}</p>
         @elseif ($indikator->tipe_input === 'rasio_bulanan')
             <div class="flex items-center gap-1.5">
                 <div>

@@ -141,6 +141,22 @@
                         </div>
 
                         <div class="sm:col-span-2">
+                            <label class="flex items-start gap-2 text-isi">
+                                <input type="hidden" name="ya_tidak" value="0">
+                                <input type="checkbox" name="ya_tidak" value="1" class="kotak-centang mt-0.5"
+                                       @checked(old('ya_tidak', $indikator->ya_tidak)) @disabled(! $bisaUbah)>
+                                <span>
+                                    <span class="font-medium">Jawaban Ya/Tidak</span>
+                                    <span class="bantuan block">
+                                        Untuk indikator "terlaksana atau tidak" (mis. penginputan website, rapat rutin).
+                                        PJ cukup memilih Ya atau Tidak; disimpan sebagai 1/1 (100%) atau 0/1 (0%).
+                                        Capaian setahun = persentase bulan yang terlaksana.
+                                    </span>
+                                </span>
+                            </label>
+                        </div>
+
+                        <div class="sm:col-span-2">
                             <x-label untuk="penyebut_tetap">Penyebut tetap</x-label>
                             <input id="penyebut_tetap" name="penyebut_tetap" type="text" class="isian sm:w-1/2" inputmode="decimal"
                                    placeholder="Kosongkan bila penyebut diisi PJ tiap bulan"

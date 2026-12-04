@@ -91,6 +91,7 @@ Aturan hitung (sesuai PRD):
 - [x] Grafik PKP dan kategori Baik, Cukup, atau Kurang (F2.3), menu **PKP**
 - [x] PJ untuk banyak indikator sekaligus (centang di daftar Indikator & target)
 - [x] Impor penyebut tetap indikator mutu dari templat: `ekinerja:impor-penyebut`
+- [x] Indikator "terlaksana atau tidak" bisa dijawab **Ya/Tidak** (centang *Jawaban Ya/Tidak* di form indikator, atau kolom "Ya/Tidak" berisi `ya` di templat penyebut). Disimpan 1/1 atau 0/1; setahun = persen bulan terlaksana
 - [x] Dashboard di Beranda (F2.4): rata-rata SPM terhadap target proporsional, persen mutu tercapai, nilai PKP, jumlah belum diisi; filter bulan dan klaster; daftar "Perlu perhatian" (di bawah target, analisa kosong, belum diisi per PJ)
 - [x] Bahan minilokakarya bulanan (F2.5), menu **Laporan > Bahan minilokakarya**: ringkasan, indikator merah dengan analisa/RTL, SPM, mutu, PKP, belum diisi per PJ, catatan rapat; tombol **Cetak / simpan PDF** (A4 mendatar)
 - [x] Ekspor Excel (F2.6), menu **Laporan > Ekspor Excel** dan tombol **Unduh Excel** di halaman rekap SPM, mutu, dan PKP

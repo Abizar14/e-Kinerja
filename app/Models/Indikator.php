@@ -31,7 +31,7 @@ class Indikator extends Model
 
     protected $fillable = [
         'tahun', 'kode', 'nama', 'definisi', 'kelompok_id', 'jenis_pelayanan',
-        'tipe_input', 'satuan', 'pembilang_ket', 'penyebut_ket', 'penyebut_tetap', 'target', 'operator', 'sifat', 'boleh_lebih_100',
+        'tipe_input', 'satuan', 'pembilang_ket', 'penyebut_ket', 'penyebut_tetap', 'target', 'operator', 'sifat', 'boleh_lebih_100', 'ya_tidak',
         'sasaran_riil', 'sasaran_dkk', 'profil', 'tingkat_mutu',
         'status', 'ditetapkan_oleh', 'ditetapkan_pada', 'catatan_status',
         'urutan', 'aktif',
@@ -56,6 +56,7 @@ class Indikator extends Model
         'skor_skala' => 'array',
         'profil' => 'boolean',
         'boleh_lebih_100' => 'boolean',
+        'ya_tidak' => 'boolean',
         'aktif' => 'boolean',
         'urutan' => 'integer',
         'ditetapkan_pada' => 'datetime',

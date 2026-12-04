@@ -133,6 +133,7 @@ class CapaianController extends Controller
             'capaian.*.pembilang' => ['nullable', 'string', 'max:30'],
             'capaian.*.penyebut' => ['nullable', 'string', 'max:30'],
             'capaian.*.nilai' => ['nullable', 'string', 'max:30'],
+            'capaian.*.ya_tidak' => ['nullable', 'in:ya,tidak'],
             'capaian.*.analisa' => ['nullable', 'string', 'max:2000'],
             'capaian.*.rtl' => ['nullable', 'string', 'max:2000'],
         ]);
@@ -178,7 +179,7 @@ class CapaianController extends Controller
                     continue;
                 }
 
-                $tetap = $indikator->tipe_input === 'rasio_bulanan' ? $indikator->penyebut_tetap : null;
+                $tetap = $indikator->tipe_input === 'rasio_bulanan' && ! $indikator->ya_tidak ? $indikator->penyebut_tetap : null;
 
                 $pembilang = $this->bacaAngka($isi['pembilang'] ?? null, $salahAngka, $indikator->kode.' (pembilang)');
                 // Penyebut tetap dari Tim Mutu: isian penyebut dari formulir diabaikan.
@@ -202,6 +203,13 @@ class CapaianController extends Controller
                         $baris->penyebut = $tetap;
                     }
                 }
+                // Ya/Tidak: terlaksana = 1/1 (100%), tidak = 0/1 (0%).
+                if ($indikator->ya_tidak && $indikator->tipe_input === 'rasio_bulanan') {
+                    $jawaban = $isi['ya_tidak'] ?? '';
+                    $baris->pembilang = $jawaban === 'ya' ? 1 : ($jawaban === 'tidak' ? 0 : null);
+                    $baris->penyebut = $jawaban === '' ? null : 1;
+                }
+
                 if ($indikator->tipe_input === 'skor' && $nilai['terbaca']) {
                     // Hanya skor yang ada di skala indikator (0/4/7/10).
                     $sah = $nilai['nilai'] === null

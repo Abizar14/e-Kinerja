@@ -63,6 +63,8 @@ class ImporPenyebut extends Command
                     $peta['ket_penyebut'] = $k;
                 } elseif (str_starts_with($t, 'keterangan pembilang')) {
                     $peta['ket_pembilang'] = $k;
+                } elseif (preg_match('/^(jawaban\s+)?ya\s*\/?\s*tidak/', $t)) {
+                    $peta['ya_tidak'] = $k;
                 }
             }
             if (isset($peta['kode'], $peta['tetap'])) {
@@ -95,8 +97,11 @@ class ImporPenyebut extends Command
             $tetap = is_int($mentah) || is_float($mentah) ? (float) $mentah : Angka::parse($mentah);
             $ketPembilang = isset($kolom['ket_pembilang']) ? trim((string) ($sel[$kolom['ket_pembilang']] ?? '')) : '';
             $ketPenyebut = isset($kolom['ket_penyebut']) ? trim((string) ($sel[$kolom['ket_penyebut']] ?? '')) : '';
+            // Kolom "Ya/Tidak": isi "ya" (atau ✓, 1) untuk indikator terlaksana/tidak.
+            $yaTidak = isset($kolom['ya_tidak'])
+                && in_array(mb_strtolower(trim((string) ($sel[$kolom['ya_tidak']] ?? ''))), ['ya', 'y', '1', '✓', 'v'], true);
 
-            if (($tetap === null || $tetap <= 0) && $ketPembilang === '' && $ketPenyebut === '') {
+            if (($tetap === null || $tetap <= 0) && $ketPembilang === '' && $ketPenyebut === '' && ! $yaTidak) {
                 $hitung['kosong']++;
 
                 continue;
@@ -117,7 +122,9 @@ class ImporPenyebut extends Command
                 continue;
             }
 
-            if ($tetap !== null && $tetap > 0) {
+            if ($yaTidak) {
+                $indikator->ya_tidak = true;
+            } elseif ($tetap !== null && $tetap > 0) {
                 $indikator->penyebut_tetap = round($tetap, 2);
             }
             if ($ketPembilang !== '') {
