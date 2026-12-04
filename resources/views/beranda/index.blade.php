@@ -2,8 +2,18 @@
     use App\Support\Angka;
     use App\Support\Bulan;
     use App\Support\Dasbor;
+    use App\Support\RekapPkp;
+    use App\Support\RingkasanBulan;
 
     $pengguna = auth()->user();
+    $warnaStatus = ['tercapai' => '#1E8A4C', 'mendekati' => '#E0A526', 'kurang' => '#C53030', 'baik' => '#1E8A4C', 'cukup' => '#E0A526'];
+    $bulanLapor = \App\Policies\CapaianPolicy::bulanLapor($tahun);
+    $targetProporsional = round(100 * $bulan / 12, 1);
+    $statusSpm = RingkasanBulan::statusBanding($ringkasSpm['rata_rata'], $targetProporsional);
+    $dinilaiMutu = count($mutuBulan['baris']) - ($mutuBulan['hitung']['belum'] ?? 0);
+    $persenMutu = $dinilaiMutu > 0 ? round(($mutuBulan['hitung']['tercapai'] ?? 0) / $dinilaiMutu * 100, 1) : null;
+    $milikSaya = fn ($indikator) => $pegawaiSaya !== null && $indikator->pj->contains('id', $pegawaiSaya);
+    $filter = array_filter(['bulan' => $bulan, 'klaster' => $kelompok?->id]);
     $namaBulan = Bulan::nama($mutu['bulan']);
     $persenDitetapkan = array_sum($statusIndikator) > 0
         ? $statusIndikator['ditetapkan'] / array_sum($statusIndikator) * 100
@@ -11,6 +21,31 @@
 @endphp
 
 <x-layouts.app judul="Beranda" :keterangan="'Ringkasan kinerja dan data master tahun '.$tahun.'.'">
+    <x-slot:aksi>
+        <form method="GET" action="{{ route('beranda') }}" class="flex flex-wrap items-end gap-2">
+            <div>
+                <x-label untuk="bulan">Bulan</x-label>
+                <select id="bulan" name="bulan" class="isian-kecil">
+                    @foreach (Bulan::NAMA as $nomor => $nama)
+                        <option value="{{ $nomor }}" @selected($nomor === $bulan)>{{ $nama }}{{ $nomor === $bulanLapor ? ' (dilaporkan)' : '' }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <x-label untuk="klaster">Klaster / kelompok</x-label>
+                <select id="klaster" name="klaster" class="isian-kecil">
+                    <option value="">Semua</option>
+                    @foreach ($daftarKelompok as $satu)
+                        <option value="{{ $satu->id }}" @selected($kelompok?->id === $satu->id)>{{ $satu->nama }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <button type="submit" class="tombol-netral tombol-kecil">Tampilkan</button>
+            @if ($filter !== [] && ($bulan !== $bulanLapor || $kelompok))
+                <a href="{{ route('beranda') }}" class="tombol-netral tombol-kecil">Atur ulang</a>
+            @endif
+        </form>
+    </x-slot:aksi>
 
     {{-- Banner sapaan dengan garis detak jantung beranimasi. --}}
     <section class="banner mb-5">
@@ -33,7 +68,8 @@
                 </h2>
                 <p class="mt-2 text-isi text-white/85">
                     {{ $pengguna->peranTampil() }} &middot; {{ \App\Models\Setting::namaPuskesmas() }}.
-                    Bulan yang sedang dilaporkan: <strong class="text-white">{{ $namaBulan }} {{ $tahun }}</strong>.
+                    {{ $bulan === $bulanLapor ? 'Bulan yang sedang dilaporkan' : 'Bulan yang ditampilkan' }}:
+                    <strong class="text-white">{{ $namaBulan }} {{ $tahun }}</strong>{{ $kelompok ? ' · '.$kelompok->nama : '' }}.
                 </p>
             </div>
 
@@ -51,59 +87,64 @@
         </div>
     </section>
 
-    {{-- Kartu angka ringkas --}}
+    {{-- Kartu kinerja bulan terpilih --}}
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div class="kartu-angka tunda-1">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <p class="text-tabel font-medium teks-redup">Indikator SPM</p>
-                    <p class="angka-besar mt-1">{{ Angka::format($jumlahSpm, 0) }}</p>
-                </div>
-                <span class="chip-ikon bg-info-latar text-spm"><x-ikon nama="stetoskop" kelas="h-5 w-5" /></span>
-            </div>
-            <p class="mt-2 text-tabel teks-redup">
-                {{ Angka::format($jumlahSpmPkp, 0) }} di antaranya juga dihitung sebagai PKP
-            </p>
-        </div>
-
-        <div class="kartu-angka tunda-2">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <p class="text-tabel font-medium teks-redup">Indikator mutu</p>
-                    <p class="angka-besar mt-1">{{ Angka::format($jumlahMutu, 0) }}</p>
-                </div>
-                <span class="chip-ikon bg-primer-muda text-primer"><x-ikon nama="detak" kelas="h-5 w-5" /></span>
-            </div>
-            <p class="mt-2 text-tabel teks-redup">Klaster 1&ndash;5, PPI, Keselamatan Pasien, dan K3</p>
-        </div>
-
-        <div class="kartu-angka tunda-3">
+        <a href="{{ route('rekap.spm', ['tahun' => $tahun]) }}" class="kartu-angka tunda-1 block transition hover:-translate-y-0.5">
             <div class="flex items-center justify-between gap-3">
-                <div>
-                    <p class="text-tabel font-medium teks-redup">Status penetapan</p>
-                    <div class="mt-2 space-y-1 text-tabel">
-                        <p class="flex items-center gap-2"><span class="titik bg-tercapai"></span>Ditetapkan <strong>{{ $statusIndikator['ditetapkan'] }}</strong></p>
-                        <p class="flex items-center gap-2"><span class="titik bg-aksen"></span>Diusulkan <strong>{{ $statusIndikator['diusulkan'] }}</strong></p>
-                        <p class="flex items-center gap-2"><span class="titik bg-redup"></span>Draf <strong>{{ $statusIndikator['draf'] }}</strong></p>
-                    </div>
+                <div class="min-w-0">
+                    <p class="text-tabel font-medium teks-redup">SPM s.d. {{ $namaBulan }}</p>
+                    <p class="angka-besar mt-1">{{ $ringkasSpm['rata_rata'] === null ? '-' : Angka::persen($ringkasSpm['rata_rata']) }}</p>
+                    <p class="text-tabel teks-redup">target proporsional {{ Angka::persen($targetProporsional) }}</p>
                 </div>
-                <x-grafik.cincin :persen="$persenDitetapkan" warna="#1E8A4C" />
+                <x-grafik.cincin :persen="$ringkasSpm['rata_rata'] ?? 0" :warna="$warnaStatus[$statusSpm] ?? '#94A3A1'" />
             </div>
-        </div>
-
-        <div class="kartu-angka tunda-4">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <p class="text-tabel font-medium teks-redup">Pegawai aktif</p>
-                    <p class="angka-besar mt-1">{{ Angka::format($pegawaiAktif, 0) }}</p>
-                </div>
-                <span class="chip-ikon bg-mendekati-latar text-mendekati"><x-ikon nama="pengguna" kelas="h-5 w-5" /></span>
-            </div>
-            <p class="mt-2 text-tabel teks-redup">
-                {{ Angka::format($pegawaiBerakun, 0) }} sudah punya akun,
-                {{ Angka::format($pegawaiAktif - $pegawaiBerakun, 0) }} belum
+            <p class="mt-2 flex flex-wrap gap-1 text-tabel">
+                <span class="badge-tercapai">{{ $ringkasSpm['hitung']['tercapai'] ?? 0 }} sesuai</span>
+                <span class="badge-aksen">{{ $ringkasSpm['hitung']['mendekati'] ?? 0 }} mendekati</span>
+                <span class="badge-kurang">{{ $ringkasSpm['hitung']['kurang'] ?? 0 }} tertinggal</span>
             </p>
-        </div>
+        </a>
+
+        <a href="{{ route('rekap.mutu', ['tahun' => $tahun]) }}" class="kartu-angka tunda-2 block transition hover:-translate-y-0.5">
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-tabel font-medium teks-redup">Mutu tercapai {{ $namaBulan }}</p>
+                    <p class="angka-besar mt-1">{{ $persenMutu === null ? '-' : Angka::persen($persenMutu) }}</p>
+                    <p class="text-tabel teks-redup">{{ $mutuBulan['hitung']['tercapai'] ?? 0 }} dari {{ $dinilaiMutu }} indikator yang sudah ada angka</p>
+                </div>
+                <x-grafik.cincin :persen="$persenMutu ?? 0" :warna="$persenMutu === null ? '#94A3A1' : ($persenMutu >= 80 ? '#1E8A4C' : ($persenMutu >= 64 ? '#E0A526' : '#C53030'))" />
+            </div>
+            <p class="mt-2 flex flex-wrap gap-1 text-tabel">
+                <span class="badge-aksen">{{ $mutuBulan['hitung']['mendekati'] ?? 0 }} mendekati</span>
+                <span class="badge-kurang">{{ $mutuBulan['hitung']['kurang'] ?? 0 }} di bawah target</span>
+                <span class="badge-netral">{{ $mutuBulan['hitung']['belum'] ?? 0 }} belum ada angka</span>
+            </p>
+        </a>
+
+        <a href="{{ route('rekap.pkp', ['tahun' => $tahun]) }}" class="kartu-angka tunda-3 block transition hover:-translate-y-0.5">
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-tabel font-medium teks-redup">Nilai PKP s.d. {{ $namaBulan }}</p>
+                    <p class="angka-besar mt-1">{{ $pkp['nilai'] === null ? '-' : Angka::persen($pkp['nilai']) }}</p>
+                    <p class="text-tabel teks-redup">{{ $pkp['judul'] ?? 'rata-rata Klaster 2–5 dan UKM Pengembangan' }}</p>
+                </div>
+                <x-grafik.cincin :persen="$pkp['nilai'] ?? 0" :warna="$warnaStatus[$pkp['kategori']] ?? '#94A3A1'" />
+            </div>
+            <p class="mt-2 text-tabel">
+                <span class="{{ ['baik' => 'badge-tercapai', 'cukup' => 'badge-aksen', 'kurang' => 'badge-kurang'][$pkp['kategori']] ?? 'badge-netral' }}">{{ RekapPkp::namaKategori($pkp['kategori']) }}</span>
+            </p>
+        </a>
+
+        <a href="{{ route('minilokakarya.index', ['tahun' => $tahun, 'bulan' => $bulan]) }}#belum" class="kartu-angka tunda-4 block transition hover:-translate-y-0.5">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-tabel font-medium teks-redup">Belum diisi {{ $namaBulan }}</p>
+                    <p class="angka-besar mt-1 {{ $belum['terlambat'] && $belum['daftar']->isNotEmpty() ? 'text-kurang' : '' }}">{{ Angka::format($belum['daftar']->count(), 0) }}</p>
+                </div>
+                <span class="chip-ikon {{ $belum['terlambat'] && $belum['daftar']->isNotEmpty() ? 'bg-kurang-latar text-kurang' : 'bg-mendekati-latar text-mendekati' }}"><x-ikon nama="lonceng" kelas="h-5 w-5" /></span>
+            </div>
+            <p class="mt-2 text-tabel teks-redup">{{ $belum['batas'] }}{{ $belum['terlambat'] ? ' (sudah lewat)' : '' }}</p>
+        </a>
     </div>
 
     {{-- Tugas sesuai peran akun yang sedang masuk. --}}
@@ -135,6 +176,81 @@
             @foreach ($hak as $nama => $keterangan)
                 <p><span class="font-semibold text-teks">{{ $nama }}:</span> {{ $keterangan }}</p>
             @endforeach
+        </div>
+    </x-kartu>
+
+    {{-- Indikator yang perlu dibahas atau ditagih. --}}
+    <x-kartu :judul="'Perlu perhatian · '.$namaBulan.' '.$tahun" class="mt-5"
+             keterangan="Indikator di bawah target dan angka yang belum diisi. Tanda “Anda” = Anda PJ-nya.">
+        <x-slot:aksi>
+            <a href="{{ route('minilokakarya.index', ['tahun' => $tahun, 'bulan' => $bulan]) }}" class="tombol-netral tombol-kecil">
+                Bahan minilokakarya <x-ikon nama="panah-kanan" kelas="h-3.5 w-3.5" />
+            </a>
+        </x-slot:aksi>
+
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <section>
+                <h3 class="mb-2 text-[12px] font-bold uppercase tracking-wide text-kurang">Di bawah target ({{ count($merah) }})</h3>
+                @if ($merah === [])
+                    <x-tanpa-data pesan="Tidak ada indikator SPM atau mutu yang merah." />
+                @else
+                    <ul class="divide-y divide-garis/70 rounded-xl border border-garis/70">
+                        @foreach (array_slice($merah, 0, 8) as $b)
+                            @php $spmBaris = array_key_exists('kumulatif', $b); @endphp
+                            <li class="flex items-start justify-between gap-3 px-3 py-2.5">
+                                <div class="min-w-0">
+                                    <p class="text-isi font-medium">{{ $b['indikator']->nama }}</p>
+                                    <p class="text-tabel teks-redup">
+                                        {{ $b['indikator']->kode }} &middot; {{ $b['indikator']->pj->pluck('nama')->implode(', ') ?: 'Belum ada PJ' }}
+                                        @if ($milikSaya($b['indikator']))
+                                            <span class="badge-primer">Anda</span>
+                                        @endif
+                                        @if (blank($b['analisa']))
+                                            <span class="badge-aksen">Analisa belum diisi</span>
+                                        @endif
+                                    </p>
+                                </div>
+                                <p class="shrink-0 text-right text-tabel">
+                                    <span class="block text-isi font-bold text-kurang">{{ Angka::persen($spmBaris ? $b['persen'] : $b['nilai']) }}</span>
+                                    <span class="teks-redup">target {{ $spmBaris ? Angka::persen($b['target_banding']) : $b['indikator']->teksTarget() }}</span>
+                                </p>
+                            </li>
+                        @endforeach
+                    </ul>
+                    @if (count($merah) > 8)
+                        <p class="mt-2 text-tabel teks-redup">dan {{ count($merah) - 8 }} lainnya di bahan minilokakarya.</p>
+                    @endif
+                @endif
+            </section>
+
+            <section>
+                <h3 class="mb-2 text-[12px] font-bold uppercase tracking-wide {{ $belum['terlambat'] ? 'text-kurang' : 'text-mendekati' }}">
+                    Belum diisi per PJ ({{ $belum['daftar']->count() }}){{ $belum['terlambat'] ? ' · terlambat' : '' }}
+                </h3>
+                @if ($belum['daftar']->isEmpty())
+                    <x-tanpa-data pesan="Semua indikator sudah diisi." />
+                @else
+                    <ul class="divide-y divide-garis/70 rounded-xl border border-garis/70">
+                        @foreach ($belum['per_pj']->take(8) as $pj => $daftar)
+                            <li class="flex items-center justify-between gap-3 px-3 py-2.5">
+                                <div class="min-w-0">
+                                    <p class="text-isi font-medium {{ $pj === 'Belum ada PJ' ? 'text-mendekati' : '' }}">
+                                        {{ $pj }}
+                                        @if ($milikSaya($daftar->first()))
+                                            <span class="badge-primer">Anda</span>
+                                        @endif
+                                    </p>
+                                    <p class="truncate text-tabel teks-redup">{{ $daftar->pluck('kode')->take(6)->implode(', ') }}{{ $daftar->count() > 6 ? ', …' : '' }}</p>
+                                </div>
+                                <span class="shrink-0 text-isi font-bold">{{ $daftar->count() }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                    @if ($belum['per_pj']->count() > 8)
+                        <p class="mt-2 text-tabel teks-redup">dan {{ $belum['per_pj']->count() - 8 }} PJ lainnya di bahan minilokakarya.</p>
+                    @endif
+                @endif
+            </section>
         </div>
     </x-kartu>
 
@@ -213,6 +329,61 @@
                              :nilai="array_map(fn ($b) => $b['persen'], $mutu['tren'])"
                              :label="\App\Support\Bulan::SINGKAT" />
         </x-kartu>
+    </div>
+
+    {{-- Angka data master --}}
+    <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="kartu-angka tunda-1">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-tabel font-medium teks-redup">Indikator SPM</p>
+                    <p class="angka-besar mt-1">{{ Angka::format($jumlahSpm, 0) }}</p>
+                </div>
+                <span class="chip-ikon bg-info-latar text-spm"><x-ikon nama="stetoskop" kelas="h-5 w-5" /></span>
+            </div>
+            <p class="mt-2 text-tabel teks-redup">
+                {{ Angka::format($jumlahSpmPkp, 0) }} di antaranya juga dihitung sebagai PKP
+            </p>
+        </div>
+
+        <div class="kartu-angka tunda-2">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-tabel font-medium teks-redup">Indikator mutu</p>
+                    <p class="angka-besar mt-1">{{ Angka::format($jumlahMutu, 0) }}</p>
+                </div>
+                <span class="chip-ikon bg-primer-muda text-primer"><x-ikon nama="detak" kelas="h-5 w-5" /></span>
+            </div>
+            <p class="mt-2 text-tabel teks-redup">Klaster 1&ndash;5, PPI, Keselamatan Pasien, dan K3</p>
+        </div>
+
+        <div class="kartu-angka tunda-3">
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    <p class="text-tabel font-medium teks-redup">Status penetapan</p>
+                    <div class="mt-2 space-y-1 text-tabel">
+                        <p class="flex items-center gap-2"><span class="titik bg-tercapai"></span>Ditetapkan <strong>{{ $statusIndikator['ditetapkan'] }}</strong></p>
+                        <p class="flex items-center gap-2"><span class="titik bg-aksen"></span>Diusulkan <strong>{{ $statusIndikator['diusulkan'] }}</strong></p>
+                        <p class="flex items-center gap-2"><span class="titik bg-redup"></span>Draf <strong>{{ $statusIndikator['draf'] }}</strong></p>
+                    </div>
+                </div>
+                <x-grafik.cincin :persen="$persenDitetapkan" warna="#1E8A4C" />
+            </div>
+        </div>
+
+        <div class="kartu-angka tunda-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-tabel font-medium teks-redup">Pegawai aktif</p>
+                    <p class="angka-besar mt-1">{{ Angka::format($pegawaiAktif, 0) }}</p>
+                </div>
+                <span class="chip-ikon bg-mendekati-latar text-mendekati"><x-ikon nama="pengguna" kelas="h-5 w-5" /></span>
+            </div>
+            <p class="mt-2 text-tabel teks-redup">
+                {{ Angka::format($pegawaiBerakun, 0) }} sudah punya akun,
+                {{ Angka::format($pegawaiAktif - $pegawaiBerakun, 0) }} belum
+            </p>
+        </div>
     </div>
 
     {{-- Kesiapan data master dan aktivitas --}}

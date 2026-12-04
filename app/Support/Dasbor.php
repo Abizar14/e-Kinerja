@@ -23,15 +23,16 @@ class Dasbor
      *   aktif: int,
      * }
      */
-    public static function mutu(int $tahun): array
+    public static function mutu(int $tahun, ?int $bulan = null, ?int $kelompokId = null): array
     {
-        $bulanLapor = CapaianPolicy::bulanLapor($tahun);
+        $bulanLapor = $bulan ?? CapaianPolicy::bulanLapor($tahun);
 
         $indikator = Indikator::query()
             ->tahun($tahun)
             ->label('MUTU')
             ->where('aktif', true)
             ->where('status', 'ditetapkan')
+            ->when($kelompokId, fn ($q) => $q->where('kelompok_id', $kelompokId))
             ->get()
             ->keyBy('id');
 
@@ -76,9 +77,9 @@ class Dasbor
     }
 
     /** Persentase indikator aktif yang sudah diisi untuk bulan yang dilaporkan. */
-    public static function kelengkapan(int $tahun): array
+    public static function kelengkapan(int $tahun, ?int $bulan = null): array
     {
-        $bulan = CapaianPolicy::bulanLapor($tahun);
+        $bulan ??= CapaianPolicy::bulanLapor($tahun);
 
         $id = Indikator::query()
             ->tahun($tahun)

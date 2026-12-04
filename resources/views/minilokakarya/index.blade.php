@@ -288,7 +288,7 @@
 
     {{-- 5. Belum diisi --}}
     <x-kartu :judul="'5. Indikator yang belum diisi bulan '.$namaBulan.' ('.$belum['daftar']->count().')'"
-             :keterangan="$belum['batas'].($belum['terlambat'] ? ' — sudah lewat.' : '.')" class="mb-4">
+             :keterangan="$belum['batas'].($belum['terlambat'] ? ' — sudah lewat.' : '.')" id="belum" class="mb-4 scroll-mt-20">
         @if ($belum['daftar']->isEmpty())
             <x-tanpa-data pesan="Semua indikator sudah diisi." />
         @else
