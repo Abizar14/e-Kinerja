@@ -1,4 +1,4 @@
-<x-layouts.app judul="Klaster &amp; kelompok"
+<x-layouts.app judul="Klaster & kelompok"
                keterangan="Klaster 1-5 dan kelompok lintas klaster seperti PPI, KP, dan K3L.">
 
     {{-- Form disiapkan di luar tabel, lalu dihubungkan ke isian memakai

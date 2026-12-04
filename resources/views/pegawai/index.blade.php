@@ -1,4 +1,4 @@
-<x-layouts.app judul="Pegawai &amp; akun"
+<x-layouts.app judul="Pegawai & akun"
                keterangan="Cari berdasarkan nama, NIP, atau alias nama dari data lama.">
     <x-slot:aksi>
         @can('kelola-pegawai')

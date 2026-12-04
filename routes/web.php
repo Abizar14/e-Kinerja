@@ -78,6 +78,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/indikator/usulkan-semua', [PenetapanController::class, 'usulkanSemua'])->name('indikator.usulkan-semua');
     Route::post('/indikator/tetapkan-semua', [PenetapanController::class, 'tetapkanSemua'])->name('indikator.tetapkan-semua');
 
+    Route::post('/indikator/pj-massal', \App\Http\Controllers\PjMassalController::class)->name('indikator.pj-massal');
+
     Route::get('/indikator/{indikator}', [IndikatorController::class, 'edit'])->name('indikator.edit');
     Route::put('/indikator/{indikator}', [IndikatorController::class, 'update'])->name('indikator.update');
 

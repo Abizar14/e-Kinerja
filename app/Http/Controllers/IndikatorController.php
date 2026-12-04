@@ -49,6 +49,8 @@ class IndikatorController extends Controller
             'tahun' => $tahun,
             'daftarTahun' => $this->daftarTahun($tahun),
             'kelompok' => Kelompok::query()->urut()->get(),
+            'bisaAturPj' => Gate::allows('kelola-indikator') || $request->user()->adalahKapus(),
+            'pegawaiAktif' => Pegawai::query()->aktif()->orderBy('nama')->get(['id', 'nama']),
             'jumlah' => [
                 'ditetapkan' => Indikator::query()->tahun($tahun)->where('status', 'ditetapkan')->count(),
                 'diusulkan' => Indikator::query()->tahun($tahun)->where('status', 'diusulkan')->count(),

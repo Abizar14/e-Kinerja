@@ -86,6 +86,8 @@ Aturan hitung (sesuai PRD):
   - Impor dari Excel PKP: `ekinerja:impor-pkp`. Indikator yang angkanya sama dengan SPM memakai angka SPM (tidak diisi dua kali).
   - PJ mengisi jumlah per bulan di Input capaian; sasaran PKP menjadi penyebut otomatis.
 - [x] Grafik PKP dan kategori Baik, Cukup, atau Kurang (F2.3), menu **PKP**
+- [x] PJ untuk banyak indikator sekaligus (centang di daftar Indikator & target)
+- [x] Impor penyebut tetap indikator mutu dari templat: `ekinerja:impor-penyebut`
 - [ ] Lembar "Mutu" pada Excel PKP belum dibaca
 - [ ] Sasaran, target, dan rumus PKP belum bisa diubah dari form indikator (sementara lewat impor ulang Excel)
 - [ ] Dashboard: rata-rata % SPM, jumlah indikator merah, nilai PKP, filter, dan daftar "perlu perhatian" termasuk input terlambat (F2.4)
@@ -208,7 +210,8 @@ target boleh diverifikasi asal analisa dan RTL sudah diisi PJ.
 - [ ] Jalankan `php artisan migrate`, lalu `php artisan ekinerja:impor-pkp "PKP_2026_TC.xlsx" --coba`. Periksa tabel hasil baca.
 - [ ] Jalankan lagi tanpa `--coba`. Catat daftar "Perlu dicek" (sasaran kosong atau janggal) dan bawa ke Tim Mutu.
 - [ ] Buka menu **PKP**. Nilai tiap variabel harus mendekati kolom VARIABEL di Excel (lihat catatan beda di bawah).
-- [ ] Tetapkan PJ untuk indikator PKP-… lewat **Indikator & target**, lalu coba isi satu bulan sebagai PJ.
+- [ ] Buka **Indikator & target**, saring Label = PKP dan Kelompok = K2, centang beberapa indikator, pilih pegawai, lalu **Simpan PJ**. Ulangi per klaster.
+- [ ] Masuk sebagai PJ tersebut. Di Input capaian, indikator PKP tampil dengan kotak penyebut abu-abu berisi sasaran setahun dan target PKP-nya. Cukup isi jumlah bulan ini.
 - [ ] Beda yang disengaja dengan Excel: indikator tanpa sasaran tidak dihitung (Excel #DIV/0!), dan cakupan di atas 100% dihitung 100 saat dirata-rata.
 
 ### G. Tautan pelaporan
@@ -259,6 +262,7 @@ php artisan optimize:clear    # bersihkan cache setelah update
 php artisan ekinerja:impor-excel --spm="SPM_TC_2026.xlsx" --mutu="REKAP_Indikator_Mutu_2026.xlsx"
 php artisan ekinerja:impor-tautan      # impor database/seed/tautan.json (aman diulang)
 php artisan ekinerja:impor-pkp "PKP_2026_TC.xlsx"   # impor indikator PKP (aman diulang; --coba untuk melihat dulu)
+php artisan ekinerja:impor-penyebut "Templat_Penyebut_Indikator_Mutu_2026.xlsx"   # penyebut tetap indikator mutu
 php artisan ekinerja:akun-uji          # buat akun uji (sandi Uji12345)
 php artisan ekinerja:akun-uji --hapus  # hapus akun uji
 php artisan test              # jalankan tes otomatis

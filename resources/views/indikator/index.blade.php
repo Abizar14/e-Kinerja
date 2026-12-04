@@ -1,4 +1,4 @@
-<x-layouts.app judul="Indikator &amp; target"
+<x-layouts.app judul="Indikator & target"
                :keterangan="'Daftar indikator tahun '.$tahun.' beserta status penetapannya.'">
     <x-slot:aksi>
         @can('tambah', App\Models\Indikator::class)
@@ -134,10 +134,43 @@
                 <x-tanpa-data pesan="Tidak ada indikator yang cocok dengan penyaring di atas." />
             </div>
         @else
+            <div x-data="pilihBanyak">
+            @if ($bisaAturPj)
+                {{-- Tetapkan satu PJ untuk banyak indikator sekaligus. --}}
+                <form id="form-pj" method="POST" action="{{ route('indikator.pj-massal') }}"
+                      class="flex flex-wrap items-end gap-3 border-b border-garis bg-latar/60 px-4 py-3">
+                    @csrf
+                    <div class="min-w-[14rem] flex-1">
+                        <x-label untuk="pegawai_id">PJ untuk indikator yang dicentang</x-label>
+                        <select id="pegawai_id" name="pegawai_id" class="isian-kecil w-full" required>
+                            <option value="">Pilih pegawai…</option>
+                            @foreach ($pegawaiAktif as $p)
+                                <option value="{{ $p->id }}">{{ $p->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <x-label untuk="cara">Cara</x-label>
+                        <select id="cara" name="cara" class="isian-kecil">
+                            <option value="tambah">Tambahkan sebagai PJ</option>
+                            <option value="ganti">Ganti PJ lama</option>
+                            <option value="lepas">Lepaskan dari PJ</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="tombol-primer tombol-kecil" x-bind:disabled="tanpaPilihan">Simpan PJ</button>
+                    <p class="w-full text-tabel teks-redup sm:w-auto" x-text="teksJumlah">Centang indikator di tabel.</p>
+                </form>
+            @endif
             <div class="bungkus-tabel">
                 <table class="tabel">
                     <thead>
                         <tr>
+                            @if ($bisaAturPj)
+                                <th scope="col" class="w-10">
+                                    <input type="checkbox" class="kotak-centang" aria-label="Pilih semua di halaman ini"
+                                           x-on:change="gantiSemua">
+                                </th>
+                            @endif
                             <th scope="col">Kode</th>
                             <th scope="col">Nama indikator</th>
                             <th scope="col">Label</th>
@@ -150,6 +183,13 @@
                     <tbody>
                         @foreach ($daftar as $indikator)
                             <tr>
+                                @if ($bisaAturPj)
+                                    <td>
+                                        <input type="checkbox" name="indikator[]" value="{{ $indikator->id }}" form="form-pj"
+                                               class="kotak-centang" data-pilih x-on:change="hitung"
+                                               aria-label="Pilih {{ $indikator->kode }}">
+                                    </td>
+                                @endif
                                 <td class="whitespace-nowrap">
                                     <a href="{{ route('indikator.edit', $indikator) }}"
                                        class="font-medium text-primer hover:underline">{{ $indikator->kode }}</a>
@@ -197,6 +237,7 @@
                         @endforeach
                     </tbody>
                 </table>
+            </div>
             </div>
 
             <div class="border-t border-garis px-4 py-3">

@@ -14,6 +14,7 @@ import formIndikator from './komponen/form-indikator';
 import salinTeks from './komponen/salin-teks';
 import kotakLipat from './komponen/kotak-lipat';
 import saringDaftar from './komponen/saring-daftar';
+import pilihBanyak from './komponen/pilih-banyak';
 
 Alpine.data('sidebar', sidebar);
 Alpine.data('menuAkun', menuAkun);
@@ -21,6 +22,7 @@ Alpine.data('formIndikator', formIndikator);
 Alpine.data('salinTeks', salinTeks);
 Alpine.data('kotakLipat', kotakLipat);
 Alpine.data('saringDaftar', saringDaftar);
+Alpine.data('pilihBanyak', pilihBanyak);
 
 window.Alpine = Alpine;
 Alpine.start();

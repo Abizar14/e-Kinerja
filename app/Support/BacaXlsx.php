@@ -132,7 +132,8 @@ class BacaXlsx
     /** Teks bisa polos (<t>) atau berformat (<r><t>..</t></r> berulang). */
     private function gabungTeks(?SimpleXMLElement $el): string
     {
-        if ($el === null) {
+        // Sel teks kosong (<c t="inlineStr"></c>) tidak punya isi sama sekali.
+        if ($el === null || (! isset($el->t) && ! isset($el->r))) {
             return '';
         }
 

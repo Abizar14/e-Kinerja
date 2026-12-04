@@ -80,13 +80,38 @@
                 </p>
             @endif
         @elseif ($indikator->tipe_input === 'kumulatif_sasaran')
-            <x-label :untuk="$id.'-pembilang'" class="sr-only">Jumlah layanan {{ $indikator->kode }}</x-label>
-            <input id="{{ $id }}-pembilang" name="{{ $nama }}[pembilang]" type="text"
-                   class="isian-kecil w-28" inputmode="decimal"
-                   value="{{ old($nama.'.pembilang', Angka::format($baris?->pembilang, null, '')) }}"
-                   placeholder="jumlah bulan ini">
+            @php
+                // Penyebut indikator kumulatif adalah sasaran setahun (dari
+                // Sasaran/Excel), jadi tidak diisi PJ setiap bulan.
+                $sasaranTampil = $indikator->pkp_sasaran ?? ($sasaran > 0 ? $sasaran : null);
+                $targetPkp = $indikator->pkp_jalur ? ($indikator->pkp_target ?? $indikator->target) : null;
+                $tPkp = $indikator->pkp_target_abs
+                    ?? ($sasaranTampil !== null && $targetPkp !== null ? $sasaranTampil * $targetPkp / 100 : null);
+            @endphp
+            <div class="flex items-center gap-1.5">
+                <div>
+                    <x-label :untuk="$id.'-pembilang'" class="sr-only">Jumlah layanan {{ $indikator->kode }}</x-label>
+                    <input id="{{ $id }}-pembilang" name="{{ $nama }}[pembilang]" type="text"
+                           class="isian-kecil w-24" inputmode="decimal"
+                           value="{{ old($nama.'.pembilang', Angka::format($baris?->pembilang, null, '')) }}"
+                           placeholder="jumlah">
+                </div>
+                <span aria-hidden="true" class="teks-redup">/</span>
+                <div>
+                    <x-label :untuk="$id.'-sasaran'" class="sr-only">Sasaran setahun {{ $indikator->kode }}</x-label>
+                    <input id="{{ $id }}-sasaran" type="text" readonly tabindex="-1"
+                           class="isian-kecil w-24 cursor-not-allowed bg-latar font-semibold text-redup"
+                           value="{{ $sasaranTampil === null ? 'belum ada' : Angka::format($sasaranTampil) }}"
+                           title="Sasaran setahun (penyebut), diisi Tim Mutu">
+                </div>
+            </div>
             <p class="mt-1 text-tabel teks-redup">
-                Sampai bulan lalu: {{ Angka::format($kumulatifLalu, 0) }}
+                @if ($sasaranTampil === null)
+                    <span class="text-kurang">Sasaran setahun belum diisi Tim Mutu.</span>
+                @else
+                    Penyebut = sasaran setahun{{ $tPkp !== null && $targetPkp !== null && (float) $targetPkp != 100.0 ? ', target PKP '.Angka::persen($targetPkp).' = '.Angka::format(round($tPkp, 2)) : '' }}.
+                @endif
+                Isi jumlah bulan ini saja. Sampai bulan lalu: {{ Angka::format($kumulatifLalu, 0) }}
             </p>
         @else
             <x-label :untuk="$id.'-nilai'" class="sr-only">Skor {{ $indikator->kode }}</x-label>

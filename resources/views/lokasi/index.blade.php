@@ -1,4 +1,4 @@
-<x-layouts.app judul="Posyandu &amp; lokasi"
+<x-layouts.app judul="Posyandu & lokasi"
                keterangan="Daftar lokasi kegiatan beserta petugas pembinanya.">
     <x-slot:aksi>
         @can('kelola-lokasi')
