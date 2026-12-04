@@ -134,6 +134,12 @@ class RingkasanBulan
         return RekapPkp::susun($this->tahun, $this->bulan);
     }
 
+    /** Nilai Klaster 1 (manajemen, skor 0-10) memakai skor sampai bulan ini. */
+    public function manajemen(): array
+    {
+        return RekapPkp::manajemen($this->tahun, $this->bulan);
+    }
+
     /**
      * Indikator yang belum punya angka bulan ini.
      * "terlambat" bila batas pengisian sudah lewat.
@@ -145,7 +151,6 @@ class RingkasanBulan
             ->tahun($this->tahun)
             ->where('aktif', true)
             ->where('status', 'ditetapkan')
-            ->where('tipe_input', '!=', 'skor')
             ->when($kelompokId, fn ($q) => $q->where('kelompok_id', $kelompokId))
             ->whereNotIn('id', Capaian::query()->where('bulan', $this->bulan)->select('indikator_id'))
             ->urut()

@@ -41,6 +41,7 @@ class MinilokakaryaController extends Controller
             'spm' => $spm,
             'mutu' => $mutu,
             'pkp' => $ringkasan->pkp(),
+            'manajemen' => $ringkasan->manajemen(),
             'merah' => RingkasanBulan::merah($spm, $mutu),
             'belum' => $ringkasan->belumDiisi(),
             'catatan' => Minilokakarya::query()->with('pengubah')->firstOrNew(['tahun' => $tahun, 'bulan' => $bulan]),

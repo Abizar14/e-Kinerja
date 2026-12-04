@@ -247,7 +247,7 @@
 
     {{-- 4. PKP --}}
     <x-kartu :judul="'4. Penilaian Kinerja Puskesmas s.d. '.$namaBulan" :padat="true" class="mb-4">
-        @if ($pkp['klaster'] === [])
+        @if ($pkp['klaster'] === [] && $manajemen['kelompok'] === [])
             <div class="kartu-isi"><x-tanpa-data pesan="Belum ada indikator PKP." /></div>
         @else
             <div class="bungkus-tabel">
@@ -261,6 +261,22 @@
                         </tr>
                     </thead>
                     <tbody>
+                        @if ($manajemen['kelompok'] !== [])
+                            <tr>
+                                <td class="bg-latar font-semibold">Klaster 1 - Manajemen <span class="font-normal teks-redup">(skor 0&ndash;10)</span></td>
+                                <td class="bg-latar text-right">{{ $manajemen['dinilai'] }} / {{ $manajemen['jumlah'] }}</td>
+                                <td class="bg-latar text-right font-semibold">{{ $manajemen['nilai'] === null ? '-' : Angka::format($manajemen['nilai'], 2) }}</td>
+                                <td class="bg-latar"><span class="{{ $badgePkp[$manajemen['kategori']] ?? 'badge-netral' }}">{{ RekapPkp::namaKategori($manajemen['kategori']) }}</span></td>
+                            </tr>
+                            @foreach ($manajemen['kelompok'] as $kel)
+                                <tr>
+                                    <td class="pl-8">{{ $kel['judul'] }}</td>
+                                    <td class="text-right">{{ $kel['dinilai'] }} / {{ $kel['jumlah'] }}</td>
+                                    <td class="text-right">{{ $kel['nilai'] === null ? '-' : Angka::format($kel['nilai'], 2) }}</td>
+                                    <td><span class="{{ $badgePkp[$kel['kategori']] ?? 'badge-netral' }}">{{ RekapPkp::namaKategori($kel['kategori']) }}</span></td>
+                                </tr>
+                            @endforeach
+                        @endif
                         @foreach ($pkp['klaster'] as $k)
                             <tr>
                                 <td class="bg-latar font-semibold">{{ $k['judul'] }}</td>

@@ -5,10 +5,17 @@
     $warna = ['baik' => '#1E8A4C', 'cukup' => '#E0A526', 'kurang' => '#E05252'];
     $badge = ['baik' => 'badge-tercapai', 'cukup' => 'badge-aksen', 'kurang' => 'badge-kurang'];
     $batas = (array) config('ekinerja.pkp.kategori');
+    $batasK1 = (array) config('ekinerja.pkp.manajemen');
+    $warnaSkor = fn ($skor) => match (true) {
+        $skor === null => 'teks-redup',
+        $skor >= 10 => 'text-tercapai',
+        $skor >= 7 => 'text-mendekati',
+        default => 'text-kurang',
+    };
 @endphp
 
 <x-layouts.app judul="Penilaian Kinerja Puskesmas"
-               :keterangan="'Cakupan PKP Klaster 2-5 dan UKM Pengembangan tahun '.$tahun.'.'">
+               :keterangan="'Skor manajemen Klaster 1, cakupan Klaster 2-5 dan UKM Pengembangan tahun '.$tahun.'.'">
     <x-slot:aksi>
         <form method="GET" action="{{ route('rekap.pkp') }}" class="flex items-end gap-2">
             <div>
@@ -26,7 +33,7 @@
         </a>
     </x-slot:aksi>
 
-    @if ($rekap['klaster'] === [])
+    @if ($rekap['klaster'] === [] && $manajemen['kelompok'] === [])
         <x-kartu>
             <x-tanpa-data pesan="Belum ada indikator PKP pada tahun ini." />
             @can('kelola-pengaturan')
@@ -47,9 +54,25 @@
                 <div class="min-w-0">
                     <p class="text-[11px] font-semibold uppercase tracking-[0.14em] text-primer-terang">Rata-rata semua klaster</p>
                     <p class="mt-1 text-lg font-bold">{{ RekapPkp::namaKategori($rekap['kategori']) }}</p>
-                    <p class="text-tabel text-white/70">{{ $rekap['dinilai'] }} dari {{ $rekap['jumlah'] }} indikator sudah bisa dinilai</p>
+                    <p class="text-tabel text-white/70">Klaster 2&ndash;5 dan UKM Pengembangan &middot; {{ $rekap['dinilai'] }} dari {{ $rekap['jumlah'] }} indikator sudah bisa dinilai</p>
                 </div>
             </section>
+
+            @if ($manajemen['kelompok'] !== [])
+                <a href="#klaster-K1"
+                   class="kartu anim-muncul tunda-1 flex items-center gap-4 p-5 transition hover:-translate-y-0.5 hover:shadow-lg">
+                    <x-grafik.cincin :persen="($manajemen['nilai'] ?? 0) * 10" :warna="$warna[$manajemen['kategori']] ?? '#CBD5D3'"
+                                     ukuran="h-16 w-16"
+                                     :label="$manajemen['nilai'] === null ? '-' : Angka::format(round($manajemen['nilai'], 1), 1)" />
+                    <div class="min-w-0">
+                        <p class="truncate font-semibold">Klaster 1 - Manajemen</p>
+                        <p class="mt-1">
+                            <span class="{{ $badge[$manajemen['kategori']] ?? 'badge-netral' }}">{{ RekapPkp::namaKategori($manajemen['kategori']) }}</span>
+                        </p>
+                        <p class="mt-1 text-tabel teks-redup">skor 0&ndash;10 &middot; {{ $manajemen['dinilai'] }} dari {{ $manajemen['jumlah'] }} variabel dinilai</p>
+                    </div>
+                </a>
+            @endif
 
             @foreach ($rekap['klaster'] as $i => $k)
                 <a href="#klaster-{{ $k['kode'] }}"
@@ -73,6 +96,75 @@
             <span class="badge-aksen">Cukup</span> {{ $batas['cukup'] ?? 81 }}&ndash;{{ $batas['baik'] ?? 91 }}%
             <span class="badge-kurang">Kurang</span> di bawah {{ $batas['cukup'] ?? 81 }}%
         </div>
+
+        @if ($manajemen['kelompok'] !== [])
+            <x-kartu judul="Klaster 1 - Manajemen" :padat="true" id="klaster-K1" class="mb-4 scroll-mt-20"
+                     :keterangan="'Skor 0/4/7/10 per variabel. Nilai '.($manajemen['nilai'] === null ? 'belum ada' : Angka::format($manajemen['nilai'], 2)).' dari 10 · '.RekapPkp::namaKategori($manajemen['kategori']).' · '.$manajemen['dinilai'].' dari '.$manajemen['jumlah'].' variabel dinilai. Baik > '.Angka::format($batasK1['baik'] ?? 8.5).', Cukup '.Angka::format($batasK1['cukup'] ?? 5.5).'–'.Angka::format($batasK1['baik'] ?? 8.5).', Kurang < '.Angka::format($batasK1['cukup'] ?? 5.5).'.'">
+                <div class="bungkus-tabel">
+                    <table class="tabel">
+                        <thead>
+                            <tr>
+                                <th scope="col">Kelompok / variabel</th>
+                                @foreach (\App\Support\Bulan::SINGKAT as $singkat)
+                                    <th scope="col" class="text-center">{{ $singkat }}</th>
+                                @endforeach
+                                <th scope="col" class="text-right">Skor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($manajemen['kelompok'] as $kel)
+                                <tr>
+                                    <th scope="rowgroup" colspan="13" class="bg-latar text-left font-semibold">
+                                        {{ $kel['judul'] }}
+                                        <span class="font-normal teks-redup">&middot; {{ $kel['dinilai'] }} dari {{ $kel['jumlah'] }} dinilai</span>
+                                    </th>
+                                    <td class="bg-latar whitespace-nowrap text-right">
+                                        <span class="font-bold">{{ $kel['nilai'] === null ? '-' : Angka::format($kel['nilai'], 2) }}</span>
+                                        <span class="{{ $badge[$kel['kategori']] ?? 'badge-netral' }}">{{ RekapPkp::namaKategori($kel['kategori']) }}</span>
+                                    </td>
+                                </tr>
+                                @php $subLalu = null; @endphp
+                                @foreach ($kel['indikator'] as $v)
+                                    @if ($v['sub'] !== null && $v['sub'] !== $subLalu)
+                                        <tr>
+                                            <td colspan="14" class="pl-6 text-tabel font-semibold uppercase tracking-wide teks-redup">{{ $v['sub'] }}</td>
+                                        </tr>
+                                    @endif
+                                    @php $subLalu = $v['sub']; @endphp
+                                    <tr>
+                                        <td class="min-w-[18rem] {{ $v['sub'] !== null ? 'pl-8' : 'pl-6' }}">
+                                            <details>
+                                                <summary class="cursor-pointer font-medium">{{ $v['indikator']->nama }}</summary>
+                                                <div class="mt-1 space-y-1 text-tabel teks-redup">
+                                                    <p>{{ $v['indikator']->kode }}{{ $v['indikator']->pj->isNotEmpty() ? ' · PJ '.$v['indikator']->pj->pluck('nama')->implode(', ') : ' · belum ada PJ' }}</p>
+                                                    @if ($v['indikator']->definisi)
+                                                        <p>{{ $v['indikator']->definisi }}</p>
+                                                    @endif
+                                                    <ul class="space-y-0.5">
+                                                        @foreach ($v['indikator']->pilihanSkor() as $skor => $teks)
+                                                            <li><span class="font-semibold text-teks">{{ $skor }}</span> = {{ $teks ?: '-' }}</li>
+                                                        @endforeach
+                                                    </ul>
+                                                    @if ($v['analisa'] || $v['rtl'])
+                                                        <p><span class="font-semibold">Bukti/analisa:</span> {{ $v['analisa'] ?: '-' }} <span class="font-semibold">RTL:</span> {{ $v['rtl'] ?: '-' }}</p>
+                                                    @endif
+                                                </div>
+                                            </details>
+                                        </td>
+                                        @foreach ($v['bulanan'] as $skorBulan)
+                                            <td class="text-center"><span class="{{ $warnaSkor($skorBulan) }}">{{ $skorBulan === null ? '·' : Angka::format($skorBulan, 0) }}</span></td>
+                                        @endforeach
+                                        <td class="whitespace-nowrap text-right font-bold">
+                                            <span class="{{ $warnaSkor($v['skor']) }}">{{ $v['skor'] === null ? 'Belum' : Angka::format($v['skor'], 0) }}</span>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </x-kartu>
+        @endif
 
         @foreach ($rekap['klaster'] as $k)
             <x-kartu :judul="$k['judul']" :padat="true" id="klaster-{{ $k['kode'] }}" class="mb-4 scroll-mt-20"
@@ -105,7 +197,7 @@
                 <li>Nilai variabel dan klaster = rata-rata cakupan di bawahnya. Cakupan di atas 100% dihitung 100.</li>
                 <li>Indikator tanpa sasaran atau target belum ikut dirata-rata. Lengkapi lewat menu Indikator &amp; target atau Sasaran.</li>
                 <li>Indikator bertanda <span class="badge-primer">SPM</span> memakai angka bulanan SPM, jadi cukup diisi sekali.</li>
-                <li>Klaster 1 (manajemen, skor 0/4/7/10) belum masuk rekap ini.</li>
+                <li>Klaster 1 (manajemen) dinilai terpisah dengan skor 0/4/7/10: skor variabel = skor bulan terakhir yang diisi, nilai kelompok = rata-rata skor variabel, nilai Klaster 1 = rata-rata kelompok (skala 0&ndash;10). Variabel yang belum diberi skor belum ikut dirata-rata.</li>
             </ul>
         </x-kartu>
     @endif

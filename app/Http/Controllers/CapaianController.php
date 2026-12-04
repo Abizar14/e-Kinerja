@@ -203,7 +203,15 @@ class CapaianController extends Controller
                     }
                 }
                 if ($indikator->tipe_input === 'skor' && $nilai['terbaca']) {
-                    $baris->nilai = $nilai['nilai'];
+                    // Hanya skor yang ada di skala indikator (0/4/7/10).
+                    $sah = $nilai['nilai'] === null
+                        || array_key_exists((int) $nilai['nilai'], $indikator->pilihanSkor())
+                        && (float) (int) $nilai['nilai'] === (float) $nilai['nilai'];
+                    if ($sah) {
+                        $baris->nilai = $nilai['nilai'];
+                    } else {
+                        $salahAngka[] = $indikator->kode.' (skor harus salah satu dari '.implode('/', array_keys($indikator->pilihanSkor())).')';
+                    }
                 }
 
                 $baris->analisa = trim((string) ($isi['analisa'] ?? '')) ?: null;

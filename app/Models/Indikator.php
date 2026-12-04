@@ -19,6 +19,9 @@ class Indikator extends Model
 
     public const TIPE = ['rasio_bulanan', 'kumulatif_sasaran', 'skor'];
 
+    /** Tingkat skor yang sah untuk indikator bertipe skor (PKP Klaster 1). */
+    public const SKOR = [0, 4, 7, 10];
+
     public const STATUS = ['draf', 'diusulkan', 'ditetapkan'];
 
     /** Kolom yang bila diubah membuat indikator yang sudah ditetapkan perlu ditetapkan lagi. */
@@ -33,6 +36,7 @@ class Indikator extends Model
         'status', 'ditetapkan_oleh', 'ditetapkan_pada', 'catatan_status',
         'urutan', 'aktif',
         'pkp_jalur', 'pkp_hitung', 'pkp_sasaran', 'pkp_target', 'pkp_target_abs', 'pkp_urutan',
+        'skor_skala',
     ];
 
     /** Cara menghitung capaian setahun pada PKP, mengikuti rumus Excel. */
@@ -49,6 +53,7 @@ class Indikator extends Model
         'pkp_target' => AngkaIndonesia::class,
         'pkp_target_abs' => AngkaIndonesia::class,
         'pkp_urutan' => 'integer',
+        'skor_skala' => 'array',
         'profil' => 'boolean',
         'boleh_lebih_100' => 'boolean',
         'aktif' => 'boolean',
@@ -217,5 +222,25 @@ class Indikator extends Model
     public function scopeUrut(Builder $query): Builder
     {
         return $query->orderBy('urutan')->orderBy('kode');
+    }
+
+    /**
+     * Pilihan skor beserta keterangannya: [0 => 'Tidak ada', 4 => ..., ...].
+     * Tingkat yang tidak dipakai di Excel (keterangan kosong) tidak ditawarkan,
+     * kecuali skalanya belum diisi sama sekali.
+     */
+    public function pilihanSkor(): array
+    {
+        $skala = is_array($this->skor_skala) ? $this->skor_skala : [];
+        $pilihan = [];
+
+        foreach (self::SKOR as $skor) {
+            $teks = trim((string) ($skala[$skor] ?? $skala[(string) $skor] ?? ''));
+            if ($teks !== '' || $skala === []) {
+                $pilihan[$skor] = $teks;
+            }
+        }
+
+        return $pilihan;
     }
 }

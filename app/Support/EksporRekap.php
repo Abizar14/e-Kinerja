@@ -261,11 +261,32 @@ class EksporRekap
     public function pkp(): TulisXlsx
     {
         $rekap = RekapPkp::susun($this->tahun);
+        $manajemen = RekapPkp::manajemen($this->tahun);
         $x = new TulisXlsx();
 
         // Lembar ringkasan.
         $x->lembar('Ringkasan', [42, 16, 12, 14]);
         $this->judul($x, 'PENILAIAN KINERJA PUSKESMAS (PKP) TAHUN '.$this->tahun, 4);
+
+        if ($manajemen['kelompok'] !== []) {
+            $x->baris(['Klaster 1 - Manajemen', 'Variabel dinilai', 'Nilai (0-10)', 'Kategori'], self::KEPALA);
+            $x->baris([
+                self::sel('Klaster 1 - Manajemen', self::TEKS + ['tebal' => true]),
+                self::sel($manajemen['dinilai'].' dari '.$manajemen['jumlah'], self::SEL + ['rata' => 'center']),
+                self::sel($manajemen['nilai'], self::PERSEN + ['tebal' => true]),
+                self::sel(RekapPkp::namaKategori($manajemen['kategori']), self::SEL + ['isi' => self::WARNA[$manajemen['kategori']] ?? null, 'rata' => 'center']),
+            ]);
+            foreach ($manajemen['kelompok'] as $kel) {
+                $x->baris([
+                    self::sel($kel['judul'], self::TEKS + ['indentasi' => 1]),
+                    self::sel($kel['dinilai'].' dari '.$kel['jumlah'], self::SEL + ['rata' => 'center']),
+                    self::sel($kel['nilai'], self::PERSEN),
+                    self::sel(RekapPkp::namaKategori($kel['kategori']), self::SEL + ['isi' => self::WARNA[$kel['kategori']] ?? null, 'rata' => 'center']),
+                ]);
+            }
+            $x->baris();
+        }
+
         $x->baris(['Klaster', 'Indikator dinilai', 'Nilai (%)', 'Kategori'], self::KEPALA);
         foreach ($rekap['klaster'] as $k) {
             $x->baris([
@@ -294,6 +315,10 @@ class EksporRekap
         $x->baris(['Kategori: Baik > '.($batas['baik'] ?? 91).'%, Cukup '.($batas['cukup'] ?? 81).'–'.($batas['baik'] ?? 91).'%, Kurang < '.($batas['cukup'] ?? 81).'%. '
             .'Cakupan di atas 100% dihitung 100. Indikator tanpa sasaran/target tidak ikut dirata-rata.'], ['miring' => true, 'warna' => '5F6B6A']);
 
+        if ($manajemen['kelompok'] !== []) {
+            $this->lembarManajemen($x, $manajemen);
+        }
+
         // Satu lembar per klaster.
         $lebar = [5, 52, 11, 9, 11, ...array_fill(0, 12, 8), 11, 14, 11, 10, 11, 40, 40];
         foreach ($rekap['klaster'] as $k) {
@@ -308,6 +333,72 @@ class EksporRekap
         }
 
         return $x;
+    }
+
+    /** Lembar Klaster 1: skor 0/4/7/10 per variabel per bulan. */
+    private function lembarManajemen(TulisXlsx $x, array $manajemen): void
+    {
+        $lebar = [5, 56, ...array_fill(0, 12, 6), 9, 12, 40, 40];
+        $x->lembar('Klaster 1 - Manajemen', $lebar);
+        $this->judul($x, 'PKP KLASTER 1 - MANAJEMEN TAHUN '.$this->tahun, count($lebar));
+        $x->baris(['No', 'Kelompok / variabel', ...self::kepalaBulan(), 'Skor', 'Kategori', 'Bukti / analisa', 'Rencana tindak lanjut'], self::KEPALA, 30);
+        $x->bekukan(4, 2);
+
+        $kelompok = ['tebal' => true, 'isi' => self::WARNA['kelompok'], 'garis' => true];
+        $warnaSkor = fn (?float $skor) => match (true) {
+            $skor === null => null,
+            $skor >= 10 => self::WARNA['tercapai'],
+            $skor >= 7 => self::WARNA['mendekati'],
+            default => self::WARNA['kurang'],
+        };
+
+        $no = 0;
+        foreach ($manajemen['kelompok'] as $kel) {
+            $x->baris([
+                self::sel(null, $kelompok),
+                self::sel($kel['judul'].' ('.$kel['dinilai'].' dari '.$kel['jumlah'].' dinilai)', $kelompok + ['bungkus' => true]),
+                ...array_fill(0, 12, self::sel(null, $kelompok)),
+                self::sel($kel['nilai'], $kelompok + ['format' => '0.00']),
+                self::sel(RekapPkp::namaKategori($kel['kategori']), $kelompok + ['isi' => self::WARNA[$kel['kategori']] ?? self::WARNA['kelompok'], 'rata' => 'center']),
+                self::sel(null, $kelompok),
+                self::sel(null, $kelompok),
+            ]);
+
+            $subLalu = null;
+            foreach ($kel['indikator'] as $v) {
+                if ($v['sub'] !== null && $v['sub'] !== $subLalu) {
+                    $x->baris([null, self::sel($v['sub'], ['tebal' => true, 'miring' => true, 'indentasi' => 1])]);
+                }
+                $subLalu = $v['sub'];
+
+                $bulan = [];
+                foreach ($v['bulanan'] as $skor) {
+                    $bulan[] = self::sel($skor, self::SEL + ['rata' => 'center', 'isi' => $warnaSkor($skor)]);
+                }
+
+                $x->baris([
+                    self::sel(++$no, self::SEL + ['rata' => 'center']),
+                    self::sel($v['indikator']->nama.' ('.$v['indikator']->kode.')', self::TEKS + ['indentasi' => $v['sub'] !== null ? 2 : 1]),
+                    ...$bulan,
+                    self::sel($v['skor'], self::SEL + ['tebal' => true, 'rata' => 'center', 'isi' => $warnaSkor($v['skor'])]),
+                    self::sel($v['skor'] === null ? 'Belum dinilai' : null, self::TEKS),
+                    self::sel($v['analisa'], self::TEKS),
+                    self::sel($v['rtl'], self::TEKS),
+                ]);
+            }
+        }
+
+        $x->baris([
+            self::sel(null, self::SEL + ['isi' => self::WARNA['kepala']]),
+            self::sel('Nilai Klaster 1 (rata-rata kelompok)', self::SEL + ['tebal' => true, 'isi' => self::WARNA['kepala']]),
+            ...array_fill(0, 12, self::sel(null, self::SEL + ['isi' => self::WARNA['kepala']])),
+            self::sel($manajemen['nilai'], self::PERSEN + ['tebal' => true, 'isi' => self::WARNA['kepala']]),
+            self::sel(RekapPkp::namaKategori($manajemen['kategori']), self::SEL + ['isi' => self::WARNA[$manajemen['kategori']] ?? null, 'rata' => 'center']),
+        ]);
+        $x->baris();
+        $batas = (array) config('ekinerja.pkp.manajemen');
+        $x->baris([null, 'Skor variabel = skor bulan terakhir yang diisi. Kategori: Baik > '.($batas['baik'] ?? 8.5)
+            .', Cukup '.($batas['cukup'] ?? 5.5).'–'.($batas['baik'] ?? 8.5).', Kurang < '.($batas['cukup'] ?? 5.5).'.'], ['miring' => true, 'warna' => '5F6B6A']);
     }
 
     private function simpulPkp(TulisXlsx $x, array $simpul, int $tingkat, int &$no): void

@@ -68,6 +68,7 @@ class RekapController extends Controller
 
         return view('rekap.pkp', [
             'rekap' => RekapPkp::susun($tahun),
+            'manajemen' => RekapPkp::manajemen($tahun),
             'tahun' => $tahun,
             'daftarTahun' => DataRekap::daftarTahun(),
         ]);

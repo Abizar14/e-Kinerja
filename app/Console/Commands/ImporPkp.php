@@ -3,9 +3,11 @@
 namespace App\Console\Commands;
 
 use App\Models\Setting;
+use App\Support\BacaManajemen;
 use App\Support\BacaPkp;
 use App\Support\BacaXlsx;
 use App\Support\Catat;
+use App\Support\ImporManajemen;
 use App\Support\ImporPkp as Simpan;
 use Illuminate\Console\Command;
 use Throwable;
@@ -13,8 +15,9 @@ use Throwable;
 /**
  * Impor indikator Penilaian Kinerja Puskesmas (PKP) dari berkas Excel PKP.
  *
- * Lembar yang dibaca: Klaster 2, Klaster 3, Klaster 4, Klaster 5, dan
- * pengembangan. Klaster 1 (skor manajemen) dan lembar Mutu belum dibaca.
+ * Lembar yang dibaca: Klaster 1 (skor manajemen 0/4/7/10), Klaster 2-5,
+ * dan pengembangan. Lembar Mutu tidak dibaca (indikator mutu punya impor
+ * sendiri).
  *
  * Aman diulang: indikator dicocokkan dengan nama dan klasternya, dan angka
  * bulan yang sudah diisi lewat aplikasi tidak ditimpa.
@@ -26,7 +29,7 @@ class ImporPkp extends Command
                             {--tahun= : Tahun indikator (bawaan: tahun aktif di Pengaturan)}
                             {--coba : Hanya tampilkan hasil baca, tanpa menyimpan}';
 
-    protected $description = 'Impor indikator PKP (Klaster 2-5 dan UKM Pengembangan) dari Excel';
+    protected $description = 'Impor indikator PKP (Klaster 1-5 dan UKM Pengembangan) dari Excel';
 
     public function handle(): int
     {
@@ -41,7 +44,9 @@ class ImporPkp extends Command
         $tahun = (int) ($this->option('tahun') ?: Setting::tahunAktif());
 
         try {
-            $hasil = (new BacaPkp(new BacaXlsx($berkas)))->baca();
+            $xlsx = new BacaXlsx($berkas);
+            $hasil = (new BacaPkp($xlsx))->baca();
+            $manajemen = (new BacaManajemen($xlsx))->baca();
         } catch (Throwable $e) {
             $this->error('Berkas tidak bisa dibaca sebagai Excel PKP: '.$e->getMessage());
 
@@ -52,13 +57,24 @@ class ImporPkp extends Command
             $this->warn($pesan);
         }
 
-        if ($hasil['indikator'] === []) {
+        foreach ($manajemen['dilewati'] ?? [] as $pesan) {
+            $this->warn('Klaster 1: '.$pesan);
+        }
+
+        $variabel = $manajemen['variabel'] ?? [];
+
+        if ($hasil['indikator'] === [] && $variabel === []) {
             $this->error('Tidak ada indikator PKP yang terbaca.');
 
             return self::FAILURE;
         }
 
-        $this->info('Terbaca '.count($hasil['indikator']).' indikator dari lembar: '.implode(', ', array_keys($hasil['lembar'])).'.');
+        if ($hasil['indikator'] !== []) {
+            $this->info('Terbaca '.count($hasil['indikator']).' indikator dari lembar: '.implode(', ', array_keys($hasil['lembar'])).'.');
+        }
+        if ($variabel !== []) {
+            $this->info('Terbaca '.count($variabel).' variabel manajemen dari lembar Klaster 1.');
+        }
 
         if ($this->option('coba')) {
             $this->table(
@@ -69,12 +85,24 @@ class ImporPkp extends Command
                     $b['hitung'], implode(' ', $b['catatan']),
                 ], $hasil['indikator'])
             );
+            if ($variabel !== []) {
+                $this->table(
+                    ['Baris', 'Kelompok', 'Variabel', 'Skala', 'Catatan'],
+                    array_map(fn ($v) => [
+                        $v['baris'], mb_substr($v['kelompok'], 0, 30), mb_substr($v['nama'], 0, 50),
+                        implode('/', array_keys($v['skala'])), implode(' ', $v['catatan']),
+                    ], $variabel)
+                );
+            }
             $this->line('Mode coba: tidak ada yang disimpan.');
 
             return self::SUCCESS;
         }
 
-        $laporan = (new Simpan($tahun))->simpan($hasil['indikator']);
+        $laporan = $hasil['indikator'] === []
+            ? ['baru' => 0, 'diperbarui' => 0, 'ditautkan_spm' => 0, 'bulan_disimpan' => 0, 'bulan_dilewati' => 0, 'tautan' => [], 'perlu_dicek' => []]
+            : (new Simpan($tahun))->simpan($hasil['indikator']);
+        $lapK1 = $variabel === [] ? null : (new ImporManajemen($tahun))->simpan($variabel);
 
         Catat::tulis('impor', 'indikator', null, [
             'sumber' => 'Excel PKP '.$tahun,
@@ -82,11 +110,18 @@ class ImporPkp extends Command
             'diperbarui' => $laporan['diperbarui'],
             'ditautkan_spm' => $laporan['ditautkan_spm'],
             'bulan_disimpan' => $laporan['bulan_disimpan'],
+            'klaster1_variabel' => $lapK1 === null ? 0 : $lapK1['baru'] + $lapK1['diperbarui'],
         ]);
 
         $this->info("Selesai untuk tahun {$tahun}: {$laporan['baru']} indikator baru, {$laporan['diperbarui']} diperbarui, "
             ."{$laporan['ditautkan_spm']} memakai angka SPM, {$laporan['bulan_disimpan']} angka bulan disimpan, "
             ."{$laporan['bulan_dilewati']} bulan dilewati karena sudah diisi lewat aplikasi.");
+
+        if ($lapK1 !== null) {
+            $this->info("Klaster 1 (manajemen): {$lapK1['baru']} variabel baru, {$lapK1['diperbarui']} diperbarui, "
+                ."{$lapK1['bulan_disimpan']} skor bulan disimpan, {$lapK1['bulan_dilewati']} bulan dilewati karena sudah diisi lewat aplikasi.");
+            $laporan['perlu_dicek'] = array_merge($laporan['perlu_dicek'], $lapK1['perlu_dicek']);
+        }
 
         if ($laporan['tautan'] !== []) {
             $this->newLine();

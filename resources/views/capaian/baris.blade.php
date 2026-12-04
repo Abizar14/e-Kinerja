@@ -114,11 +114,19 @@
                 Isi jumlah bulan ini saja. Sampai bulan lalu: {{ Angka::format($kumulatifLalu, 0) }}
             </p>
         @else
+            {{-- Skor manajemen 0/4/7/10, keterangan tiap tingkat dari Excel PKP. --}}
+            @php
+                $pilihan = $indikator->pilihanSkor();
+                $terpilih = old($nama.'.nilai', $baris?->nilai === null ? '' : (string) (int) $baris->nilai);
+            @endphp
             <x-label :untuk="$id.'-nilai'" class="sr-only">Skor {{ $indikator->kode }}</x-label>
-            <input id="{{ $id }}-nilai" name="{{ $nama }}[nilai]" type="text"
-                   class="isian-kecil w-24" inputmode="decimal"
-                   value="{{ old($nama.'.nilai', Angka::format($baris?->nilai, null, '')) }}"
-                   placeholder="skor">
+            <select id="{{ $id }}-nilai" name="{{ $nama }}[nilai]" class="isian-kecil w-full max-w-[22rem]">
+                <option value="">Belum dinilai</option>
+                @foreach ($pilihan as $skor => $teks)
+                    <option value="{{ $skor }}" @selected((string) $terpilih === (string) $skor)>{{ $skor }}{{ $teks !== '' ? ' – '.\Illuminate\Support\Str::limit($teks, 90) : '' }}</option>
+                @endforeach
+            </select>
+            <p class="mt-1 text-tabel teks-redup">Pilih skor sesuai kondisi bulan ini. Tulis bukti (nama dokumen/tautan) di kolom analisa.</p>
         @endif
     </td>
 

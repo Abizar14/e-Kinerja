@@ -65,6 +65,8 @@ class RekapPkp
             ->tahun($tahun)
             ->label('PKP')
             ->where('aktif', true)
+            // Skor manajemen Klaster 1 dihitung terpisah (skala 0-10), lihat manajemen().
+            ->where('tipe_input', '!=', 'skor')
             ->get()
             ->sortBy(fn (Indikator $i) => [$i->pkp_urutan ?? PHP_INT_MAX, $i->urutan, $i->kode])
             ->values();
@@ -125,6 +127,111 @@ class RekapPkp
             'kategori' => self::kategori($nilai),
             'jumlah' => array_sum(array_column($klaster, 'jumlah')),
             'dinilai' => array_sum(array_column($klaster, 'dinilai')),
+        ];
+    }
+
+    /** Kategori kinerja manajemen (skala 0-10) dari kaki lembar Klaster 1. */
+    public static function kategoriManajemen(?float $nilai): ?string
+    {
+        if ($nilai === null) {
+            return null;
+        }
+
+        $batas = (array) config('ekinerja.pkp.manajemen');
+
+        if ($nilai > (float) ($batas['baik'] ?? 8.5)) {
+            return 'baik';
+        }
+
+        return $nilai >= (float) ($batas['cukup'] ?? 5.5) ? 'cukup' : 'kurang';
+    }
+
+    /**
+     * Rekap Klaster 1 (manajemen), memakai skor Januari sampai $sampaiBulan.
+     *
+     * Rumus mengikuti lembar Klaster 1:
+     * - Skor variabel = skor bulan terakhir yang terisi (kondisi terkini).
+     * - Nilai kelompok variabel = rata-rata skor variabelnya.
+     * - Nilai Klaster 1 = rata-rata nilai kelompok, skala 0-10.
+     * - Variabel yang belum pernah diberi skor tidak ikut dirata-rata
+     *   (di Excel dihitung 0), dan ditampilkan sebagai "belum dinilai".
+     *
+     * @return array{kelompok: array, nilai: ?float, kategori: ?string, jumlah: int, dinilai: int}
+     */
+    public static function manajemen(int $tahun, int $sampaiBulan = 12): array
+    {
+        $daftar = Indikator::query()
+            ->with('pj')
+            ->tahun($tahun)
+            ->label('PKP')
+            ->where('aktif', true)
+            ->where('tipe_input', 'skor')
+            ->get()
+            ->sortBy(fn (Indikator $i) => [$i->pkp_urutan ?? PHP_INT_MAX, $i->urutan, $i->kode])
+            ->values();
+
+        $capaian = Capaian::query()
+            ->whereIn('indikator_id', $daftar->pluck('id'))
+            ->where('bulan', '<=', $sampaiBulan)
+            ->get()
+            ->groupBy('indikator_id');
+
+        $kelompok = [];
+        foreach ($daftar as $indikator) {
+            $jalur = is_array($indikator->pkp_jalur) ? $indikator->pkp_jalur : [];
+            $judul = $jalur[1] ?? ($indikator->jenis_pelayanan ?: 'Manajemen');
+
+            $bulanan = array_fill(1, 12, null);
+            $analisa = null;
+            foreach ($capaian->get($indikator->id) ?? [] as $c) {
+                if ($c->nilai !== null) {
+                    $bulanan[(int) $c->bulan] = (float) $c->nilai;
+                }
+            }
+            $skor = null;
+            $bulanSkor = null;
+            foreach ($bulanan as $bulan => $nilai) {
+                if ($nilai !== null) {
+                    $skor = $nilai;
+                    $bulanSkor = $bulan;
+                }
+            }
+            $terakhir = ($capaian->get($indikator->id) ?? collect())
+                ->filter(fn (Capaian $c) => filled($c->analisa) || filled($c->rtl))
+                ->sortBy('bulan')
+                ->last();
+
+            $kelompok[$judul] ??= ['judul' => $judul, 'indikator' => []];
+            $kelompok[$judul]['indikator'][] = [
+                'indikator' => $indikator,
+                'sub' => $jalur[2] ?? null,
+                'bulanan' => $bulanan,
+                'skor' => $skor,
+                'bulan_skor' => $bulanSkor,
+                'analisa' => $terakhir?->analisa,
+                'rtl' => $terakhir?->rtl,
+            ];
+        }
+
+        foreach ($kelompok as &$satu) {
+            $skor = array_values(array_filter(array_column($satu['indikator'], 'skor'), fn ($n) => $n !== null));
+            $satu['jumlah'] = count($satu['indikator']);
+            $satu['dinilai'] = count($skor);
+            $satu['nilai'] = $skor === [] ? null : round(array_sum($skor) / count($skor), 2);
+            $satu['kategori'] = self::kategoriManajemen($satu['nilai']);
+        }
+        unset($satu);
+
+        $kelompok = array_values($kelompok);
+        $nilaiKelompok = array_values(array_filter(array_column($kelompok, 'nilai'), fn ($n) => $n !== null));
+        $nilai = $nilaiKelompok === [] ? null : round(array_sum($nilaiKelompok) / count($nilaiKelompok), 2);
+
+        return [
+            'kelompok' => $kelompok,
+            'nilai' => $nilai,
+            'kategori' => self::kategoriManajemen($nilai),
+            'jumlah' => array_sum(array_column($kelompok, 'jumlah')),
+            'dinilai' => array_sum(array_column($kelompok, 'dinilai')),
         ];
     }
 

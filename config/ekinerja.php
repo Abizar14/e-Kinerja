@@ -73,6 +73,11 @@ return [
             'baik' => 91,   // nilai > 91 = Baik
             'cukup' => 81,  // nilai >= 81 = Cukup, di bawahnya Kurang
         ],
+        // Klaster 1 (manajemen), skala skor 0-10.
+        'manajemen' => [
+            'baik' => 8.5,  // nilai > 8,5 = Baik
+            'cukup' => 5.5, // nilai >= 5,5 = Cukup, di bawahnya Kurang
+        ],
     ],
 
 ];
