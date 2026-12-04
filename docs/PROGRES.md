@@ -79,20 +79,23 @@ Aturan hitung (sesuai PRD):
 - [x] Impor Excel SPM dan mutu cukup dengan PHP, aman diulang, tidak menimpa isian web
 - [x] Impor menyarankan indikator yang kemungkinan kumulatif dan mencetak angka Excel yang meragukan
 
-### Fase 2: PKP, Dashboard, Minilokakarya, Ekspor (sebagian)
+### Fase 2: PKP, Dashboard, Minilokakarya, Ekspor
 
-- [ ] Penilaian manajemen Klaster 1 dengan skor 0/4/7/10 dan unggah bukti (F2.1)
+- [x] Penilaian manajemen Klaster 1 dengan skor 0/4/7/10 (F2.1), menu **PKP** bagian Klaster 1
+  - Ikut diimpor oleh `ekinerja:impor-pkp` dari lembar "Klaster 1": 52 variabel menjadi indikator `PKP-K1-nn` beserta keterangan tiap skor.
+  - PJ memilih skor di Capaian bulanan (pilihan berketerangan). Skor variabel = skor bulan terakhir; nilai Klaster 1 = rata-rata kelompok, skala 0–10.
+  - [ ] Unggah berkas bukti belum ada. Sementara bukti ditulis di kolom analisa (nama dokumen atau tautan).
 - [x] Penilaian cakupan Klaster 2–5 dan UKM Pengembangan, termasuk rumus sub-variabel dan variabel PKP (F2.2)
   - Impor dari Excel PKP: `ekinerja:impor-pkp`. Indikator yang angkanya sama dengan SPM memakai angka SPM (tidak diisi dua kali).
   - PJ mengisi jumlah per bulan di Input capaian; sasaran PKP menjadi penyebut otomatis.
 - [x] Grafik PKP dan kategori Baik, Cukup, atau Kurang (F2.3), menu **PKP**
 - [x] PJ untuk banyak indikator sekaligus (centang di daftar Indikator & target)
 - [x] Impor penyebut tetap indikator mutu dari templat: `ekinerja:impor-penyebut`
+- [x] Dashboard di Beranda (F2.4): rata-rata SPM terhadap target proporsional, persen mutu tercapai, nilai PKP, jumlah belum diisi; filter bulan dan klaster; daftar "Perlu perhatian" (di bawah target, analisa kosong, belum diisi per PJ)
+- [x] Bahan minilokakarya bulanan (F2.5), menu **Laporan > Bahan minilokakarya**: ringkasan, indikator merah dengan analisa/RTL, SPM, mutu, PKP, belum diisi per PJ, catatan rapat; tombol **Cetak / simpan PDF** (A4 mendatar)
+- [x] Ekspor Excel (F2.6), menu **Laporan > Ekspor Excel** dan tombol **Unduh Excel** di halaman rekap SPM, mutu, dan PKP
 - [ ] Lembar "Mutu" pada Excel PKP belum dibaca
 - [ ] Sasaran, target, dan rumus PKP belum bisa diubah dari form indikator (sementara lewat impor ulang Excel)
-- [ ] Dashboard: rata-rata % SPM, jumlah indikator merah, nilai PKP, filter, dan daftar "perlu perhatian" termasuk input terlambat (F2.4)
-- [ ] Bahan minilokakarya bulanan yang bisa dicetak atau diekspor PDF (F2.5)
-- [ ] Ekspor Excel dengan format seperti file lama (F2.6)
 
 ### Fase 3: BOK (belum)
 
@@ -214,6 +217,15 @@ target boleh diverifikasi asal analisa dan RTL sudah diisi PJ.
 - [ ] Masuk sebagai PJ tersebut. Di Input capaian, indikator PKP tampil dengan kotak penyebut abu-abu berisi sasaran setahun dan target PKP-nya. Cukup isi jumlah bulan ini.
 - [ ] Beda yang disengaja dengan Excel: indikator tanpa sasaran tidak dihitung (Excel #DIV/0!), dan cakupan di atas 100% dihitung 100 saat dirata-rata.
 
+### I. Klaster 1, dashboard, minilokakarya, ekspor
+
+- [ ] Jalankan `php artisan migrate`, lalu `php artisan ekinerja:impor-pkp "PKP_2026_TC.xlsx"`. Harus tertulis "Terbaca 52 variabel manajemen dari lembar Klaster 1". Bawa daftar "Perlu dicek" (mis. isian 95, ✓) ke Tim Mutu.
+- [ ] Menu **PKP**: kartu dan tabel **Klaster 1 - Manajemen** muncul. Klik nama variabel untuk melihat keterangan skor 0/4/7/10.
+- [ ] Beri PJ untuk variabel Klaster 1 (Indikator & target, Label PKP, Kelompok K1). Sebagai PJ, pilih skor di Capaian bulanan.
+- [ ] **Beranda**: ganti bulan dan klaster, lalu **Tampilkan**. Kartu dan daftar "Perlu perhatian" ikut berubah.
+- [ ] **Laporan > Bahan minilokakarya**: pilih bulan, isi catatan rapat (Tim Mutu/Kapus), simpan, lalu **Cetak / simpan PDF**.
+- [ ] **Laporan > Ekspor Excel**: unduh SPM, mutu, dan PKP; buka di Excel dan bandingkan dengan berkas lama.
+
 ### G. Tautan pelaporan
 
 - [ ] Jalankan `php artisan migrate`, lalu `php artisan ekinerja:impor-tautan`. Harus tertulis "25 tautan baru".
@@ -237,11 +249,9 @@ Catat temuan atau bug di bagian 5 di bawah.
 | Urutan | Pekerjaan | Yang dibutuhkan dari puskesmas |
 |---|---|---|
 | 1 | **Uji terima Fase 1** (bagian 3), lalu perbaiki temuan | Waktu PJ dan Tim Mutu untuk mencoba |
-| 2 | **Bahan minilokakarya dan Ekspor Excel** (F2.5, F2.6), karena paling cepat terasa manfaatnya | Contoh bahan minlok yang biasa dipakai |
-| 3 | **Dashboard** (F2.4) | Daftar angka yang ingin dilihat Kepala Puskesmas |
-| 4 | **PKP Klaster 1** (F2.1) dan lembar Mutu PKP; cakupan Klaster 2–5 sudah ada | Pedoman skor Klaster 1 dari Dinkes; sasaran yang masih kosong di Excel PKP |
-| 5 | **BOK** (Fase 3) | Jawaban pertanyaan terbuka PRD: ambang serapan optimal, format SPJ, menu BOK 2027 |
-| 6 | **Pasang di server Pemda** (subdomain `.go.id`) dan backup harian | Persetujuan Dinkes dan Diskominfo; panduan ada di README bagian 2 dan 5 |
+| 2 | **Uji Fase 2** (bagian 3 H dan I) dan bedah sisa masalah: sasaran PKP kosong, unggah bukti Klaster 1, lembar Mutu PKP, ubah sasaran/target PKP lewat web | Masukan Tim Mutu dan Kapus |
+| 3 | **BOK** (Fase 3) | Jawaban pertanyaan terbuka PRD: ambang serapan optimal, format SPJ, menu BOK 2027 |
+| 4 | **Pasang di server Pemda** (subdomain `.go.id`) dan backup harian | Persetujuan Dinkes dan Diskominfo; panduan ada di README bagian 2 dan 5 |
 
 ---
 
