@@ -32,7 +32,11 @@ class Indikator extends Model
         'sasaran_riil', 'sasaran_dkk', 'profil', 'tingkat_mutu',
         'status', 'ditetapkan_oleh', 'ditetapkan_pada', 'catatan_status',
         'urutan', 'aktif',
+        'pkp_jalur', 'pkp_hitung', 'pkp_sasaran', 'pkp_target', 'pkp_target_abs', 'pkp_urutan',
     ];
+
+    /** Cara menghitung capaian setahun pada PKP, mengikuti rumus Excel. */
+    public const PKP_HITUNG = ['jumlah', 'rata12', 'terakhir', 'persen'];
 
     protected $casts = [
         'tahun' => 'integer',
@@ -40,6 +44,11 @@ class Indikator extends Model
         'sasaran_riil' => AngkaIndonesia::class,
         'sasaran_dkk' => AngkaIndonesia::class,
         'penyebut_tetap' => AngkaIndonesia::class,
+        'pkp_jalur' => 'array',
+        'pkp_sasaran' => AngkaIndonesia::class,
+        'pkp_target' => AngkaIndonesia::class,
+        'pkp_target_abs' => AngkaIndonesia::class,
+        'pkp_urutan' => 'integer',
         'profil' => 'boolean',
         'boleh_lebih_100' => 'boolean',
         'aktif' => 'boolean',

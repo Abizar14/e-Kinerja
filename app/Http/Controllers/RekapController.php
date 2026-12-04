@@ -6,12 +6,13 @@ use App\Models\Capaian;
 use App\Models\Indikator;
 use App\Models\Setting;
 use App\Support\Rekap;
+use App\Support\RekapPkp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
- * Rekap tahunan: SPM dan indikator mutu (Fase 1).
+ * Rekap tahunan: SPM, indikator mutu, dan PKP.
  *
  * Halaman ini hanya membaca, tidak mengubah apa pun. Semua pengguna yang
  * sudah masuk boleh melihatnya, termasuk Dinkes.
@@ -73,6 +74,20 @@ class RekapController extends Controller
             'tahun' => $tahun,
             'daftarTahun' => $this->daftarTahun(),
             'bisaVerifikasi' => Gate::allows('verifikasi-capaian'),
+        ]);
+    }
+
+    /** Penilaian Kinerja Puskesmas: cakupan per klaster dan variabel. */
+    public function pkp(Request $request): View
+    {
+        Gate::authorize('lihat-data');
+
+        $tahun = (int) ($request->query('tahun') ?: Setting::tahunAktif());
+
+        return view('rekap.pkp', [
+            'rekap' => RekapPkp::susun($tahun),
+            'tahun' => $tahun,
+            'daftarTahun' => $this->daftarTahun(),
         ]);
     }
 

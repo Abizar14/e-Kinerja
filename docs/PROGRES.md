@@ -79,11 +79,15 @@ Aturan hitung (sesuai PRD):
 - [x] Impor Excel SPM dan mutu cukup dengan PHP, aman diulang, tidak menimpa isian web
 - [x] Impor menyarankan indikator yang kemungkinan kumulatif dan mencetak angka Excel yang meragukan
 
-### Fase 2: PKP, Dashboard, Minilokakarya, Ekspor (belum)
+### Fase 2: PKP, Dashboard, Minilokakarya, Ekspor (sebagian)
 
 - [ ] Penilaian manajemen Klaster 1 dengan skor 0/4/7/10 dan unggah bukti (F2.1)
-- [ ] Penilaian cakupan Klaster 2–5 dan UKM Pengembangan, termasuk rumus sub-variabel dan variabel PKP (F2.2)
-- [ ] Grafik PKP dan kategori Baik, Cukup, atau Kurang (F2.3)
+- [x] Penilaian cakupan Klaster 2–5 dan UKM Pengembangan, termasuk rumus sub-variabel dan variabel PKP (F2.2)
+  - Impor dari Excel PKP: `ekinerja:impor-pkp`. Indikator yang angkanya sama dengan SPM memakai angka SPM (tidak diisi dua kali).
+  - PJ mengisi jumlah per bulan di Input capaian; sasaran PKP menjadi penyebut otomatis.
+- [x] Grafik PKP dan kategori Baik, Cukup, atau Kurang (F2.3), menu **PKP**
+- [ ] Lembar "Mutu" pada Excel PKP belum dibaca
+- [ ] Sasaran, target, dan rumus PKP belum bisa diubah dari form indikator (sementara lewat impor ulang Excel)
 - [ ] Dashboard: rata-rata % SPM, jumlah indikator merah, nilai PKP, filter, dan daftar "perlu perhatian" termasuk input terlambat (F2.4)
 - [ ] Bahan minilokakarya bulanan yang bisa dicetak atau diekspor PDF (F2.5)
 - [ ] Ekspor Excel dengan format seperti file lama (F2.6)
@@ -199,6 +203,14 @@ target boleh diverifikasi asal analisa dan RTL sudah diisi PJ.
 - [ ] Indikator kumulatif (MUT-K2-04 bila sifatnya sudah diubah ke Kumulatif): halaman input menulis "Kumulatif: isi jumlah sejak Januari" dan angka bulan lalu. Isi angka yang lebih kecil dari bulan lalu: tetap tersimpan, tetapi muncul peringatan, dan halaman Periksa Tim Mutu memberi tanda merah.
 - [ ] Nilai setahun indikator kumulatif mengikuti bulan terakhir yang terisi (bukan rata-rata).
 
+### H. PKP
+
+- [ ] Jalankan `php artisan migrate`, lalu `php artisan ekinerja:impor-pkp "PKP_2026_TC.xlsx" --coba`. Periksa tabel hasil baca.
+- [ ] Jalankan lagi tanpa `--coba`. Catat daftar "Perlu dicek" (sasaran kosong atau janggal) dan bawa ke Tim Mutu.
+- [ ] Buka menu **PKP**. Nilai tiap variabel harus mendekati kolom VARIABEL di Excel (lihat catatan beda di bawah).
+- [ ] Tetapkan PJ untuk indikator PKP-… lewat **Indikator & target**, lalu coba isi satu bulan sebagai PJ.
+- [ ] Beda yang disengaja dengan Excel: indikator tanpa sasaran tidak dihitung (Excel #DIV/0!), dan cakupan di atas 100% dihitung 100 saat dirata-rata.
+
 ### G. Tautan pelaporan
 
 - [ ] Jalankan `php artisan migrate`, lalu `php artisan ekinerja:impor-tautan`. Harus tertulis "25 tautan baru".
@@ -224,7 +236,7 @@ Catat temuan atau bug di bagian 5 di bawah.
 | 1 | **Uji terima Fase 1** (bagian 3), lalu perbaiki temuan | Waktu PJ dan Tim Mutu untuk mencoba |
 | 2 | **Bahan minilokakarya dan Ekspor Excel** (F2.5, F2.6), karena paling cepat terasa manfaatnya | Contoh bahan minlok yang biasa dipakai |
 | 3 | **Dashboard** (F2.4) | Daftar angka yang ingin dilihat Kepala Puskesmas |
-| 4 | **PKP** (F2.1–F2.3) | `PKP_2026_TC.xlsx` dan pedoman rumus PKP dari Dinkes |
+| 4 | **PKP Klaster 1** (F2.1) dan lembar Mutu PKP; cakupan Klaster 2–5 sudah ada | Pedoman skor Klaster 1 dari Dinkes; sasaran yang masih kosong di Excel PKP |
 | 5 | **BOK** (Fase 3) | Jawaban pertanyaan terbuka PRD: ambang serapan optimal, format SPJ, menu BOK 2027 |
 | 6 | **Pasang di server Pemda** (subdomain `.go.id`) dan backup harian | Persetujuan Dinkes dan Diskominfo; panduan ada di README bagian 2 dan 5 |
 
@@ -246,6 +258,7 @@ php artisan migrate           # tambah tabel/kolom baru (aman, tidak menghapus d
 php artisan optimize:clear    # bersihkan cache setelah update
 php artisan ekinerja:impor-excel --spm="SPM_TC_2026.xlsx" --mutu="REKAP_Indikator_Mutu_2026.xlsx"
 php artisan ekinerja:impor-tautan      # impor database/seed/tautan.json (aman diulang)
+php artisan ekinerja:impor-pkp "PKP_2026_TC.xlsx"   # impor indikator PKP (aman diulang; --coba untuk melihat dulu)
 php artisan ekinerja:akun-uji          # buat akun uji (sandi Uji12345)
 php artisan ekinerja:akun-uji --hapus  # hapus akun uji
 php artisan test              # jalankan tes otomatis

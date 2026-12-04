@@ -61,4 +61,18 @@ return [
         'juga_pkp' => [1, 2, 3, 5, 7, 8, 9, 11, 12],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Kategori nilai PKP
+    |--------------------------------------------------------------------------
+    | Dari kaki lembar Excel PKP: Baik bila rata-rata di atas 91%, Cukup
+    | 81-91%, Kurang di bawah 81%.
+    */
+    'pkp' => [
+        'kategori' => [
+            'baik' => 91,   // nilai > 91 = Baik
+            'cukup' => 81,  // nilai >= 81 = Cukup, di bawahnya Kurang
+        ],
+    ],
+
 ];

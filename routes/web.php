@@ -110,6 +110,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/rekap/spm', [RekapController::class, 'spm'])->name('rekap.spm');
     Route::get('/rekap/mutu', [RekapController::class, 'mutu'])->name('rekap.mutu');
+    Route::get('/rekap/pkp', [RekapController::class, 'pkp'])->name('rekap.pkp');
 
     // --------------------------------------------------- Posyandu/lokasi
     Route::get('/lokasi', [LokasiController::class, 'index'])->name('lokasi.index');

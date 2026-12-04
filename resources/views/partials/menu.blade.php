@@ -59,11 +59,10 @@
             <span>Indikator mutu</span>
         </a>
 
-        <a href="{{ route('fase', 'pkp') }}"
-           class="menu-tautan {{ request()->routeIs('fase') && $modul === 'pkp' ? 'menu-aktif' : '' }}">
+        <a href="{{ route('rekap.pkp') }}"
+           class="menu-tautan {{ request()->routeIs('rekap.pkp') ? 'menu-aktif' : '' }}">
             <x-ikon nama="grafik" kelas="h-[18px] w-[18px]" />
             <span>PKP</span>
-            <span class="ml-auto whitespace-nowrap rounded-full bg-white/10 px-2 py-0.5 text-[10.5px] font-semibold text-white/60">Fase 2</span>
         </a>
 
         <p class="menu-judul">Anggaran</p>
