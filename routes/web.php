@@ -114,6 +114,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/rekap/mutu', [RekapController::class, 'mutu'])->name('rekap.mutu');
     Route::get('/rekap/pkp', [RekapController::class, 'pkp'])->name('rekap.pkp');
 
+    // ----------------------------------------------------------- Laporan
+    Route::get('/laporan/minilokakarya', [\App\Http\Controllers\MinilokakaryaController::class, 'index'])->name('minilokakarya.index');
+    Route::post('/laporan/minilokakarya', [\App\Http\Controllers\MinilokakaryaController::class, 'simpan'])->name('minilokakarya.simpan');
+
     // --------------------------------------------------- Posyandu/lokasi
     Route::get('/lokasi', [LokasiController::class, 'index'])->name('lokasi.index');
     Route::get('/lokasi/tambah', [LokasiController::class, 'create'])->name('lokasi.create');

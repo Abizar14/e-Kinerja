@@ -23,7 +23,7 @@
     {{-- Menu samping: tetap di layar lebar, menjadi laci geser di layar kecil. --}}
     <aside x-bind:class="kelasLaci"
            class="fixed inset-y-0 left-0 z-40 lebar-sidebar overflow-y-auto latar-sidebar shadow-angkat
-                  transition-transform duration-200 menu:translate-x-0"
+                  transition-transform duration-200 menu:translate-x-0 print:hidden"
            aria-label="Menu utama">
         @include('partials.menu')
     </aside>
@@ -42,11 +42,11 @@
                 </div>
 
                 @isset($aksi)
-                    <div class="flex flex-wrap items-center gap-2">{{ $aksi }}</div>
+                    <div class="flex flex-wrap items-center gap-2 print:hidden">{{ $aksi }}</div>
                 @endisset
             </div>
 
-            <div class="mb-4">
+            <div class="mb-4 print:hidden">
                 <x-kabar />
             </div>
 

@@ -31,6 +31,7 @@ class HakAkses
         'kelola-lokasi' => ['admin'],
         'kelola-kelompok' => ['admin'],
         'kelola-tautan' => ['admin', 'tim_mutu'],
+        'kelola-minilokakarya' => ['admin', 'tim_mutu', 'kapus'],
 
         // Menu admin
         'lihat-cek-data' => ['admin', 'kapus'],

@@ -76,11 +76,10 @@
         @endforeach
 
         <p class="menu-judul">Laporan</p>
-        <a href="{{ route('fase', 'lokmin') }}"
-           class="menu-tautan {{ request()->routeIs('fase') && $modul === 'lokmin' ? 'menu-aktif' : '' }}">
+        <a href="{{ route('minilokakarya.index') }}"
+           class="menu-tautan {{ request()->routeIs('minilokakarya.*') ? 'menu-aktif' : '' }}">
             <x-ikon nama="dokumen" kelas="h-[18px] w-[18px]" />
             <span>Bahan minilokakarya</span>
-            <span class="ml-auto whitespace-nowrap rounded-full bg-white/10 px-2 py-0.5 text-[10.5px] font-semibold text-white/60">Fase 2</span>
         </a>
 
         @can('lihat-data')

@@ -420,9 +420,52 @@
 }
 
 @media print {
+    @page {
+        size: A4 landscape;
+        margin: 12mm;
+    }
+
+    /* Huruf sedikit lebih kecil supaya tabel panjang muat di lebih sedikit lembar. */
+    html {
+        font-size: 13px;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
     .kartu,
     .banner {
         box-shadow: none;
         animation: none;
+        border: 1px solid #d6e2e0;
+    }
+
+    /* Kartu panjang boleh terpotong, tetapi judul tidak ditinggal sendirian di ujung lembar. */
+    .kartu-kepala {
+        break-after: avoid-page;
+    }
+
+    .tabel thead {
+        display: table-header-group;
+    }
+
+    .tabel tr {
+        break-inside: avoid;
+    }
+
+    /* Saat dicetak, isi memakai seluruh lebar kertas. */
+    .geser-sidebar {
+        margin-left: 0 !important;
+    }
+
+    .bungkus-tabel {
+        overflow: visible !important;
+    }
+
+    [class*="anim-"] {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
     }
 }

@@ -10,7 +10,7 @@
         ->implode('');
 @endphp
 
-<header class="topbar">
+<header class="topbar print:hidden">
     <div class="flex min-h-[64px] flex-wrap items-center gap-3 px-4 py-2 sm:px-6">
 
         {{-- Tombol menu hanya untuk layar kecil. --}}

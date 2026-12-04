@@ -53,6 +53,8 @@
         'sampah' => '<path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/>',
         'tambah' => '<path d="M12 5v14"/><path d="M5 12h14"/>',
         'jam' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        'cetak' => '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>',
+        'unduh' => '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
     ];
 @endphp
 

@@ -54,11 +54,11 @@ class RekapPkp
     }
 
     /**
-     * Susun rekap satu tahun.
+     * Susun rekap satu tahun, memakai angka Januari sampai $sampaiBulan.
      *
      * @return array{klaster: array, nilai: ?float, kategori: ?string, jumlah: int, dinilai: int}
      */
-    public static function susun(int $tahun): array
+    public static function susun(int $tahun, int $sampaiBulan = 12): array
     {
         $daftar = Indikator::query()
             ->with('kelompok')
@@ -71,6 +71,7 @@ class RekapPkp
 
         $capaian = Capaian::query()
             ->whereIn('indikator_id', $daftar->pluck('id'))
+            ->where('bulan', '<=', $sampaiBulan)
             ->get()
             ->groupBy('indikator_id');
 
