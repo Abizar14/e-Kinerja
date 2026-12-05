@@ -94,6 +94,7 @@ Aturan hitung (sesuai PRD):
 - [x] Indikator "terlaksana atau tidak" bisa dijawab **Ya/Tidak** (centang *Jawaban Ya/Tidak* di form indikator, atau kolom "Ya/Tidak" berisi `ya` di templat penyebut). Disimpan 1/1 atau 0/1; setahun = persen bulan terlaksana
 - [x] Dashboard di Beranda (F2.4): rata-rata SPM terhadap target proporsional, persen mutu tercapai, nilai PKP, jumlah belum diisi; filter bulan dan klaster; daftar "Perlu perhatian" (di bawah target, analisa kosong, belum diisi per PJ)
 - [x] Bahan minilokakarya bulanan (F2.5), menu **Laporan > Bahan minilokakarya**: ringkasan, indikator merah dengan analisa/RTL, SPM, mutu, PKP, belum diisi per PJ, catatan rapat; tombol **Cetak / simpan PDF** (A4 mendatar)
+- [x] Draf undangan lokmin (nota dinas + lampiran agenda) dan daftar hadir, siap dicetak A4 tegak; templat agenda lokmin; kop surat dan penandatangan di Pengaturan. Surat resmi tetap dinomori dan di-TTE di aplikasi persuratan.
 - [x] Ekspor Excel (F2.6), menu **Laporan > Ekspor Excel** dan tombol **Unduh Excel** di halaman rekap SPM, mutu, dan PKP
 - [x] **Definisi & cara hitung** per indikator: dilipat di bawah nama indikator pada Capaian bulanan dan rekap SPM, mutu, dan PKP (definisi operasional, rumus, pembilang, penyebut, target)
   - Klaster 2–5 dan pengembangan: dari Excel PKP. Indikator SPM yang ditautkan ke PKP ikut dilengkapi bila masih kosong.
@@ -239,6 +240,15 @@ target boleh diverifikasi asal analisa dan RTL sudah diisi PJ.
 - [ ] Rekap PKP: indikator bertanda **angka dari SPM**; indikator yang "Sasaran belum diisi" punya tautan **Lengkapi** (Tim Mutu).
 - [ ] Form indikator, bagian **Penilaian PKP**: isi sasaran PKP, simpan, cakupan di rekap PKP berubah.
 - [ ] Indikator & target: cari nama program (mis. "ibu"), label PKP, centang **tanpa PJ**, pilih semua, beri PJ sekaligus.
+
+### L. Undangan dan daftar hadir lokmin
+
+- [ ] Jalankan `php artisan migrate` (kolom jam, nomor dan tanggal surat di catatan lokmin).
+- [ ] Admin: **Pengaturan > Kop surat dan penandatangan**, isi kop instansi, alamat, nama, pangkat, dan NIP Kepala Puskesmas.
+- [ ] Zona waktu: di `.env` isi `EKINERJA_ZONA_WAKTU=Asia/Makassar` agar jam tertulis WITA (bawaan WIB), lalu `php artisan optimize:clear`.
+- [ ] Bahan minilokakarya bulan data (mis. November): agenda sudah terisi templat; isi tanggal, jam, tempat, lalu Simpan catatan.
+- [ ] Tombol **Draf undangan**: nota dinas dan lampiran agenda; **Cetak / simpan PDF** menghasilkan A4 tegak 2 lembar.
+- [ ] Tombol **Daftar hadir**: semua pegawai aktif plus 5 baris kosong.
 
 ### J. Definisi & cara hitung
 

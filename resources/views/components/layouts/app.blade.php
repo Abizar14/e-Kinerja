@@ -33,7 +33,7 @@
         @include('partials.topbar')
 
         <main class="mx-auto max-w-[1600px] px-4 py-6 sm:px-6">
-            <div class="mb-5 flex flex-wrap items-start justify-between gap-3">
+            <div class="mb-5 flex flex-wrap items-start justify-between gap-3 {{ isset($polos) ? 'print:hidden' : '' }}">
                 <div>
                     <h1 class="judul-halaman">{{ $judul ?? 'Beranda' }}</h1>
                     @isset($keterangan)

@@ -40,6 +40,48 @@
                     <x-salah untuk="batas_input_tanggal" />
                 </div>
 
+                <fieldset class="space-y-4 border-t border-garis pt-4">
+                    <legend class="pt-4 font-semibold">Kop surat dan penandatangan</legend>
+                    <p class="bantuan">Dipakai pada draf undangan dan daftar hadir minilokakarya. Boleh dikosongkan.</p>
+
+                    <div>
+                        <x-label untuk="kop_instansi">Kop instansi</x-label>
+                        <textarea id="kop_instansi" name="kop_instansi" rows="2" class="isian"
+                                  placeholder="Mis. PEMERINTAH KOTA ...&#10;DINAS KESEHATAN">{{ old('kop_instansi', $nilai['kop_instansi']) }}</textarea>
+                        <p class="bantuan">Satu baris per tingkat, di atas nama puskesmas.</p>
+                        <x-salah untuk="kop_instansi" />
+                    </div>
+
+                    <div>
+                        <x-label untuk="kop_alamat">Alamat dan kontak</x-label>
+                        <textarea id="kop_alamat" name="kop_alamat" rows="3" class="isian"
+                                  placeholder="Alamat, kode pos, situs web, surel">{{ old('kop_alamat', $nilai['kop_alamat']) }}</textarea>
+                        <x-salah untuk="kop_alamat" />
+                    </div>
+
+                    <div>
+                        <x-label untuk="kepala_nama">Nama Kepala Puskesmas</x-label>
+                        <input id="kepala_nama" name="kepala_nama" type="text" class="isian" maxlength="150"
+                               value="{{ old('kepala_nama', $nilai['kepala_nama']) }}" placeholder="Lengkap dengan gelar">
+                        <x-salah untuk="kepala_nama" />
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div>
+                            <x-label untuk="kepala_pangkat">Pangkat/golongan</x-label>
+                            <input id="kepala_pangkat" name="kepala_pangkat" type="text" class="isian" maxlength="100"
+                                   value="{{ old('kepala_pangkat', $nilai['kepala_pangkat']) }}">
+                            <x-salah untuk="kepala_pangkat" />
+                        </div>
+                        <div>
+                            <x-label untuk="kepala_nip">NIP</x-label>
+                            <input id="kepala_nip" name="kepala_nip" type="text" class="isian" maxlength="30" inputmode="numeric"
+                                   value="{{ old('kepala_nip', $nilai['kepala_nip']) }}">
+                            <x-salah untuk="kepala_nip" />
+                        </div>
+                    </div>
+                </fieldset>
+
                 <button type="submit" class="tombol-primer">Simpan pengaturan</button>
             </form>
         </x-kartu>

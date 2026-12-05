@@ -26,6 +26,12 @@ class Setting extends Model
         'nama_kabupaten' => 'Kabupaten',
         'tahun_aktif' => '2026',
         'batas_input_tanggal' => '5',
+        // Kop surat dan penandatangan untuk draf undangan minilokakarya.
+        'kop_instansi' => '',
+        'kop_alamat' => '',
+        'kepala_nama' => '',
+        'kepala_pangkat' => '',
+        'kepala_nip' => '',
     ];
 
     /** Simpan nilai yang sudah dibaca agar tidak bolak-balik ke basis data. */

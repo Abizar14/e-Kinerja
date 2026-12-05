@@ -4,16 +4,20 @@ use App\Http\Controllers\AkunController;
 use App\Http\Controllers\Auth\GantiSandiController;
 use App\Http\Controllers\Auth\MasukController;
 use App\Http\Controllers\BerandaController;
+use App\Http\Controllers\BuktiController;
 use App\Http\Controllers\CapaianController;
 use App\Http\Controllers\CekDataController;
+use App\Http\Controllers\EksporController;
 use App\Http\Controllers\FaseController;
 use App\Http\Controllers\IndikatorController;
 use App\Http\Controllers\KelompokController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\LokasiController;
+use App\Http\Controllers\MinilokakaryaController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\PenetapanController;
 use App\Http\Controllers\PengaturanController;
+use App\Http\Controllers\PjMassalController;
 use App\Http\Controllers\RekapController;
 use App\Http\Controllers\SalinTahunController;
 use App\Http\Controllers\SasaranController;
@@ -78,7 +82,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/indikator/usulkan-semua', [PenetapanController::class, 'usulkanSemua'])->name('indikator.usulkan-semua');
     Route::post('/indikator/tetapkan-semua', [PenetapanController::class, 'tetapkanSemua'])->name('indikator.tetapkan-semua');
 
-    Route::post('/indikator/pj-massal', \App\Http\Controllers\PjMassalController::class)->name('indikator.pj-massal');
+    Route::post('/indikator/pj-massal', PjMassalController::class)->name('indikator.pj-massal');
 
     Route::get('/indikator/{indikator}', [IndikatorController::class, 'edit'])->name('indikator.edit');
     Route::put('/indikator/{indikator}', [IndikatorController::class, 'update'])->name('indikator.update');
@@ -96,7 +100,7 @@ Route::middleware('auth')->group(function () {
      */
     Route::get('/capaian', [CapaianController::class, 'index'])->name('capaian.index');
     Route::post('/capaian', [CapaianController::class, 'simpan'])->name('capaian.simpan');
-    Route::get('/bukti/{bukti}', [\App\Http\Controllers\BuktiController::class, 'unduh'])->name('bukti.unduh');
+    Route::get('/bukti/{bukti}', [BuktiController::class, 'unduh'])->name('bukti.unduh');
 
     Route::get('/capaian/verifikasi-bulan', [VerifikasiCapaianController::class, 'konfirmasiBulan'])
         ->name('capaian.verifikasi-bulan.konfirmasi');
@@ -116,10 +120,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/rekap/pkp', [RekapController::class, 'pkp'])->name('rekap.pkp');
 
     // ----------------------------------------------------------- Laporan
-    Route::get('/laporan/minilokakarya', [\App\Http\Controllers\MinilokakaryaController::class, 'index'])->name('minilokakarya.index');
-    Route::post('/laporan/minilokakarya', [\App\Http\Controllers\MinilokakaryaController::class, 'simpan'])->name('minilokakarya.simpan');
-    Route::get('/laporan/ekspor', [\App\Http\Controllers\EksporController::class, 'index'])->name('ekspor.index');
-    Route::get('/laporan/ekspor/{jenis}', [\App\Http\Controllers\EksporController::class, 'unduh'])
+    Route::get('/laporan/minilokakarya', [MinilokakaryaController::class, 'index'])->name('minilokakarya.index');
+    Route::post('/laporan/minilokakarya', [MinilokakaryaController::class, 'simpan'])->name('minilokakarya.simpan');
+    Route::get('/laporan/minilokakarya/undangan', [MinilokakaryaController::class, 'undangan'])->name('minilokakarya.undangan');
+    Route::get('/laporan/minilokakarya/daftar-hadir', [MinilokakaryaController::class, 'daftarHadir'])->name('minilokakarya.daftar-hadir');
+    Route::get('/laporan/ekspor', [EksporController::class, 'index'])->name('ekspor.index');
+    Route::get('/laporan/ekspor/{jenis}', [EksporController::class, 'unduh'])
         ->whereIn('jenis', ['spm', 'mutu', 'pkp'])->name('ekspor.unduh');
 
     // --------------------------------------------------- Posyandu/lokasi

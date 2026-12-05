@@ -30,6 +30,10 @@
             </div>
             <button type="submit" class="tombol-netral tombol-kecil">Tampilkan</button>
         </form>
+        @can('kelola-minilokakarya')
+            <a href="{{ route('minilokakarya.undangan', ['tahun' => $tahun, 'bulan' => $bulan]) }}" class="tombol-netral tombol-kecil">Draf undangan</a>
+            <a href="{{ route('minilokakarya.daftar-hadir', ['tahun' => $tahun, 'bulan' => $bulan]) }}" class="tombol-netral tombol-kecil">Daftar hadir</a>
+        @endcan
         <div x-data="cetak">
             <button type="button" class="tombol-primer tombol-kecil" x-on:click="cetak">
                 <x-ikon nama="cetak" kelas="h-4 w-4" /> Cetak / simpan PDF
@@ -331,7 +335,7 @@
              :keterangan="$catatan->exists && $catatan->pengubah ? 'Terakhir diubah '.$catatan->pengubah->namaTampil().', '.$catatan->updated_at->setTimezone(config('ekinerja.zona_waktu'))->translatedFormat('j F Y H:i').'.' : null">
         @php
             $isian = [
-                'agenda' => ['Agenda', 'Mis. 1. Pembukaan  2. Evaluasi capaian  3. Pembahasan indikator merah  4. Program baru'],
+                'agenda' => ['Agenda', 'Satu acara per baris: Pukul | Acara | Penanggung jawab'],
                 'notulen' => ['Notulen / pembahasan', 'Ringkasan hasil diskusi tiap agenda'],
                 'program_baru' => ['Pengenalan program baru', 'Program, kegiatan, atau aturan baru yang disampaikan'],
                 'kesepakatan' => ['Kesepakatan dan tindak lanjut', 'Apa, siapa, kapan'],
@@ -343,7 +347,12 @@
                 @csrf
                 <input type="hidden" name="tahun" value="{{ $tahun }}">
                 <input type="hidden" name="bulan" value="{{ $bulan }}">
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <p class="bantuan">
+                    Catatan ini untuk rapat yang membahas angka bulan {{ $namaBulan }}
+                    (biasanya diadakan awal bulan berikutnya). Data rapat di bawah juga dipakai
+                    untuk draf undangan dan daftar hadir.
+                </p>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div>
                         <x-label untuk="tanggal_rapat">Tanggal rapat</x-label>
                         <input id="tanggal_rapat" name="tanggal_rapat" type="date" class="isian"
@@ -356,12 +365,43 @@
                                value="{{ old('tempat', $catatan->tempat) }}" placeholder="Mis. Aula puskesmas">
                         <x-salah untuk="tempat" />
                     </div>
+                    <div>
+                        <x-label untuk="jam_mulai">Jam mulai</x-label>
+                        <input id="jam_mulai" name="jam_mulai" type="text" class="isian" maxlength="20"
+                               value="{{ old('jam_mulai', $catatan->jam_mulai) }}" placeholder="Mis. 13.00">
+                        <x-salah untuk="jam_mulai" />
+                    </div>
+                    <div>
+                        <x-label untuk="jam_selesai">Jam selesai</x-label>
+                        <input id="jam_selesai" name="jam_selesai" type="text" class="isian" maxlength="20"
+                               value="{{ old('jam_selesai', $catatan->jam_selesai) }}" placeholder="Kosong = selesai">
+                        <x-salah untuk="jam_selesai" />
+                    </div>
+                    <div>
+                        <x-label untuk="nomor_surat">Nomor surat undangan</x-label>
+                        <input id="nomor_surat" name="nomor_surat" type="text" class="isian" maxlength="100"
+                               value="{{ old('nomor_surat', $catatan->nomor_surat) }}" placeholder="Dari aplikasi persuratan">
+                        <x-salah untuk="nomor_surat" />
+                    </div>
+                    <div>
+                        <x-label untuk="tanggal_surat">Tanggal surat</x-label>
+                        <input id="tanggal_surat" name="tanggal_surat" type="date" class="isian"
+                               value="{{ old('tanggal_surat', $catatan->tanggal_surat?->format('Y-m-d')) }}">
+                        <x-salah untuk="tanggal_surat" />
+                    </div>
                 </div>
                 @foreach ($isian as $kolom => [$label, $contoh])
                     <div>
                         <x-label :untuk="$kolom">{{ $label }}</x-label>
-                        <textarea id="{{ $kolom }}" name="{{ $kolom }}" rows="{{ $kolom === 'notulen' ? 6 : 3 }}" class="isian"
-                                  placeholder="{{ $contoh }}">{{ old($kolom, $catatan->{$kolom}) }}</textarea>
+                        @php
+                            // Catatan baru: agenda langsung diisi templat lokmin bulanan.
+                            $awal = $kolom === 'agenda' && ! $catatan->exists ? $templatAgenda : $catatan->{$kolom};
+                        @endphp
+                        <textarea id="{{ $kolom }}" name="{{ $kolom }}" rows="{{ in_array($kolom, ['notulen', 'agenda'], true) ? 7 : 3 }}" class="isian"
+                                  placeholder="{{ $contoh }}">{{ old($kolom, $awal) }}</textarea>
+                        @if ($kolom === 'agenda')
+                            <p class="bantuan">Format: <code>Pukul | Acara | Penanggung jawab</code>. Baris ini menjadi lampiran agenda di draf undangan.</p>
+                        @endif
                         <x-salah :untuk="$kolom" />
                     </div>
                 @endforeach
@@ -372,7 +412,7 @@
         {{-- Tampilan baca (dan tampilan cetak). --}}
         <div class="{{ $bisaUbahCatatan ? 'hidden print:block' : '' }} space-y-3 text-isi">
             <p><span class="font-semibold">Waktu dan tempat:</span>
-                {{ $catatan->tanggal_rapat?->translatedFormat('l, j F Y') ?? '.......................' }},
+                {{ $catatan->tanggal_rapat?->translatedFormat('l, j F Y') ?? '.......................' }}{{ $catatan->jam_mulai ? ', pukul '.$catatan->jam_mulai.' s/d '.($catatan->jam_selesai ?: 'selesai') : '' }},
                 {{ $catatan->tempat ?: '.......................' }}</p>
             @foreach ($isian as $kolom => [$label])
                 <div>
