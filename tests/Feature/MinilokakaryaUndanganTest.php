@@ -6,6 +6,8 @@ use App\Models\Minilokakarya;
 use App\Models\Pegawai;
 use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /** Draf undangan, lampiran agenda, daftar hadir, dan templat agenda minilokakarya. */
@@ -141,5 +143,55 @@ class MinilokakaryaUndanganTest extends TestCase
         $this->assertSame("PEMERINTAH KOTA FIKTIF\nDINAS KESEHATAN", Setting::ambil('kop_instansi'));
         $this->assertSame('dr. Kepala Fiktif', Setting::ambil('kepala_nama'));
         $this->assertSame('', Setting::ambil('kepala_nip'));
+    }
+
+    public function test_logo_kop_diunggah_ditampilkan_dan_dihapus(): void
+    {
+        Storage::fake('local');
+        $admin = $this->buatAdmin();
+        $isian = [
+            'nama_puskesmas' => 'Puskesmas Fiktif', 'nama_kabupaten' => 'Kota Fiktif',
+            'tahun_aktif' => 2026, 'batas_input_tanggal' => 5,
+            'kop_instansi' => "PEMERINTAH KOTA FIKTIF\nDINAS KESEHATAN\nUPTD PUSKESMAS FIKTIF",
+        ];
+
+        $this->actingAs($admin)->put(route('pengaturan.update'), $isian + [
+            'logo_kop' => UploadedFile::fake()->image('logo.png', 90, 68),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        Setting::lupakanIngatan();
+        $jalur = Setting::ambil('kop_logo');
+        $this->assertNotSame('', $jalur);
+        Storage::disk('local')->assertExists($jalur);
+
+        $this->actingAs($admin)->get(route('kop.logo'))->assertOk();
+        // Nama puskesmas sudah tertulis di judul kop, jadi tidak diulang.
+        $isi = $this->actingAs($admin)->get(route('minilokakarya.undangan'))
+            ->assertOk()
+            ->assertSee(route('kop.logo'), false)
+            ->assertSee('UPTD PUSKESMAS FIKTIF')
+            ->getContent();
+        $this->assertSame(2, substr_count($isi, 'UPTD PUSKESMAS FIKTIF'), 'Kop tampil sekali di tiap lembar.');
+
+        // Berkas bukan gambar ditolak.
+        $this->actingAs($admin)->put(route('pengaturan.update'), $isian + [
+            'logo_kop' => UploadedFile::fake()->create('logo.pdf', 10, 'application/pdf'),
+        ])->assertSessionHasErrors('logo_kop');
+
+        $this->actingAs($admin)->put(route('pengaturan.update'), $isian + ['hapus_logo_kop' => 1])->assertRedirect();
+        Setting::lupakanIngatan();
+        $this->assertSame('', Setting::ambil('kop_logo'));
+        Storage::disk('local')->assertMissing($jalur);
+        $this->actingAs($admin)->get(route('kop.logo'))->assertNotFound();
+    }
+
+    public function test_nama_puskesmas_ditambahkan_bila_belum_ada_di_judul_kop(): void
+    {
+        Setting::simpan('kop_instansi', "PEMERINTAH KOTA FIKTIF\nDINAS KESEHATAN");
+
+        $this->actingAs($this->buatAkun(['tim_mutu']))
+            ->get(route('minilokakarya.daftar-hadir'))
+            ->assertOk()
+            ->assertSeeInOrder(['PEMERINTAH KOTA FIKTIF', 'DINAS KESEHATAN', 'Puskesmas Fiktif']);
     }
 }

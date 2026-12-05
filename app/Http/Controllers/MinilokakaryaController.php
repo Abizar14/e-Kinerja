@@ -161,9 +161,20 @@ class MinilokakaryaController extends Controller
     {
         $baris = fn (string $kunci) => array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) Setting::ambil($kunci, '')))));
 
+        // Baris judul kop. Nama puskesmas ditambahkan di bawahnya bila belum
+        // tertulis (mis. kop hanya berisi pemerintah kota dan dinas).
+        $puskesmas = Setting::namaPuskesmas();
+        $judul = $baris('kop_instansi');
+        $sudahAda = collect($judul)->contains(fn ($b) => mb_stripos($b, $puskesmas) !== false);
+        if (! $sudahAda) {
+            $judul[] = $puskesmas;
+        }
+
         return [
+            'judul' => $judul,
             'instansi' => $baris('kop_instansi'),
-            'puskesmas' => Setting::namaPuskesmas(),
+            'logo' => (string) Setting::ambil('kop_logo', '') !== '',
+            'puskesmas' => $puskesmas,
             'alamat' => $baris('kop_alamat'),
             'kepala_nama' => trim((string) Setting::ambil('kepala_nama', '')),
             'kepala_pangkat' => trim((string) Setting::ambil('kepala_pangkat', '')),

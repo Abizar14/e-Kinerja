@@ -2,7 +2,7 @@
 
     <div class="max-w-xl">
         <x-kartu judul="Identitas dan tahun kerja">
-            <form method="POST" action="{{ route('pengaturan.update') }}" class="space-y-4">
+            <form method="POST" action="{{ route('pengaturan.update') }}" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 @method('PUT')
 
@@ -45,11 +45,27 @@
                     <p class="bantuan">Dipakai pada draf undangan dan daftar hadir minilokakarya. Boleh dikosongkan.</p>
 
                     <div>
-                        <x-label untuk="kop_instansi">Kop instansi</x-label>
-                        <textarea id="kop_instansi" name="kop_instansi" rows="2" class="isian"
-                                  placeholder="Mis. PEMERINTAH KOTA ...&#10;DINAS KESEHATAN">{{ old('kop_instansi', $nilai['kop_instansi']) }}</textarea>
-                        <p class="bantuan">Satu baris per tingkat, di atas nama puskesmas.</p>
+                        <x-label untuk="kop_instansi">Judul kop</x-label>
+                        <textarea id="kop_instansi" name="kop_instansi" rows="3" class="isian"
+                                  placeholder="PEMERINTAH KOTA ...&#10;DINAS KESEHATAN&#10;UPTD PUSKESMAS ...">{{ old('kop_instansi', $nilai['kop_instansi']) }}</textarea>
+                        <p class="bantuan">Satu baris per tingkat, persis seperti kop resmi. Baris pertama dicetak tebal. Nama puskesmas ditambahkan otomatis bila belum tertulis.</p>
                         <x-salah untuk="kop_instansi" />
+                    </div>
+
+                    <div>
+                        <x-label untuk="logo_kop">Logo kop</x-label>
+                        @if ($nilai['kop_logo'])
+                            <div class="mb-2 flex items-center gap-3">
+                                <img src="{{ route('kop.logo') }}" alt="Logo kop saat ini" class="h-14 w-auto rounded border border-garis bg-white p-1">
+                                <label class="flex items-center gap-2 text-isi">
+                                    <input type="checkbox" name="hapus_logo_kop" value="1" class="kotak-centang"> hapus logo
+                                </label>
+                            </div>
+                        @endif
+                        <input id="logo_kop" name="logo_kop" type="file" accept=".png,.jpg,.jpeg,.webp"
+                               class="block w-full text-isi file:mr-3 file:rounded-lg file:border-0 file:bg-primer-muda file:px-3 file:py-2 file:font-semibold file:text-primer-tua">
+                        <p class="bantuan">PNG, JPG, atau WEBP, paling besar 1 MB. Tampil di kiri kop.</p>
+                        <x-salah untuk="logo_kop" />
                     </div>
 
                     <div>

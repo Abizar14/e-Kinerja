@@ -71,7 +71,7 @@
             </p>
         </div>
 
-        <div class="ml-auto mt-10 w-72 text-[15px]">
+        <div class="ml-auto mt-10 w-80 text-[15px]">
             <p>Kepala {{ $kop['puskesmas'] }},</p>
             <div class="h-24"></div>
             <p class="font-semibold underline">{{ $kop['kepala_nama'] ?: '(................................................)' }}</p>

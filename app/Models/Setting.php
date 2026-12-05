@@ -28,6 +28,7 @@ class Setting extends Model
         'batas_input_tanggal' => '5',
         // Kop surat dan penandatangan untuk draf undangan minilokakarya.
         'kop_instansi' => '',
+        'kop_logo' => '',
         'kop_alamat' => '',
         'kepala_nama' => '',
         'kepala_pangkat' => '',

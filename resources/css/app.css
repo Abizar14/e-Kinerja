@@ -59,7 +59,7 @@
     /* ------------------------------------------------------------ Kartu */
     /* Lembar surat (undangan, daftar hadir): kertas putih selebar A4. */
     .kertas-surat {
-        @apply mx-auto max-w-[210mm] rounded-xl border border-garis bg-white px-6 py-8 text-[#111827] sm:px-12 sm:py-10;
+        @apply mx-auto max-w-[210mm] rounded-xl border border-garis bg-white px-6 py-8 font-[Arial,Helvetica,sans-serif] text-[#111827] sm:px-12 sm:py-10;
     }
 
     .kartu {
@@ -433,7 +433,7 @@
     /* Surat (undangan, daftar hadir) dicetak tegak. */
     @page surat {
         size: A4 portrait;
-        margin: 15mm 20mm;
+        margin: 10mm 18mm 15mm;
     }
 
     .halaman-surat {
