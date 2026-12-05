@@ -95,7 +95,10 @@ Aturan hitung (sesuai PRD):
 - [x] Dashboard di Beranda (F2.4): rata-rata SPM terhadap target proporsional, persen mutu tercapai, nilai PKP, jumlah belum diisi; filter bulan dan klaster; daftar "Perlu perhatian" (di bawah target, analisa kosong, belum diisi per PJ)
 - [x] Bahan minilokakarya bulanan (F2.5), menu **Laporan > Bahan minilokakarya**: ringkasan, indikator merah dengan analisa/RTL, SPM, mutu, PKP, belum diisi per PJ, catatan rapat; tombol **Cetak / simpan PDF** (A4 mendatar)
 - [x] Ekspor Excel (F2.6), menu **Laporan > Ekspor Excel** dan tombol **Unduh Excel** di halaman rekap SPM, mutu, dan PKP
-- [ ] Lembar "Mutu" pada Excel PKP belum dibaca
+- [x] **Definisi & cara hitung** per indikator: dilipat di bawah nama indikator pada Capaian bulanan dan rekap SPM, mutu, dan PKP (definisi operasional, rumus, pembilang, penyebut, target)
+  - Klaster 2–5 dan pengembangan: dari Excel PKP. Indikator SPM yang ditautkan ke PKP ikut dilengkapi bila masih kosong.
+  - Lembar "Mutu" Excel PKP dibaca untuk definisi saja: dipasangkan dengan indikator mutu yang namanya mirip; yang ragu hanya dilaporkan. Kolom yang sudah terisi tidak ditimpa.
+  - Indikator mutu yang tidak ada di lembar Mutu diisi Tim Mutu lewat form indikator atau kolom **Definisi operasional** di templat penyebut.
 - [ ] Sasaran, target, dan rumus PKP belum bisa diubah dari form indikator (sementara lewat impor ulang Excel)
 
 ### Fase 3: BOK (belum)
@@ -226,6 +229,13 @@ target boleh diverifikasi asal analisa dan RTL sudah diisi PJ.
 - [ ] **Beranda**: ganti bulan dan klaster, lalu **Tampilkan**. Kartu dan daftar "Perlu perhatian" ikut berubah.
 - [ ] **Laporan > Bahan minilokakarya**: pilih bulan, isi catatan rapat (Tim Mutu/Kapus), simpan, lalu **Cetak / simpan PDF**.
 - [ ] **Laporan > Ekspor Excel**: unduh SPM, mutu, dan PKP; buka di Excel dan bandingkan dengan berkas lama.
+
+### J. Definisi & cara hitung
+
+- [ ] Jalankan `php artisan ekinerja:impor-pkp "PKP_2026_TC.xlsx"` lagi. Harus tertulis "Lembar Mutu: definisi/cara hitung … indikator mutu dilengkapi" beserta daftarnya, dan daftar "nama mirip tapi tidak yakin".
+- [ ] Capaian bulanan: klik **Definisi & cara hitung** di bawah nama indikator. Definisi, rumus, pembilang, dan penyebut tampil.
+- [ ] Indikator yang belum punya definisi: Tim Mutu melihat tautan **Lengkapi**; PJ melihat "Minta Tim Mutu melengkapinya".
+- [ ] Isi kolom **Definisi operasional** di templat penyebut, lalu `php artisan ekinerja:impor-penyebut "Templat_Penyebut_Indikator_Mutu_2026.xlsx"`.
 
 ### G. Tautan pelaporan
 

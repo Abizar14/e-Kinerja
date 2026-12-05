@@ -123,6 +123,7 @@
                                             &middot; <span class="text-kurang">&#10005; di bawah target</span>
                                         @endif
                                     </p>
+                                    <x-cara-hitung :indikator="$indikator" />
                                 </td>
 
                                 @foreach (range(1, 12) as $bulan)

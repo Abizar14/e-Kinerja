@@ -21,6 +21,7 @@
                 belum ada
             @endforelse
         </p>
+        <x-cara-hitung :indikator="$indikator" />
     </td>
 
     <td class="whitespace-nowrap">{{ $indikator->teksTarget() }}</td>

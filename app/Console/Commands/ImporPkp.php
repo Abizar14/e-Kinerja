@@ -4,9 +4,11 @@ namespace App\Console\Commands;
 
 use App\Models\Setting;
 use App\Support\BacaManajemen;
+use App\Support\BacaMutuPkp;
 use App\Support\BacaPkp;
 use App\Support\BacaXlsx;
 use App\Support\Catat;
+use App\Support\CocokDefinisiMutu;
 use App\Support\ImporManajemen;
 use App\Support\ImporPkp as Simpan;
 use Illuminate\Console\Command;
@@ -16,8 +18,9 @@ use Throwable;
  * Impor indikator Penilaian Kinerja Puskesmas (PKP) dari berkas Excel PKP.
  *
  * Lembar yang dibaca: Klaster 1 (skor manajemen 0/4/7/10), Klaster 2-5,
- * dan pengembangan. Lembar Mutu tidak dibaca (indikator mutu punya impor
- * sendiri).
+ * dan pengembangan. Dari lembar Mutu hanya diambil definisi operasional dan
+ * cara perhitungannya untuk melengkapi indikator mutu yang namanya mirip
+ * (angka mutu tetap dari impor indikator mutu).
  *
  * Aman diulang: indikator dicocokkan dengan nama dan klasternya, dan angka
  * bulan yang sudah diisi lewat aplikasi tidak ditimpa.
@@ -47,6 +50,7 @@ class ImporPkp extends Command
             $xlsx = new BacaXlsx($berkas);
             $hasil = (new BacaPkp($xlsx))->baca();
             $manajemen = (new BacaManajemen($xlsx))->baca();
+            $mutu = (new BacaMutuPkp($xlsx))->baca();
         } catch (Throwable $e) {
             $this->error('Berkas tidak bisa dibaca sebagai Excel PKP: '.$e->getMessage());
 
@@ -61,9 +65,14 @@ class ImporPkp extends Command
             $this->warn('Klaster 1: '.$pesan);
         }
 
-        $variabel = $manajemen['variabel'] ?? [];
+        foreach ($mutu['dilewati'] ?? [] as $pesan) {
+            $this->warn($pesan);
+        }
 
-        if ($hasil['indikator'] === [] && $variabel === []) {
+        $variabel = $manajemen['variabel'] ?? [];
+        $kegiatanMutu = $mutu['kegiatan'] ?? [];
+
+        if ($hasil['indikator'] === [] && $variabel === [] && $kegiatanMutu === []) {
             $this->error('Tidak ada indikator PKP yang terbaca.');
 
             return self::FAILURE;
@@ -74,6 +83,9 @@ class ImporPkp extends Command
         }
         if ($variabel !== []) {
             $this->info('Terbaca '.count($variabel).' variabel manajemen dari lembar Klaster 1.');
+        }
+        if ($kegiatanMutu !== []) {
+            $this->info('Terbaca '.count($kegiatanMutu).' kegiatan berdefinisi dari lembar Mutu.');
         }
 
         if ($this->option('coba')) {
@@ -94,6 +106,20 @@ class ImporPkp extends Command
                     ], $variabel)
                 );
             }
+            if ($kegiatanMutu !== []) {
+                $pasangan = (new CocokDefinisiMutu($tahun))->cari($kegiatanMutu);
+                $this->table(
+                    ['Indikator mutu', 'Kegiatan di lembar Mutu', 'Kemiripan', 'Dipakai'],
+                    array_map(fn ($p) => [
+                        $p['indikator']->kode.' '.mb_substr($p['indikator']->nama, 0, 40),
+                        'baris '.$p['kegiatan']['baris'].' '.mb_substr($p['kegiatan']['nama'], 0, 40),
+                        round($p['skor'] * 100).'%', $p['yakin'] ? 'ya' : 'tidak (ragu)',
+                    ], [
+                        ...array_map(fn ($p) => $p + ['yakin' => true], $pasangan['cocok']),
+                        ...array_map(fn ($p) => $p + ['yakin' => false], $pasangan['ragu']),
+                    ])
+                );
+            }
             $this->line('Mode coba: tidak ada yang disimpan.');
 
             return self::SUCCESS;
@@ -103,6 +129,7 @@ class ImporPkp extends Command
             ? ['baru' => 0, 'diperbarui' => 0, 'ditautkan_spm' => 0, 'bulan_disimpan' => 0, 'bulan_dilewati' => 0, 'tautan' => [], 'perlu_dicek' => []]
             : (new Simpan($tahun))->simpan($hasil['indikator']);
         $lapK1 = $variabel === [] ? null : (new ImporManajemen($tahun))->simpan($variabel);
+        $lapMutu = $kegiatanMutu === [] ? null : (new CocokDefinisiMutu($tahun))->simpan($kegiatanMutu);
 
         Catat::tulis('impor', 'indikator', null, [
             'sumber' => 'Excel PKP '.$tahun,
@@ -111,6 +138,7 @@ class ImporPkp extends Command
             'ditautkan_spm' => $laporan['ditautkan_spm'],
             'bulan_disimpan' => $laporan['bulan_disimpan'],
             'klaster1_variabel' => $lapK1 === null ? 0 : $lapK1['baru'] + $lapK1['diperbarui'],
+            'definisi_mutu' => $lapMutu === null ? 0 : count($lapMutu['diisi']),
         ]);
 
         $this->info("Selesai untuk tahun {$tahun}: {$laporan['baru']} indikator baru, {$laporan['diperbarui']} diperbarui, "
@@ -121,6 +149,21 @@ class ImporPkp extends Command
             $this->info("Klaster 1 (manajemen): {$lapK1['baru']} variabel baru, {$lapK1['diperbarui']} diperbarui, "
                 ."{$lapK1['bulan_disimpan']} skor bulan disimpan, {$lapK1['bulan_dilewati']} bulan dilewati karena sudah diisi lewat aplikasi.");
             $laporan['perlu_dicek'] = array_merge($laporan['perlu_dicek'], $lapK1['perlu_dicek']);
+        }
+
+        if ($lapMutu !== null) {
+            $this->info('Lembar Mutu: definisi/cara hitung '.count($lapMutu['diisi']).' indikator mutu dilengkapi'
+                .($lapMutu['sudah_lengkap'] > 0 ? ", {$lapMutu['sudah_lengkap']} sudah lengkap" : '')
+                .'. Yang sudah terisi tidak ditimpa.');
+            foreach ($lapMutu['diisi'] as $baris) {
+                $this->line('  - '.$baris);
+            }
+            if ($lapMutu['ragu'] !== []) {
+                $this->warn('Lembar Mutu: nama mirip tapi tidak yakin, tidak diisi (lengkapi lewat menu Indikator & target bila memang sama):');
+                foreach ($lapMutu['ragu'] as $baris) {
+                    $this->line('  - '.$baris);
+                }
+            }
         }
 
         if ($laporan['tautan'] !== []) {

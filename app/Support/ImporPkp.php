@@ -161,6 +161,10 @@ class ImporPkp
             'pkp_sasaran' => $sasaranJanggal ? null : $baris['sasaran'],
             'pkp_target' => $baris['target'],
             'pkp_target_abs' => $sasaranJanggal ? null : $baris['target_abs'],
+            // Definisi dan cara hitung dari Excel PKP hanya mengisi yang kosong.
+            'definisi' => $indikator->definisi ?: $baris['definisi'],
+            'pembilang_ket' => $indikator->pembilang_ket ?: ($baris['pembilang'] ? Str::limit($baris['pembilang'], 250, '…') : null),
+            'penyebut_ket' => $indikator->penyebut_ket ?: ($baris['penyebut'] ? Str::limit($baris['penyebut'], 250, '…') : null),
         ])->save();
 
         $label = $indikator->daftarLabel();

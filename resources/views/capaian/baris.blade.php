@@ -29,7 +29,7 @@
 <tr>
     <td class="whitespace-nowrap font-medium">{{ $indikator->kode }}</td>
 
-    <td>
+    <td class="min-w-[16rem]">
         <p class="font-medium">{{ $indikator->nama }}</p>
         <p class="text-tabel teks-redup">
             {{ $indikator->ya_tidak ? 'Jawaban Ya/Tidak' : $indikator->tipeNama() }}
@@ -37,6 +37,7 @@
                 &middot; satuan {{ $indikator->satuan }}
             @endif
         </p>
+        <x-cara-hitung :indikator="$indikator" />
     </td>
 
     <td class="whitespace-nowrap">

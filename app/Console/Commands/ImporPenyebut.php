@@ -16,8 +16,10 @@ use Throwable;
  * "Templat_Penyebut_Indikator_Mutu" yang sudah diisi Tim Mutu.
  *
  * Kolom yang dibaca (dicari dari judulnya): Kode, Keterangan pembilang,
- * Penyebut tetap, Keterangan penyebut. Baris dengan penyebut kosong tidak
- * mengubah apa pun, jadi penyebut yang sudah diisi lewat aplikasi aman.
+ * Penyebut tetap, Keterangan penyebut, dan bila ada: Ya/Tidak, Definisi.
+ * Sel kosong tidak mengubah apa pun, jadi isian lewat aplikasi aman.
+ * Definisi dan keterangan berlaku untuk semua tipe indikator; penyebut
+ * tetap dan Ya/Tidak hanya untuk indikator rasio.
  */
 class ImporPenyebut extends Command
 {
@@ -65,6 +67,8 @@ class ImporPenyebut extends Command
                     $peta['ket_pembilang'] = $k;
                 } elseif (preg_match('/^(jawaban\s+)?ya\s*\/?\s*tidak/', $t)) {
                     $peta['ya_tidak'] = $k;
+                } elseif (str_starts_with($t, 'definisi')) {
+                    $peta['definisi'] = $k;
                 }
             }
             if (isset($peta['kode'], $peta['tetap'])) {
@@ -101,7 +105,10 @@ class ImporPenyebut extends Command
             $yaTidak = isset($kolom['ya_tidak'])
                 && in_array(mb_strtolower(trim((string) ($sel[$kolom['ya_tidak']] ?? ''))), ['ya', 'y', '1', '✓', 'v'], true);
 
-            if (($tetap === null || $tetap <= 0) && $ketPembilang === '' && $ketPenyebut === '' && ! $yaTidak) {
+            $definisi = isset($kolom['definisi']) ? trim((string) ($sel[$kolom['definisi']] ?? '')) : '';
+            $adaPenyebut = ($tetap !== null && $tetap > 0) || $yaTidak;
+
+            if (! $adaPenyebut && $ketPembilang === '' && $ketPenyebut === '' && $definisi === '') {
                 $hitung['kosong']++;
 
                 continue;
@@ -115,16 +122,15 @@ class ImporPenyebut extends Command
                 continue;
             }
 
-            if ($indikator->tipe_input !== 'rasio_bulanan') {
-                $this->warn("Baris {$r}: {$kode} bukan indikator rasio, penyebut tetap tidak dipakai.");
+            if ($indikator->tipe_input !== 'rasio_bulanan' && $adaPenyebut) {
+                $this->warn("Baris {$r}: {$kode} bukan indikator rasio, penyebut tetap/Ya-Tidak tidak dipakai.");
                 $hitung['bukan_rasio']++;
-
-                continue;
             }
 
-            if ($yaTidak) {
+            $rasio = $indikator->tipe_input === 'rasio_bulanan';
+            if ($rasio && $yaTidak) {
                 $indikator->ya_tidak = true;
-            } elseif ($tetap !== null && $tetap > 0) {
+            } elseif ($rasio && $tetap !== null && $tetap > 0) {
                 $indikator->penyebut_tetap = round($tetap, 2);
             }
             if ($ketPembilang !== '') {
@@ -132,6 +138,9 @@ class ImporPenyebut extends Command
             }
             if ($ketPenyebut !== '') {
                 $indikator->penyebut_ket = Str::limit($ketPenyebut, 250, '…');
+            }
+            if ($definisi !== '') {
+                $indikator->definisi = Str::limit($definisi, 5000, '…');
             }
 
             if ($indikator->isDirty()) {

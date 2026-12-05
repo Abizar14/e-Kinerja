@@ -41,6 +41,7 @@
                 @endif
                 &middot; {{ $b['bulan_terisi'] }} bulan terisi
             </p>
+            <x-cara-hitung :indikator="$ind" />
         </td>
         <td class="whitespace-nowrap text-right">{{ $b['persen'] ? '-' : Angka::format($b['sasaran']) }}</td>
         <td class="whitespace-nowrap text-right">
