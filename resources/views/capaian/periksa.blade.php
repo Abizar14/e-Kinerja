@@ -85,6 +85,18 @@
                         <dt class="text-tabel teks-redup">Rencana tindak lanjut</dt>
                         <dd class="text-isi">{{ $capaian->rtl ?: '-' }}</dd>
                     </div>
+                    <div class="sm:col-span-2">
+                        <dt class="text-tabel teks-redup">Berkas bukti</dt>
+                        <dd class="text-isi">
+                            @forelse ($bukti as $b)
+                                <a href="{{ route('bukti.unduh', $b) }}" class="mr-3 inline-flex items-center gap-1 font-medium text-primer-tua underline">
+                                    <x-ikon nama="unduh" kelas="h-3.5 w-3.5" />{{ $b->nama_asli }}
+                                </a>
+                            @empty
+                                -
+                            @endforelse
+                        </dd>
+                    </div>
                 </dl>
 
                 @if ($bulanLalu->isNotEmpty())

@@ -84,7 +84,7 @@ Aturan hitung (sesuai PRD):
 - [x] Penilaian manajemen Klaster 1 dengan skor 0/4/7/10 (F2.1), menu **PKP** bagian Klaster 1
   - Ikut diimpor oleh `ekinerja:impor-pkp` dari lembar "Klaster 1": 52 variabel menjadi indikator `PKP-K1-nn` beserta keterangan tiap skor.
   - PJ memilih skor di Capaian bulanan (pilihan berketerangan). Skor variabel = skor bulan terakhir; nilai Klaster 1 = rata-rata kelompok, skala 0–10.
-  - [ ] Unggah berkas bukti belum ada. Sementara bukti ditulis di kolom analisa (nama dokumen atau tautan).
+  - [x] Unggah berkas bukti (PDF, foto, Word, Excel, PowerPoint; maks. 5 MB, 10 berkas per indikator per bulan) di kolom analisa halaman Capaian bulanan, ikut tombol Simpan. Bisa diunduh semua peran yang boleh melihat data, juga di halaman Periksa.
 - [x] Penilaian cakupan Klaster 2–5 dan UKM Pengembangan, termasuk rumus sub-variabel dan variabel PKP (F2.2)
   - Impor dari Excel PKP: `ekinerja:impor-pkp`. Indikator yang angkanya sama dengan SPM memakai angka SPM (tidak diisi dua kali).
   - PJ mengisi jumlah per bulan di Input capaian; sasaran PKP menjadi penyebut otomatis.
@@ -99,7 +99,9 @@ Aturan hitung (sesuai PRD):
   - Klaster 2–5 dan pengembangan: dari Excel PKP. Indikator SPM yang ditautkan ke PKP ikut dilengkapi bila masih kosong.
   - Lembar "Mutu" Excel PKP dibaca untuk definisi saja: dipasangkan dengan indikator mutu yang namanya mirip; yang ragu hanya dilaporkan. Kolom yang sudah terisi tidak ditimpa.
   - Indikator mutu yang tidak ada di lembar Mutu diisi Tim Mutu lewat form indikator atau kolom **Definisi operasional** di templat penyebut.
-- [ ] Sasaran, target, dan rumus PKP belum bisa diubah dari form indikator (sementara lewat impor ulang Excel)
+- [x] Sasaran, target, target sasaran (T), cara hitung, dan letak PKP bisa diubah di form indikator (bagian **Penilaian PKP**); tautan **Lengkapi** di rekap PKP untuk indikator yang sasarannya kosong
+- [x] Label indikator PKP yang memakai angka SPM ditulis **angka dari SPM**
+- [x] Pencarian di daftar Indikator & target juga mencari nama program/variabel PKP, untuk memberi PJ massal per program (Excel SPM dan PKP tidak punya kolom PJ)
 
 ### Fase 3: BOK (belum)
 
@@ -229,6 +231,14 @@ target boleh diverifikasi asal analisa dan RTL sudah diisi PJ.
 - [ ] **Beranda**: ganti bulan dan klaster, lalu **Tampilkan**. Kartu dan daftar "Perlu perhatian" ikut berubah.
 - [ ] **Laporan > Bahan minilokakarya**: pilih bulan, isi catatan rapat (Tim Mutu/Kapus), simpan, lalu **Cetak / simpan PDF**.
 - [ ] **Laporan > Ekspor Excel**: unduh SPM, mutu, dan PKP; buka di Excel dan bandingkan dengan berkas lama.
+
+### K. Bukti, Penilaian PKP, PJ per program
+
+- [ ] Jalankan `php artisan migrate` (tabel bukti_capaian). Bila memakai XAMPP/hosting, pastikan `upload_max_filesize` dan `post_max_size` di php.ini minimal 8M.
+- [ ] Sebagai PJ: di Capaian bulanan pilih berkas di kolom analisa, tekan Simpan. Nama berkas muncul dan bisa diunduh; centang **hapus** lalu Simpan untuk menghapus.
+- [ ] Rekap PKP: indikator bertanda **angka dari SPM**; indikator yang "Sasaran belum diisi" punya tautan **Lengkapi** (Tim Mutu).
+- [ ] Form indikator, bagian **Penilaian PKP**: isi sasaran PKP, simpan, cakupan di rekap PKP berubah.
+- [ ] Indikator & target: cari nama program (mis. "ibu"), label PKP, centang **tanpa PJ**, pilih semua, beri PJ sekaligus.
 
 ### J. Definisi & cara hitung
 

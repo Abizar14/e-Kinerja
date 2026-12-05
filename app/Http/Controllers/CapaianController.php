@@ -2,17 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BuktiCapaian;
 use App\Models\Capaian;
 use App\Models\Indikator;
 use App\Models\Setting;
 use App\Policies\CapaianPolicy;
 use App\Support\Angka;
 use App\Support\Bulan;
+use App\Support\Catat;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -100,9 +104,17 @@ class CapaianController extends Controller
         $terakhirLalu = $bulanBulanLalu
             ->map(fn ($baris) => $baris->filter(fn (Capaian $c) => $c->nilai !== null)->sortByDesc('bulan')->first());
 
+        $bukti = BuktiCapaian::query()
+            ->whereIn('indikator_id', $daftar->pluck('id'))
+            ->where('bulan', $bulan)
+            ->orderBy('id')
+            ->get()
+            ->groupBy('indikator_id');
+
         return view('capaian.index', [
             'daftar' => $daftar,
             'capaian' => $capaian,
+            'bukti' => $bukti,
             'sebelumnya' => $sebelumnya,
             'terakhirLalu' => $terakhirLalu,
             'tahun' => $tahun,
@@ -136,6 +148,15 @@ class CapaianController extends Controller
             'capaian.*.ya_tidak' => ['nullable', 'in:ya,tidak'],
             'capaian.*.analisa' => ['nullable', 'string', 'max:2000'],
             'capaian.*.rtl' => ['nullable', 'string', 'max:2000'],
+            'capaian.*.bukti' => ['nullable', 'array', 'max:5'],
+            'capaian.*.bukti.*' => ['file', 'max:'.BuktiCapaian::maksKb(), 'mimes:'.implode(',', BuktiCapaian::JENIS)],
+            'capaian.*.hapus_bukti' => ['nullable', 'array'],
+            'capaian.*.hapus_bukti.*' => ['integer'],
+        ], [
+            'capaian.*.bukti.*.max' => 'Berkas bukti paling besar '.intdiv(BuktiCapaian::maksKb(), 1024).' MB.',
+            'capaian.*.bukti.*.mimes' => 'Bukti harus berupa PDF, foto (JPG/PNG), Word, Excel, atau PowerPoint.',
+            'capaian.*.bukti.*.uploaded' => 'Berkas bukti gagal diunggah, mungkin terlalu besar.',
+            'capaian.*.bukti.max' => 'Paling banyak 5 berkas bukti sekali simpan untuk satu indikator.',
         ]);
 
         $bulan = (int) $data['bulan'];
@@ -148,8 +169,9 @@ class CapaianController extends Controller
         $ditolak = [];
         $wajibAnalisa = [];
         $melebihi = [];
+        $bukti = ['diunggah' => 0, 'dihapus' => 0, 'penuh' => []];
 
-        DB::transaction(function () use ($data, $bulan, $user, &$disimpan, &$dikosongkan, &$turun, &$salahAngka, &$ditolak, &$wajibAnalisa, &$melebihi) {
+        DB::transaction(function () use ($data, $bulan, $user, &$disimpan, &$dikosongkan, &$turun, &$salahAngka, &$ditolak, &$wajibAnalisa, &$melebihi, &$bukti) {
             foreach ($data['capaian'] as $id => $isi) {
                 $indikator = Indikator::find((int) $id);
 
@@ -178,6 +200,10 @@ class CapaianController extends Controller
 
                     continue;
                 }
+
+                // Berkas bukti tidak bergantung pada angka: tetap disimpan
+                // walau angkanya belum lengkap.
+                $this->aturBukti($indikator, $bulan, $isi, $user->id, $bukti);
 
                 $tetap = $indikator->tipe_input === 'rasio_bulanan' && ! $indikator->ya_tidak ? $indikator->penyebut_tetap : null;
 
@@ -282,6 +308,14 @@ class CapaianController extends Controller
         }
 
         $bagian = [];
+        if ($bukti['diunggah'] > 0 || $bukti['dihapus'] > 0) {
+            $bagian[] = trim(($bukti['diunggah'] > 0 ? $bukti['diunggah'].' berkas bukti diunggah. ' : '')
+                .($bukti['dihapus'] > 0 ? $bukti['dihapus'].' berkas bukti dihapus.' : ''));
+        }
+        if ($bukti['penuh'] !== []) {
+            $peringatan = trim(($peringatan ?? '').' Bukti tidak diunggah karena sudah '.BuktiCapaian::MAKS_PER_BULAN
+                .' berkas pada bulan ini: '.implode(', ', $bukti['penuh']).'. Hapus berkas lama dulu.');
+        }
         if ($disimpan > 0) {
             $bagian[] = $disimpan.' indikator bulan '.Bulan::nama($bulan).' berhasil disimpan.';
         }
@@ -301,6 +335,52 @@ class CapaianController extends Controller
     }
 
     /** Indikator rasio kumulatif yang nilainya lebih kecil dari bulan sebelumnya. */
+    /** Hapus bukti yang dicentang, lalu simpan berkas bukti baru. */
+    private function aturBukti(Indikator $indikator, int $bulan, array $isi, int $userId, array &$bukti): void
+    {
+        $hapus = array_map('intval', (array) ($isi['hapus_bukti'] ?? []));
+        if ($hapus !== []) {
+            BuktiCapaian::query()
+                ->where('indikator_id', $indikator->id)
+                ->where('bulan', $bulan)
+                ->whereIn('id', $hapus)
+                ->get()
+                ->each(function (BuktiCapaian $b) use (&$bukti) {
+                    $b->delete();
+                    $bukti['dihapus']++;
+                });
+        }
+
+        $berkas = array_filter((array) ($isi['bukti'] ?? []), fn ($f) => $f instanceof UploadedFile);
+        if ($berkas === []) {
+            return;
+        }
+
+        $ada = BuktiCapaian::query()->where('indikator_id', $indikator->id)->where('bulan', $bulan)->count();
+
+        foreach ($berkas as $f) {
+            if ($ada >= BuktiCapaian::MAKS_PER_BULAN) {
+                $bukti['penuh'][] = $indikator->kode;
+
+                break;
+            }
+
+            $jalur = $f->store('bukti/'.$indikator->tahun.'/'.$indikator->id, 'local');
+            $b = BuktiCapaian::create([
+                'indikator_id' => $indikator->id,
+                'bulan' => $bulan,
+                'nama_asli' => Str::limit(basename(str_replace('\\', '/', $f->getClientOriginalName())), 190, '') ?: 'bukti',
+                'jalur' => $jalur,
+                'ukuran' => (int) $f->getSize(),
+                'mime' => $f->getMimeType(),
+                'diunggah_oleh' => $userId,
+            ]);
+            Catat::tulis('unggah', 'bukti', $b->id, ['indikator' => $indikator->kode, 'bulan' => $bulan]);
+            $ada++;
+            $bukti['diunggah']++;
+        }
+    }
+
     private function turunPadahalKumulatif(Indikator $indikator, Capaian $baris): bool
     {
         if ($indikator->tipe_input !== 'rasio_bulanan' || $indikator->sifat !== 'kumulatif' || $baris->nilai === null) {

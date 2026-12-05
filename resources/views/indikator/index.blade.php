@@ -103,7 +103,7 @@
             </div>
 
             <div class="sm:col-span-2">
-                <x-label untuk="cari">Cari kode atau nama</x-label>
+                <x-label untuk="cari">Cari kode, nama, atau program</x-label>
                 <input id="cari" name="cari" type="search" class="isian" value="{{ request('cari') }}">
             </div>
 

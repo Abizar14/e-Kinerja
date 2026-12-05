@@ -152,7 +152,7 @@
                     <option value="{{ $skor }}" @selected((string) $terpilih === (string) $skor)>{{ $skor }}{{ $teks !== '' ? ' – '.\Illuminate\Support\Str::limit($teks, 90) : '' }}</option>
                 @endforeach
             </select>
-            <p class="mt-1 text-tabel teks-redup">Pilih skor sesuai kondisi bulan ini. Tulis bukti (nama dokumen/tautan) di kolom analisa.</p>
+            <p class="mt-1 text-tabel teks-redup">Pilih skor sesuai kondisi bulan ini. Unggah berkas bukti di kolom sebelah, atau tulis nama dokumen/tautannya di analisa.</p>
         @endif
     </td>
 
@@ -199,6 +199,8 @@
             <p class="text-tabel">{{ $baris?->analisa ?: '-' }}</p>
             <p class="mt-1 text-tabel teks-redup">{{ $baris?->rtl ?: '-' }}</p>
         @endif
+
+        @include('capaian.bukti', ['bukti' => $bukti ?? collect(), 'nama' => $nama, 'id' => $id, 'bolehIsi' => $bolehIsi, 'kode' => $indikator->kode, 'indikatorId' => $indikator->id])
     </td>
 
     <td class="min-w-[14rem]">

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Indikator;
 use App\Support\Angka;
+use App\Support\BacaPkp;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -51,6 +52,11 @@ class IndikatorRequest extends FormRequest
             'ya_tidak' => ['boolean'],
             'tingkat_mutu' => ['nullable', Rule::in(['program', 'puskesmas'])],
             'urutan' => ['nullable', 'integer', 'min:0', 'max:99999'],
+            'pkp_jalur_teks' => ['nullable', 'string', 'max:1000'],
+            'pkp_sasaran' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
+            'pkp_target' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
+            'pkp_target_abs' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
+            'pkp_hitung' => ['nullable', Rule::in(Indikator::PKP_HITUNG)],
             'aktif' => ['boolean'],
             'label' => ['required', 'array', 'min:1'],
             'label.*' => [Rule::in(Indikator::LABEL)],
@@ -69,6 +75,11 @@ class IndikatorRequest extends FormRequest
             'sasaran_dkk' => 'sasaran DKK',
             'penyebut_tetap' => 'penyebut tetap',
             'tingkat_mutu' => 'tingkat mutu',
+            'pkp_jalur_teks' => 'letak di PKP',
+            'pkp_sasaran' => 'sasaran PKP',
+            'pkp_target' => 'target PKP',
+            'pkp_target_abs' => 'target sasaran (T)',
+            'pkp_hitung' => 'capaian setahun (H)',
             'label' => 'label',
         ];
     }
@@ -91,7 +102,7 @@ class IndikatorRequest extends FormRequest
     /** Angka gaya Indonesia dibaca dulu sebelum divalidasi. */
     protected function prepareForValidation(): void
     {
-        foreach (['target', 'sasaran_riil', 'sasaran_dkk', 'penyebut_tetap'] as $kolom) {
+        foreach (['target', 'sasaran_riil', 'sasaran_dkk', 'penyebut_tetap', 'pkp_sasaran', 'pkp_target', 'pkp_target_abs'] as $kolom) {
             $this->tulisanAngka[$kolom] = trim((string) $this->input($kolom));
         }
 
@@ -113,6 +124,17 @@ class IndikatorRequest extends FormRequest
             'label' => array_values(array_filter((array) $this->input('label', []))),
             'pj' => array_values(array_filter((array) $this->input('pj', []))),
         ]);
+
+        // Isian PKP hanya diubah bila dikirim formulir, supaya data impor
+        // Excel PKP tidak terhapus oleh formulir lain.
+        foreach (['pkp_sasaran', 'pkp_target', 'pkp_target_abs'] as $kolom) {
+            if ($this->has($kolom)) {
+                $this->merge([$kolom => Angka::parse($this->input($kolom))]);
+            }
+        }
+        if ($this->has('pkp_hitung')) {
+            $this->merge(['pkp_hitung' => $this->input('pkp_hitung') ?: null]);
+        }
     }
 
     /**
@@ -128,7 +150,18 @@ class IndikatorRequest extends FormRequest
                     'sasaran_riil' => 'Sasaran riil',
                     'sasaran_dkk' => 'Sasaran DKK',
                     'penyebut_tetap' => 'Penyebut tetap',
+                    'pkp_sasaran' => 'Sasaran PKP',
+                    'pkp_target' => 'Target PKP',
+                    'pkp_target_abs' => 'Target sasaran (T)',
                 ];
+
+                $jalur = trim((string) $this->input('pkp_jalur_teks'));
+                if ($jalur !== '') {
+                    $klaster = mb_strtoupper(trim(explode('>', $jalur)[0]));
+                    if (! in_array($klaster, ['K1', ...array_values(BacaPkp::LEMBAR)], true)) {
+                        $validator->errors()->add('pkp_jalur_teks', 'Letak di PKP harus diawali kode klaster: K1, K2, K3, K4, K5, atau UKMP.');
+                    }
+                }
 
                 foreach ($this->tulisanAngka as $kolom => $tulisan) {
                     if ($tulisan !== '' && Angka::parse($tulisan) === null) {
@@ -145,8 +178,17 @@ class IndikatorRequest extends FormRequest
     /** Hanya kolom milik tabel indikator. */
     public function kolomIndikator(): array
     {
-        $kolom = collect($this->validated())->except(['label', 'pj'])->all();
+        $kolom = collect($this->validated())->except(['label', 'pj', 'pkp_jalur_teks'])->all();
         $kolom['sifat'] = $kolom['sifat'] ?? 'bulanan';
+
+        // "K2 > Variabel > Sub" menjadi ["K2", "Variabel", "Sub"].
+        $jalur = array_values(array_filter(array_map('trim', explode('>', (string) $this->validated('pkp_jalur_teks'))), fn ($b) => $b !== ''));
+        if ($jalur !== []) {
+            $jalur[0] = mb_strtoupper($jalur[0]);
+        }
+        if ($this->has('pkp_jalur_teks')) {
+            $kolom['pkp_jalur'] = $jalur === [] ? null : $jalur;
+        }
 
         return $kolom;
     }

@@ -72,6 +72,20 @@
         </div>
     @endunless
 
+    @if ($errors->any())
+        <div class="mb-4 kabar-peringatan" role="alert">
+            <x-ikon nama="peringatan" />
+            <div>
+                <p class="font-semibold">Belum tersimpan. Perbaiki dulu lalu tekan Simpan lagi (berkas bukti perlu dipilih ulang):</p>
+                <ul class="mt-1 list-disc pl-5">
+                    @foreach (collect($errors->all())->unique() as $pesan)
+                        <li>{{ $pesan }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    @endif
+
     {{-- Keterangan batas waktu: jelas, bukan sekadar warna. --}}
     @if ($bisaIsi && $belumBerjalan)
         <div class="mb-4 kabar-peringatan">
@@ -120,7 +134,7 @@
                 @endif
             </div>
         @else
-            <form method="POST" action="{{ route('capaian.simpan') }}">
+            <form method="POST" action="{{ route('capaian.simpan') }}" enctype="multipart/form-data">
                 @csrf
                 <input type="hidden" name="tahun" value="{{ $tahun }}">
                 <input type="hidden" name="bulan" value="{{ $bulan }}">
@@ -155,6 +169,7 @@
                                     'terkunci' => $terkunci,
                                     'kumulatifLalu' => $kumulatifLalu,
                                     'terakhirLalu' => $terakhirLalu->get($indikator->id),
+                                    'bukti' => $bukti->get($indikator->id, collect()),
                                 ])
                             @endforeach
                         </tbody>

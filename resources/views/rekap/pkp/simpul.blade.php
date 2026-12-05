@@ -34,7 +34,7 @@
             <p class="text-tabel teks-redup">
                 {{ $ind->kode }}
                 @if ($b['spm'])
-                    <span class="badge-primer ml-1">SPM</span>
+                    <span class="badge-primer ml-1">angka dari SPM</span>
                 @endif
                 @if (! $b['persen'] && $b['hitung'] !== 'jumlah')
                     &middot; {{ RekapPkp::namaHitung($b['hitung']) }}
@@ -58,6 +58,11 @@
         <td class="min-w-[10rem]">
             @if ($b['cakupan'] === null)
                 <span class="text-tabel teks-redup">{{ $b['alasan'] ?? 'Belum bisa dihitung.' }}</span>
+                @if (in_array($b['alasan'], ['Sasaran belum diisi.', 'Target belum diisi.'], true))
+                    @can('kelola-indikator')
+                        <a href="{{ route('indikator.edit', $ind) }}" class="text-tabel font-semibold text-primer-tua underline print:hidden">Lengkapi</a>
+                    @endcan
+                @endif
             @else
                 <div class="mb-1 flex items-baseline justify-between gap-2">
                     <span class="font-semibold">{{ Angka::persen($b['cakupan']) }}</span>

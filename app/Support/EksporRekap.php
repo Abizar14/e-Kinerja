@@ -428,7 +428,7 @@ class EksporRekap
 
             $x->baris([
                 self::sel(++$no, self::SEL + ['rata' => 'center']),
-                self::sel($ind->nama.($b['spm'] ? ' ('.$ind->kode.')' : ''), self::TEKS + ['indentasi' => $tingkat + 1]),
+                self::sel($ind->nama.($b['spm'] ? ' (angka dari '.$ind->kode.')' : ''), self::TEKS + ['indentasi' => $tingkat + 1]),
                 self::sel($b['sasaran'], self::JUMLAH),
                 self::sel($b['target'] === null ? null : (float) $b['target'], self::PERSEN),
                 self::sel($b['target_abs'], self::JUMLAH),

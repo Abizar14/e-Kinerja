@@ -96,6 +96,7 @@ Route::middleware('auth')->group(function () {
      */
     Route::get('/capaian', [CapaianController::class, 'index'])->name('capaian.index');
     Route::post('/capaian', [CapaianController::class, 'simpan'])->name('capaian.simpan');
+    Route::get('/bukti/{bukti}', [\App\Http\Controllers\BuktiController::class, 'unduh'])->name('bukti.unduh');
 
     Route::get('/capaian/verifikasi-bulan', [VerifikasiCapaianController::class, 'konfirmasiBulan'])
         ->name('capaian.verifikasi-bulan.konfirmasi');

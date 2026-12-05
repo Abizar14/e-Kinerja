@@ -40,6 +40,11 @@ class VerifikasiCapaianController extends Controller
             'capaian' => $capaian,
             'indikator' => $indikator,
             'bulanLalu' => $bulanLalu,
+            'bukti' => \App\Models\BuktiCapaian::query()
+                ->where('indikator_id', $indikator->id)
+                ->where('bulan', $capaian->bulan)
+                ->orderBy('id')
+                ->get(),
             'kumulatifLalu' => (float) Capaian::query()
                 ->where('indikator_id', $indikator->id)
                 ->where('bulan', '<', $capaian->bulan)

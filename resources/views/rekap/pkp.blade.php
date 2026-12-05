@@ -195,8 +195,8 @@
                 <li>Capaian (H) = jumlah angka bulanan. Beberapa indikator mengikuti rumus Excel-nya: jumlah &divide; 12 atau angka bulan terakhir.</li>
                 <li>Cakupan = H &divide; T &times; 100. Indikator persen: rata-rata persen &divide; target &times; 100.</li>
                 <li>Nilai variabel dan klaster = rata-rata cakupan di bawahnya. Cakupan di atas 100% dihitung 100.</li>
-                <li>Indikator tanpa sasaran atau target belum ikut dirata-rata. Lengkapi lewat menu Indikator &amp; target atau Sasaran.</li>
-                <li>Indikator bertanda <span class="badge-primer">SPM</span> memakai angka bulanan SPM, jadi cukup diisi sekali.</li>
+                <li>Indikator tanpa sasaran atau target belum ikut dirata-rata. Tim Mutu dapat melengkapinya lewat tautan <em>Lengkapi</em> (form indikator, bagian Penilaian PKP).</li>
+                <li>Indikator bertanda <span class="badge-primer">angka dari SPM</span> juga indikator SPM. Angka bulanannya diambil dari isian SPM, jadi cukup diisi sekali di SPM; sasaran dan target tetap versi PKP.</li>
                 <li>Klaster 1 (manajemen) dinilai terpisah dengan skor 0/4/7/10: skor variabel = skor bulan terakhir yang diisi, nilai kelompok = rata-rata skor variabel, nilai Klaster 1 = rata-rata kelompok (skala 0&ndash;10). Variabel yang belum diberi skor belum ikut dirata-rata.</li>
             </ul>
         </x-kartu>

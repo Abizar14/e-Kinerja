@@ -199,7 +199,9 @@ class Indikator extends Model
         return $query->where(function (Builder $q) use ($kata) {
             $q->where('kode', 'like', "%{$kata}%")
                 ->orWhere('nama', 'like', "%{$kata}%")
-                ->orWhere('jenis_pelayanan', 'like', "%{$kata}%");
+                ->orWhere('jenis_pelayanan', 'like', "%{$kata}%")
+                // Letak di PKP (klaster, variabel, sub-variabel), mis. "ibu dan anak".
+                ->orWhere('pkp_jalur', 'like', '%'.trim(json_encode($kata), '"').'%');
         });
     }
 

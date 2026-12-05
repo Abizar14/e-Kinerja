@@ -80,4 +80,8 @@ return [
         ],
     ],
 
+    // Batas ukuran satu berkas bukti capaian (KB). Pastikan upload_max_filesize
+    // dan post_max_size di php.ini tidak lebih kecil.
+    'bukti_maks_kb' => (int) env('EKINERJA_BUKTI_MAKS_KB', 5120),
+
 ];

@@ -231,6 +231,63 @@
                         </div>
                     </div>
 
+                    {{-- Penilaian PKP: dipakai rekap PKP saja. --}}
+                    @php
+                        $adaPkp = in_array('PKP', old('label', $labelTerpilih), true) || $indikator->pkp_jalur;
+                        $jalurTeks = old('pkp_jalur_teks', implode(' > ', (array) $indikator->pkp_jalur));
+                        $angkaLama = fn ($kolom) => old($kolom, $indikator->{$kolom} !== null ? \App\Support\Angka::format($indikator->{$kolom}) : '');
+                    @endphp
+                    <details class="rounded-lg border border-garis p-3 sm:col-span-2" @if ($adaPkp) open @endif>
+                        <summary class="cursor-pointer font-semibold">Penilaian PKP</summary>
+                        <p class="bantuan mt-1">
+                            Hanya dipakai di rekap PKP. Kosongkan bila sama dengan sasaran dan target indikator di atas.
+                        </p>
+
+                        <div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div class="sm:col-span-2">
+                                <x-label untuk="pkp_jalur_teks">Letak di PKP</x-label>
+                                <input id="pkp_jalur_teks" name="pkp_jalur_teks" type="text" class="isian"
+                                       placeholder="Contoh: K2 > Pelayanan Kesehatan Ibu dan Anak > Pelayanan Kesehatan Ibu Hamil"
+                                       value="{{ $jalurTeks }}" @disabled(! $bisaUbah)>
+                                <p class="bantuan">Kode klaster (K1-K5 atau UKMP), lalu variabel dan sub-variabel, dipisah tanda &gt;.</p>
+                                <x-salah untuk="pkp_jalur_teks" />
+                            </div>
+
+                            <div>
+                                <x-label untuk="pkp_sasaran">Sasaran PKP</x-label>
+                                <input id="pkp_sasaran" name="pkp_sasaran" type="text" class="isian" inputmode="numeric"
+                                       placeholder="Kosong = pakai sasaran riil/DKK" value="{{ $angkaLama('pkp_sasaran') }}" @disabled(! $bisaUbah)>
+                                <x-salah untuk="pkp_sasaran" />
+                            </div>
+
+                            <div>
+                                <x-label untuk="pkp_target">Target PKP (%)</x-label>
+                                <input id="pkp_target" name="pkp_target" type="text" class="isian" inputmode="decimal"
+                                       placeholder="Kosong = pakai target di atas" value="{{ $angkaLama('pkp_target') }}" @disabled(! $bisaUbah)>
+                                <x-salah untuk="pkp_target" />
+                            </div>
+
+                            <div>
+                                <x-label untuk="pkp_target_abs">Target sasaran (T)</x-label>
+                                <input id="pkp_target_abs" name="pkp_target_abs" type="text" class="isian" inputmode="decimal"
+                                       placeholder="Kosong = sasaran × target %" value="{{ $angkaLama('pkp_target_abs') }}" @disabled(! $bisaUbah)>
+                                <p class="bantuan">Isi hanya bila Excel PKP menulis angka T sendiri.</p>
+                                <x-salah untuk="pkp_target_abs" />
+                            </div>
+
+                            <div>
+                                <x-label untuk="pkp_hitung">Capaian setahun (H)</x-label>
+                                <select id="pkp_hitung" name="pkp_hitung" class="isian" @disabled(! $bisaUbah)>
+                                    <option value="">Otomatis (jumlah bulan; indikator persen: rata-rata persen)</option>
+                                    @foreach (\App\Models\Indikator::PKP_HITUNG as $cara)
+                                        <option value="{{ $cara }}" @selected(old('pkp_hitung', $indikator->pkp_hitung) === $cara)>{{ ucfirst(\App\Support\RekapPkp::namaHitung($cara)) }}</option>
+                                    @endforeach
+                                </select>
+                                <x-salah untuk="pkp_hitung" />
+                            </div>
+                        </div>
+                    </details>
+
                     <div class="sm:col-span-2" x-bind:class="kelasCatatanSkor">
                         <div class="kabar-info">
                             <x-ikon nama="info" />
